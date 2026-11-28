@@ -599,6 +599,18 @@
       html.samu-dark .bg-\[\#f7f7f8\], html.samu-dark .bg-\[\#f6f6f7\], html.samu-dark .landing-modern, html.samu-dark .courses-modern,
       html.samu-dark .landing-modern.tema-brasa, html.samu-dark .admin-shell::before, html.samu-dark .loading-screen { background-color: var(--dk-bg) !important; }
       html.samu-dark .landing-modern.tema-brasa::before { opacity: .9; }
+      html.samu-dark .tour-demo-meta, html.samu-dark .tour-demo-premium { background-color: #1d222d !important; border-color: #2e3545 !important; }
+      html.samu-dark .tour-demo-meta .text-slate-600, html.samu-dark .tour-demo-premium .text-slate-600 { color: #cbd5e1 !important; }
+      html.samu-dark .tour-demo-meta .text-slate-500, html.samu-dark .tour-demo-premium .text-slate-500 { color: #94a3b8 !important; }
+      html.samu-dark .tour-demo-meta .text-slate-700, html.samu-dark .tour-demo-premium .text-slate-700 { color: #e2e8f0 !important; }
+      html.samu-dark .tour-demo-meta .text-amber-700 { color: #f3d68a !important; }
+      html.samu-dark .tour-demo-premium .text-emerald-700 { color: #6ee7b7 !important; }
+      html.samu-dark .tour-demo-premium .bg-white { background-color: #12151c !important; border-color: #2e3545 !important; }
+      html.samu-dark .lc-foco { fill: #1d222d !important; }
+      html.samu-dark .lc-grade { stroke: #2e3545 !important; }
+      html.samu-dark .lc-grade-base { stroke: #4a5366 !important; }
+      html.samu-dark .lc-eixo { fill: #8b93a3 !important; }
+      html.samu-dark .lc-rotulo-ativo { fill: #f1f5f9 !important; }
       html.samu-dark .bg-white, html.samu-dark .bg-white\/95, html.samu-dark .bg-white\/90, html.samu-dark .bg-white\/85, html.samu-dark .bg-white\/80,
       html.samu-dark .admin-shell .adm-kpi, html.samu-dark .admin-shell .adm-tile, html.samu-dark .admin-shell .adm-nav, html.samu-dark .admin-shell .adm-shortcut,
       html.samu-dark .admin-shell .adm-btn-ghost, html.samu-dark .courses-modern > .space-y-10 > section { background-color: var(--dk-s1) !important; }
@@ -4346,8 +4358,8 @@
                   <a href="#publicacoes" className="px-3 py-2 rounded-lg hover:text-white hover:bg-white/10 transition">Publicações</a>
                   <button type="button" onClick={() => onViewChange("courses")} className="px-3 py-2 rounded-lg hover:text-white hover:bg-white/10 transition">Cursos</button>
                   {!souPremium && !currentMember.visualizador && (
-                    <button type="button" onClick={() => { window.location.hash = "premium"; window.location.reload(); }} className="ml-2 inline-flex items-center rounded-full bg-[#7f1d2d] px-4 py-1.5 text-xs font-semibold tracking-wide text-white shadow-sm transition hover:bg-[#5c1420]">
-                      Assine <span className="uppercase">SAMUPREMIUM</span>
+                    <button type="button" onClick={() => { window.location.hash = "premium"; window.location.reload(); }} className="ml-2 inline-flex items-center gap-1 rounded-full bg-[#7f1d2d] px-4 py-1.5 text-xs font-semibold tracking-wide text-white shadow-sm transition hover:bg-[#5c1420]">
+                      <span>Assine</span> <span className="uppercase premium-texto-ouro font-black">SAMUPREMIUM</span>
                     </button>
                   )}
                 </nav>
@@ -4388,7 +4400,7 @@
                   <a href="#publicacoes" onClick={() => setMobileMenuOpen(false)} className="py-2.5">Publicações</a>
                   <button type="button" onClick={() => { setMobileMenuOpen(false); onViewChange("courses"); }} className="py-2.5 text-left">Cursos</button>
                   {!souPremium && !currentMember.visualizador && (
-                    <button type="button" onClick={() => { setMobileMenuOpen(false); window.location.hash = "premium"; window.location.reload(); }} className="py-2.5 text-left font-semibold text-[#7f1d2d]">Assine <span className="uppercase">SAMUPREMIUM</span></button>
+                    <button type="button" onClick={() => { setMobileMenuOpen(false); window.location.hash = "premium"; window.location.reload(); }} className="py-2.5 text-left font-semibold text-[#7f1d2d]">Assine <span className="uppercase premium-texto-ouro-escuro font-black">SAMUPREMIUM</span></button>
                   )}
                   <a href="https://discord.gg/vMydtZbPHJ" target="_blank" className="py-2.5">Acessar Discord</a>
                 </nav>
@@ -8803,8 +8815,8 @@
           <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" onMouseLeave={() => setFoco(null)}>
             {grade.map((g, k) => (
               <g key={k}>
-                <line x1={padL} x2={W - padR} y1={y(g)} y2={y(g)} stroke={k === 0 ? "#cbd5e1" : "#e2e8f0"} strokeWidth="1" />
-                <text x={padL - 6} y={y(g) + 4} textAnchor="end" fontSize="10" fill="#94a3b8">{format(g)}</text>
+                <line className={k === 0 ? "lc-grade lc-grade-base" : "lc-grade"} x1={padL} x2={W - padR} y1={y(g)} y2={y(g)} stroke={k === 0 ? "#cbd5e1" : "#e2e8f0"} strokeWidth="1" />
+                <text className="lc-eixo" x={padL - 6} y={y(g) + 4} textAnchor="end" fontSize="10" fill="#94a3b8">{format(g)}</text>
               </g>
             ))}
             {labels.map((label, i) => {
@@ -8812,14 +8824,14 @@
               const inicio = centro - (largura * series.length + 3 * (series.length - 1)) / 2;
               return (
                 <g key={i} onMouseEnter={() => setFoco(i)} onClick={() => setFoco(i)} style={{ cursor: "pointer" }}>
-                  <rect x={padL + grupo * i} y={padT} width={grupo} height={H - padT - padB} fill={foco === i ? "#f1f5f9" : "transparent"} />
+                  <rect className="lc-foco" x={padL + grupo * i} y={padT} width={grupo} height={H - padT - padB} fill={foco === i ? "#f1f5f9" : "transparent"} />
                   {series.map((serie, k) => {
                     const v = serie.values[i];
                     if (v === null || v === undefined) return null;
                     const topo = y(Math.max(0, v));
                     return <rect key={serie.name} x={inicio + k * (largura + 3)} y={topo} width={largura} height={Math.max(0, H - padB - topo)} fill={corDe(serie, i)} rx="2" />;
                   })}
-                  <text x={centro} y={H - 8} textAnchor="middle" fontSize="10" fontWeight={i === destaque ? 700 : 400} fill={foco === i || i === destaque ? "#0f172a" : "#94a3b8"}>{label}</text>
+                  <text className={foco === i || i === destaque ? "lc-rotulo-ativo" : "lc-eixo"} x={centro} y={H - 8} textAnchor="middle" fontSize="10" fontWeight={i === destaque ? 700 : 400} fill={foco === i || i === destaque ? "#0f172a" : "#94a3b8"}>{label}</text>
                 </g>
               );
             })}
@@ -16300,17 +16312,16 @@
             <div className="grid lg:grid-cols-[230px_1fr] gap-5 items-start">
               <nav data-tour="painel-menu" className="adm-nav hidden lg:block lg:sticky lg:top-24">
                 {NAV.map(([grupo, itens]) => (
-                  <details key={grupo} open={itens.some(([k]) => k === ativa)} className={`adm-nav__group adm-g-${ADM_GRUPO_COR[grupo] || "slate"} group`}>
-                    <summary className="adm-nav__title flex cursor-pointer list-none items-center justify-between select-none">
+                  <div key={grupo} className={`adm-nav__group adm-g-${ADM_GRUPO_COR[grupo] || "slate"}`}>
+                    <div className="adm-nav__title flex items-center select-none">
                       <span>{grupo}</span>
-                      <span className="flex items-center gap-1.5 normal-case tracking-normal"><span className="text-[10px] font-semibold text-slate-400">{itens.length}</span><span aria-hidden="true" className="text-[10px] transition group-open:rotate-180">▾</span></span>
-                    </summary>
+                    </div>
                     {itens.map(([key, label, icon]) => (
                       <button key={key} type="button" onClick={() => abrirSecao(key)} aria-current={ativa === key ? "page" : undefined} className="adm-nav__item">
                         <span className="truncate">{label}</span>{admNovo(key) && <span className="ml-auto shrink-0 rounded-full bg-emerald-500 px-1.5 py-px text-[9px] font-black uppercase tracking-wide text-white">novo</span>}
                       </button>
                     ))}
-                  </details>
+                  </div>
                 ))}
               </nav>
               <section className="min-w-0 space-y-4">
@@ -17548,12 +17559,12 @@
               <div aria-hidden="true" className="absolute rounded-2xl ring-2 ring-amber-400 pointer-events-none transition-all duration-300 ease-out"
                 style={{ top: hl.top, left: hl.left, width: hl.width, height: hl.height, boxShadow: "0 0 0 9999px rgba(2,6,23,.7), 0 0 0 6px rgba(251,191,36,.25)" }}></div>
             )}
-            <div className="absolute pointer-events-auto rounded-2xl bg-white shadow-2xl p-4 sm:p-5 transition-all duration-300 ease-out overflow-y-auto" style={{ width: largura, maxHeight: celular ? "46vh" : "60vh", ...balao }}>
+            <div className="absolute pointer-events-auto select-none premium-tour-card rounded-2xl bg-white shadow-2xl p-4 sm:p-5 transition-all duration-300 ease-out overflow-y-auto" style={{ width: largura, maxHeight: celular ? "46vh" : "60vh", ...balao }}>
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-600">Passo {step + 1} de {PREMIUM_TOUR_STEPS.length}</p>
               <h3 id="premium-tour-titulo" className="mt-1.5 text-base sm:text-lg font-bold text-slate-900">{atual.title}</h3>
               <p className="mt-1 text-[13px] sm:text-sm leading-relaxed text-slate-600">{atual.text}</p>
               {atual.metaDemo && (
-                <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50/60 p-3 text-[13px]">
+                <div className="tour-demo-meta mt-3 rounded-xl border border-amber-200 bg-amber-50/60 p-3 text-[13px]">
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-700">🎯 Meta financeira semanal</p>
                   <div className="mt-2 space-y-1">
                     <div className="flex justify-between"><span className="text-slate-600">Membro comum</span><span className="font-semibold text-slate-500 line-through">R$ 500.000</span></div>
@@ -17563,7 +17574,7 @@
                 </div>
               )}
               {atual.demo && (
-                <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 text-[13px]">
+                <div className="tour-demo-premium mt-3 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 text-[13px]">
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700">💎 SAMUPREMIUM · exemplo de saque de R$ 100.000</p>
                   <div className="mt-2 space-y-1">
                     <div className="flex justify-between"><span className="text-slate-600">Comissão do Financeiro (10%)</span><span className="font-semibold text-emerald-700">isenta</span></div>
