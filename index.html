@@ -4631,7 +4631,8 @@
                         onClick={() => onViewChange("banco")}
                         onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onViewChange("banco"); } }}
                         aria-label="Abrir Conta SAMU"
-                        className={`group relative select-none w-full max-w-[300px] md:w-[256px] shrink-0 aspect-[1.586/1] rounded-xl p-4 text-white cursor-pointer overflow-hidden transition hover:brightness-110 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-300 flex flex-col justify-between select-none`}
+                        data-tour="premium-cartao-todo"
+                        className={`group relative w-full max-w-[300px] md:w-[256px] shrink-0 aspect-[1.586/1] rounded-xl p-4 text-white cursor-pointer overflow-hidden transition hover:brightness-110 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-300 flex flex-col justify-between select-none`}
                         style={{
                           backgroundColor: tema.fundo,
                           textShadow: tema.texto || undefined,
@@ -17562,7 +17563,7 @@
         { target: "premium-selo", title: "Tag exclusiva no Discord", text: "A tag “💎 | Premium” já foi colocada no seu perfil do Discord do SAMU. Ela fica enquanto a assinatura estiver ativa." },
         { target: "premium-selo", title: "Call de patrulhamento exclusiva", text: "No Discord do SAMU você tem acesso à call de patrulhamento só para membros premium: mais organizada e tranquila para os seus turnos." },
         { target: "premium-limite", title: "Saque sem limite semanal", text: "Quando o limite semanal de gastos do SAMU acaba, o saque dos outros membros fica retido para o próximo ciclo. O seu não: como premium, você saca normalmente pela Conta SAMU e pela solicitação de salário." },
-        { target: "premium-cartao", title: "Taxas isentas no seu SAMUBANK", demo: true, text: "Quando você saca, a taxa de saque e a comissão do Financeiro não são descontadas: o SAMU arca com elas e o valor cheio cai direto no seu SAMUBANK. O super salário continua valendo acima de R$ 5.000.000." },
+        { target: "premium-cartao-todo", title: "Taxas isentas no seu SAMUBANK", demo: true, text: "Quando você saca, a taxa de saque e a comissão do Financeiro não são descontadas: o SAMU arca com elas e o valor cheio cai direto no seu SAMUBANK. O super salário continua valendo acima de R$ 5.000.000." },
         { target: "premium-meta", title: "Meta financeira pela metade", metaDemo: true, text: "Sua meta semanal cai de R$ 500.000 para R$ 250.000. Para conferir, abra a Conta SAMU no portal: a meta aparece lá com o valor já reduzido para membros premium." },
         { target: "premium-selo", title: "Sorteios, presente e renovação", text: "Toda semana há sorteios só entre membros premium. Indique 2 assinantes (eles marcam você ao assinar) e ganhe 1 mês de presente. Para continuar depois do vencimento, volte ao portal e assine novamente: não existe cobrança automática." },
       ];
