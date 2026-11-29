@@ -168,9 +168,10 @@
           var m = MENSAGENS[tipo] || MENSAGENS.padrao;
           var el = document.createElement("div");
           el.id = "samu-bloqueio";
-          el.setAttribute("style", "position:fixed;inset:0;z-index:2147483647;background:#0b0f19;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,sans-serif;text-align:center");
+          // Rolagem propria do overlay: conteudo maior que a tela desce sem ser cortado.
+          el.setAttribute("style", "position:fixed;inset:0;z-index:2147483647;background:#0b0f19;color:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:24px;box-sizing:border-box;font-family:system-ui,sans-serif;text-align:center");
           var divida = tipo === "exoneracao" && dados && dados.tipo === "pendencia_financeira";
-          el.innerHTML = '<div style="max-width:440px;width:100%">' + (divida ? dividaHtml(dados) : tipo === "exoneracao" ? exoneracaoHtml(dados) : '<div style="font-size:52px">' + m[0] + '</div><h1 style="font-size:26px;font-weight:900;margin:12px 0">' + m[1] + '</h1><p style="color:#cbd5e1;line-height:1.5">' + m[2] + '</p>') +
+          el.innerHTML = '<div style="max-width:440px;width:100%;margin:auto">' + (divida ? dividaHtml(dados) : tipo === "exoneracao" ? exoneracaoHtml(dados) : '<div style="font-size:52px">' + m[0] + '</div><h1 style="font-size:26px;font-weight:900;margin:12px 0">' + m[1] + '</h1><p style="color:#cbd5e1;line-height:1.5">' + m[2] + '</p>') +
             (tipo === "financeiro" ? '<div id="samu-bloqueio-valores"></div>' : '') +
             (teste ? '<p style="margin-top:22px;font-size:12px;color:#fbbf24">Modo de teste: esta é só uma prévia da tela de bloqueio.</p><button type="button" id="samu-bloqueio-fechar" style="margin-top:12px;padding:10px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-weight:700;cursor:pointer">Fechar prévia</button>' : '') +
             '</div>';
