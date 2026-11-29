@@ -109,11 +109,12 @@
           var linha = function (rotulo, valor) {
             return '<div style="display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px"><span style="color:#94a3b8">' + rotulo + '</span><strong style="text-align:right">' + escHtml(valor || "—") + '</strong></div>';
           };
-          return '<h1 style="font-size:24px;font-weight:900;margin:12px 0">Você foi exonerado por pendência financeira</h1>' +
-            '<p style="color:#cbd5e1;line-height:1.5">Sua conta foi desativada por empréstimo em atraso. Quite o débito para voltar a ter acesso ao portal.</p>' +
+          var banido = Boolean(d.banido);
+          return '<h1 style="font-size:24px;font-weight:900;margin:12px 0">' + (banido ? 'Você foi banido por pendência financeira' : 'Você foi exonerado por pendência financeira') + '</h1>' +
+            '<p style="color:#cbd5e1;line-height:1.5">' + (banido ? 'Seu acesso ao portal foi bloqueado por empréstimo em atraso. Quite o débito para voltar a ter acesso.' : 'Sua conta foi desativada por empréstimo em atraso. Quite o débito para voltar a ter acesso ao portal.') + '</p>' +
             '<div id="samu-divida" style="margin-top:20px"><p style="font-size:13px;color:#94a3b8">Carregando débito…</p></div>' +
             '<div style="margin-top:18px;text-align:left;padding:4px 16px;border-radius:14px;background:rgba(255,255,255,.04)">' +
-              linha("Data da exoneração", dataBr(d.em)) + linha("Motivo", d.origem) + linha("Responsável", d.corregedor) +
+              linha(banido ? "Data do banimento" : "Data da exoneração", dataBr(d.em)) + linha("Motivo", d.origem) + linha(banido ? "Aplicado por" : "Responsável", d.corregedor) +
             '</div>';
         }
         function dividaDesenhar(pg, emp, link) {
@@ -15892,6 +15893,16 @@
                         {b.ips.length > 0 && <div className="text-xs text-gray-500 break-all">{b.ips.join(", ")}</div>}
                       </div>
                       <div className="flex shrink-0 gap-3">
+                        {/empr[ée]stimo pendente|pend[êe]ncia/i.test(b.motivo || "") && <button type="button" onClick={async () => {
+                          let divida = null;
+                          try {
+                            const res = await fetch(`${API_URL}/admin/banimentos/${b.discord_id}/tela-divida`, { headers: authHeaders() });
+                            const data = await res.json();
+                            if (!res.ok) throw new Error(data.erro || "Erro ao carregar o débito.");
+                            divida = data;
+                          } catch (err) { setBanMsg(err.message); }
+                          if (window.samuTesteBloqueio) window.samuTesteBloqueio("exoneracao", { tipo: "pendencia_financeira", banido: true, nome: b.nome, ingame_id: b.ingame_id, discord_id: b.discord_id, em: b.criado_em, origem: b.motivo, corregedor: b.por, divida });
+                        }} className="font-bold text-slate-700">Ver tela</button>}
                         {admPodeAgir("seguranca") && <button type="button" onClick={() => desbanirUsuario(b)} className="font-bold text-red-700">Desbanir</button>}
                       </div>
                     </div>
@@ -18452,6 +18463,7 @@
           setSorteado({ ...ativos[Math.floor(Math.random() * ativos.length)], total: ativos.length, em: new Date().toISOString() });
         };
         const STATUS = { ativa: ["Ativa", "bg-emerald-50 text-emerald-700"], vencida: ["Vencida", "bg-slate-100 text-slate-600"], encerrada: ["Encerrada", "bg-rose-50 text-rose-700"] };
+        const brlPremio = (v) => "R$ " + Math.round(Number(v) || 0).toLocaleString("pt-BR");
         const r = dados?.resumo;
         if (erro && !dados) return <div className="adm-tile text-sm text-rose-700">{erro}</div>;
         if (!dados) return <div className="adm-tile text-sm text-slate-500">Carregando membros premium…</div>;
@@ -18463,6 +18475,26 @@
               <PremiumReceitaCard metodo="ingame" rotulo="Arrecadado in-game" valor={r.receita.ingame} calculado={r.receita_calculada?.ingame ?? r.receita.ingame} ajustado={Boolean(r.receita_ajustada?.ingame)} token={memberToken} onSalvo={carregar} />
               <PremiumReceitaCard metodo="pix" rotulo="Arrecadado Pix" valor={r.receita.pix} calculado={r.receita_calculada?.pix ?? r.receita.pix} ajustado={Boolean(r.receita_ajustada?.pix)} token={memberToken} onSalvo={carregar} />
             </div>
+            {dados.analise && (
+              <div className="adm-tile space-y-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <p className="text-xs font-black uppercase tracking-wider text-slate-500">Quanto o SAMU já arcou por causa do SAMUPREMIUM</p>
+                  <p className="text-xs text-slate-500">{dados.analise.desde ? `Desde ${new Date(dados.analise.desde).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}` : "Sem assinaturas ainda"}</p>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div className="rounded-xl bg-white p-4 shadow-sm">
+                    <p className="text-[11px] font-bold uppercase text-rose-700">Meta financeira com desconto</p>
+                    <p className="mt-1 text-lg font-black text-slate-900">{dados.analise.meta.quantidade} vez(es) · {brlPremio(dados.analise.meta.total)}</p>
+                    <p className="mt-1 text-[11px] text-slate-500">Cada meta paga por premium deixa de entrar {brlPremio(dados.analise.meta.valor_desconto)} no cofre (paga {brlPremio(dados.analise.meta.valor_desconto)} em vez de {brlPremio(dados.analise.meta.valor_desconto * 2)}).</p>
+                  </div>
+                  <div className="rounded-xl bg-white p-4 shadow-sm">
+                    <p className="text-[11px] font-bold uppercase text-amber-700">Isenção de taxas nos saques</p>
+                    <p className="mt-1 text-lg font-black text-slate-900">{dados.analise.saques.quantidade} saque(s) · {brlPremio(dados.analise.saques.total)}</p>
+                    <p className="mt-1 text-[11px] text-slate-500">Comissão do Financeiro {brlPremio(dados.analise.saques.comissao)} + taxa de saque estimada {brlPremio(dados.analise.saques.taxa_estimada)}. Não entrou na conta corporativa.</p>
+                  </div>
+                </div>
+              </div>
+            )}
             <div className="inline-flex rounded-xl bg-slate-100 p-1 text-sm font-semibold">
               {[["assinaturas", "Assinaturas"], ["campanha", `Campanha de indicação${(dados.campanha || []).some((c) => c.pode_liberar) ? " •" : ""}`]].map(([k, t]) => (
                 <button key={k} type="button" onClick={() => setAbaAdm(k)} className={`px-4 h-9 rounded-lg ${abaAdm === k ? "bg-white text-slate-900 shadow-sm" : "text-slate-500"}`}>{t}</button>
