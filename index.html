@@ -134,7 +134,6 @@
             '<div style="text-align:left;padding:4px 16px;border-radius:14px;background:rgba(255,255,255,.04)">' +
               linha("Valor emprestado", brl(emp.emprestado)) +
               linha("Valor a devolver com juros", brl(emp.a_devolver)) +
-              linha("Parcelas", (emp.parcelas || "—") + " de " + brl(emp.valor_parcela)) +
             '</div>' +
             '<div style="margin-top:14px;padding:14px 16px;border-radius:14px;background:rgba(244,63,94,.12)"><div style="font-size:11px;color:#fda4af">Total atualizado hoje' + (pg.juros_pct ? ' · ' + pg.juros_pct + '% de juros' : '') + '</div><div style="font-size:20px;font-weight:800;margin-top:4px;color:#fecdd3">' + brl(pg.total) + '</div></div>' +
             (parcelasHtml ? '<div style="margin-top:14px;text-align:left"><p style="font-size:12px;color:#94a3b8;margin:0 0 4px">Parcelas em aberto</p>' + parcelasHtml + '</div>' : '') +
