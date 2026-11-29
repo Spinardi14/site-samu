@@ -18479,7 +18479,20 @@
               <div className="adm-tile">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <p className="text-xs font-black uppercase tracking-wider text-slate-500">Gastos do SAMUPREMIUM</p>
-                  {dados.analise.desde && <p className="text-xs text-slate-500">Desde {new Date(dados.analise.desde).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}</p>}
+                  <div className="flex items-center gap-3">
+                    {dados.analise.desde && <p className="text-xs text-slate-500">Desde {new Date(dados.analise.desde).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}</p>}
+                    <button type="button" onClick={async () => {
+                      const a = dados.analise || {};
+                      const meta = window.prompt("Metas de premium pagas com desconto (total até agora):", String(a.ajuste?.meta_quantidade ?? 0));
+                      if (meta === null) return;
+                      const taxas = window.prompt("Taxas isentas até agora, em R$ (total):", String(a.ajuste?.taxas_total ?? 0));
+                      if (taxas === null) return;
+                      try {
+                        await premiumApi("/admin/premium/gastos-ajuste", { method: "POST", body: JSON.stringify({ meta_quantidade: Number(meta.replace(/\D/g, "")), taxas_total: Number(taxas.replace(/\D/g, "")) }) }, memberToken);
+                        carregar();
+                      } catch (e) { alert(e.message); }
+                    }} className="h-8 px-3 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700">Editar</button>
+                  </div>
                 </div>
                 <div className="mt-3 grid sm:grid-cols-3 gap-3">
                   <div className="rounded-xl bg-white p-4 shadow-sm"><p className="text-[11px] font-bold uppercase text-rose-700">Gasto meta financeira</p><p className="mt-1 text-lg font-black text-slate-900">{brlPremio(dados.analise.meta.total)}</p></div>
