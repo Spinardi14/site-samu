@@ -10358,7 +10358,8 @@
           }
           return [...porId.values()].map((l) => {
             const it = l.item;
-            const situacao = it?.bloqueado ? (it.etapa === "exonerado" ? "exonerado" : "bloqueado") : it?.pendente > 0 ? "cobranca" : l.pago_no_ciclo ? "paga" : "em_dia";
+            // So exoneracao: quem esta bloqueado por emprestimo aparece como exonerado.
+            const situacao = it?.bloqueado ? "exonerado" : it?.pendente > 0 ? "cobranca" : l.pago_no_ciclo ? "paga" : "em_dia";
             return { ...l, situacao };
           }).sort((a, b) => ["exonerado", "bloqueado", "cobranca", "paga", "em_dia"].indexOf(a.situacao) - ["exonerado", "bloqueado", "cobranca", "paga", "em_dia"].indexOf(b.situacao));
         })();
