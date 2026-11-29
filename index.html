@@ -18421,11 +18421,9 @@
         if (!dados) return <div className="adm-tile text-sm text-slate-500">Carregando membros premium…</div>;
         return (
           <div className="space-y-4">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 gap-3">
               <div className="adm-kpi adm-kpi--amber"><p className="adm-kpi__label">Premium ativos</p><p className="adm-kpi__value">{r.ativos}</p></div>
               <div className="adm-kpi"><p className="adm-kpi__label">Desativadas (vencidas/encerradas)</p><p className="adm-kpi__value">{r.desativadas}</p></div>
-              <PremiumReceitaCard metodo="ingame" rotulo="Arrecadado in-game" valor={r.receita.ingame} calculado={r.receita_calculada?.ingame ?? r.receita.ingame} ajustado={Boolean(r.receita_ajustada?.ingame)} token={memberToken} onSalvo={carregar} />
-              <PremiumReceitaCard metodo="pix" rotulo="Arrecadado Pix" valor={r.receita.pix} calculado={r.receita_calculada?.pix ?? r.receita.pix} ajustado={Boolean(r.receita_ajustada?.pix)} token={memberToken} onSalvo={carregar} />
             </div>
             {dados.analise && (
               <div className="adm-tile">
@@ -18454,12 +18452,26 @@
                     <div className="flex items-center justify-between gap-3 text-sm"><span className="text-slate-600">Arrecadado in-game</span><span className="font-black text-emerald-600">{brlPremio(r.receita.ingame)}</span></div>
                     <div className="flex items-center justify-between gap-3 text-sm"><span className="text-slate-600">Arrecadado Pix <span className="text-[11px] text-slate-400">(dinheiro real, fora do saldo)</span></span><span className="font-black text-emerald-600">{brlCentavos(r.receita.pix)}</span></div>
                   </div>
-                  <div className="rounded-xl bg-white p-4 shadow-sm space-y-2">
+                  <div className="rounded-xl bg-white p-4 shadow-sm">
                     <p className="text-[11px] font-black uppercase tracking-wider text-rose-700">Descontos (in-game)</p>
-                    <div className="flex items-center justify-between gap-3 text-sm"><span className="text-slate-600">Meta financeira com desconto <span className="text-[11px] text-slate-400">({dados.analise.meta.quantidade}x)</span></span><span className="font-black text-rose-600">− {brlPremio(dados.analise.meta.total)}</span></div>
-                    <div className="flex items-center justify-between gap-3 text-sm"><span className="text-slate-600">Comissão do Financeiro paga pelo SAMU <span className="text-[11px] text-slate-400">({dados.analise.comissao.quantidade} saques)</span></span><span className="font-black text-rose-600">− {brlPremio(dados.analise.comissao.total)}</span></div>
-                    <div className="flex items-center justify-between gap-3 text-sm"><span className="text-slate-600">Taxa de saque isenta (3%)</span><span className="font-black text-rose-600">− {brlPremio(dados.analise.taxas.total)}</span></div>
-                    <div className="flex items-center justify-between gap-3 border-t border-slate-200 pt-2 text-sm"><span className="font-bold text-slate-900">Total descontos</span><span className="font-black text-rose-600">− {brlPremio(dados.analise.total)}</span></div>
+                    <div className="mt-3 divide-y divide-slate-100 text-sm">
+                      <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 py-2.5">
+                        <div className="min-w-0"><p className="text-slate-700">Meta financeira com desconto</p><p className="text-[11px] text-slate-400">{dados.analise.meta.quantidade} meta(s) × R$ 250.000</p></div>
+                        <p className="whitespace-nowrap text-right font-black tabular-nums text-rose-600">− {brlPremio(dados.analise.meta.total)}</p>
+                      </div>
+                      <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 py-2.5">
+                        <div className="min-w-0"><p className="text-slate-700">Comissão do Financeiro paga pelo SAMU</p><p className="text-[11px] text-slate-400">10% de cada saque</p></div>
+                        <p className="whitespace-nowrap text-right font-black tabular-nums text-rose-600">− {brlPremio(dados.analise.comissao.total)}</p>
+                      </div>
+                      <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 py-2.5">
+                        <div className="min-w-0"><p className="text-slate-700">Taxa de saque isenta</p><p className="text-[11px] text-slate-400">3% de cada saque</p></div>
+                        <p className="whitespace-nowrap text-right font-black tabular-nums text-rose-600">− {brlPremio(dados.analise.taxas.total)}</p>
+                      </div>
+                      <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 pt-3">
+                        <p className="font-bold text-slate-900">Total descontos</p>
+                        <p className="whitespace-nowrap text-right font-black tabular-nums text-rose-600">− {brlPremio(dados.analise.total)}</p>
+                      </div>
+                    </div>
                   </div>
                 </div>
                 <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-white p-4 shadow-sm">
