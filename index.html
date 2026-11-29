@@ -10834,7 +10834,7 @@
                       <span className="flex items-center gap-3 min-w-0">
                         <span className="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-sm" aria-hidden="true">🔒</span>
                         <span className="min-w-0">
-                          <span className="block text-xs text-slate-500">Saldo bloqueado neste fechamento · zera no próximo ciclo</span>
+                          <span className="block text-xs text-slate-500">Saldo bloqueado (não sacado)</span>
                           <span className="block text-lg font-black tabular-nums text-slate-900">{balanco.bloqueado_total === undefined ? "—" : fmtBRL(balanco.bloqueado_total)}</span>
                         </span>
                       </span>
@@ -10851,7 +10851,7 @@
                               <img src={c.avatar_url || "https://cdn.discordapp.com/embed/avatars/0.png"} alt="" loading="lazy" className="w-7 h-7 rounded-full object-cover" />
                               <span className="min-w-0">
                                 <span className="block text-sm font-semibold text-slate-900 truncate">{c.nome || c.discord_id}</span>
-                                <span className="block text-[11px] text-slate-400">ID {c.ingame_id || "-"}</span>
+                                <span className="block text-[11px] text-slate-400">ID {c.ingame_id || "-"}{c.desde ? ` · bloqueado desde ${new Date(c.desde).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}` : ""}</span>
                               </span>
                             </span>
                             <span className="text-sm font-bold tabular-nums text-rose-700">{fmtBRL(c.valor)}</span>
@@ -15807,10 +15807,26 @@
                 </div>
                 {(() => {
                   const termo = exBusca.trim().toLocaleLowerCase("pt-BR");
-                  const lista = banimentos.filter((b) => b.tipo === "exoneracao")
-                    .filter((b) => !termo || `${b.nome} ${b.ingame_id} ${b.discord_id}`.toLocaleLowerCase("pt-BR").includes(termo));
-                  if (!lista.length) return <p className="text-sm text-gray-500">Nenhum exonerado encontrado.</p>;
+                  const todosExo = banimentos.filter((b) => b.tipo === "exoneracao");
+                  const categoriaDe = (b) => b.exoneracao?.categoria || "outras";
+                  const filtros = [["todos", "Todos", todosExo.length], ["requerimento", "Por requerimento", todosExo.filter((b) => categoriaDe(b) === "requerimento").length], ["cobranca", "Por pendência financeira", todosExo.filter((b) => categoriaDe(b) === "cobranca").length], ["outras", "Outras", todosExo.filter((b) => categoriaDe(b) === "outras").length]];
+                  // Mais recente primeiro; quem não tem nome (só ID) fica no fim.
+                  const semNome = (b) => /^\d{15,25}$/.test(String(b.nome || "").trim()) || !String(b.nome || "").trim();
+                  const lista = todosExo
+                    .filter((b) => exFiltro === "todos" || categoriaDe(b) === exFiltro)
+                    .filter((b) => !termo || `${b.nome} ${b.ingame_id} ${b.discord_id}`.toLocaleLowerCase("pt-BR").includes(termo))
+                    .sort((a, b) => Number(semNome(a)) - Number(semNome(b)) || Date.parse(b.exoneracao?.em || b.criado_em || 0) - Date.parse(a.exoneracao?.em || a.criado_em || 0));
                   return (
+                    <>
+                      <div className="flex flex-wrap gap-2">
+                        {filtros.map(([chave, rotulo, qtd]) => (
+                          <button key={chave} type="button" onClick={() => setExFiltro(chave)} aria-pressed={exFiltro === chave}
+                            className={`rounded-full border px-3 py-1 text-xs font-bold ${exFiltro === chave ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700 hover:border-slate-500"}`}>
+                            {rotulo} · {qtd}
+                          </button>
+                        ))}
+                      </div>
+                  {!lista.length ? <p className="text-sm text-gray-500">Nenhum exonerado encontrado.</p> : (
                     <div className="divide-y divide-slate-200">
                       {lista.map((b) => {
                         const aberto = exDetalhe === b.id;
@@ -15818,7 +15834,7 @@
                         return (
                           <div key={b.id} className="py-2 text-sm">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <p><strong>{b.nome}</strong>{b.ingame_id ? ` · ID ${b.ingame_id}` : ""}</p>
+                              <p>{semNome(b) ? <><strong className="text-slate-500">Sem nome cadastrado</strong> <span className="text-xs text-slate-400">· ID {b.discord_id || b.ingame_id}</span></> : <><strong>{b.nome}</strong><span className="text-xs text-slate-400">{b.ingame_id ? ` · ID ${b.ingame_id}` : ""}</span></>}</p>
                               <div className="flex flex-wrap gap-3">
                                 <button type="button" onClick={() => setExDetalhe(aberto ? null : b.id)} className="font-bold text-slate-700">{aberto ? "Ocultar detalhes" : "Ver detalhes"}</button>
                                 <button type="button" onClick={() => verTelaExonerado(b)} className="font-bold text-slate-700">Ver tela</button>
@@ -15836,6 +15852,8 @@
                         );
                       })}
                     </div>
+                  )}
+                    </>
                   );
                 })()}
               </div>
