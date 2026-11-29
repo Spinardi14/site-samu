@@ -18476,22 +18476,15 @@
               <PremiumReceitaCard metodo="pix" rotulo="Arrecadado Pix" valor={r.receita.pix} calculado={r.receita_calculada?.pix ?? r.receita.pix} ajustado={Boolean(r.receita_ajustada?.pix)} token={memberToken} onSalvo={carregar} />
             </div>
             {dados.analise && (
-              <div className="adm-tile space-y-3">
+              <div className="adm-tile">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="text-xs font-black uppercase tracking-wider text-slate-500">Quanto o SAMU já arcou por causa do SAMUPREMIUM</p>
-                  <p className="text-xs text-slate-500">{dados.analise.desde ? `Desde ${new Date(dados.analise.desde).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}` : "Sem assinaturas ainda"}</p>
+                  <p className="text-xs font-black uppercase tracking-wider text-slate-500">Gastos do SAMUPREMIUM</p>
+                  {dados.analise.desde && <p className="text-xs text-slate-500">Desde {new Date(dados.analise.desde).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}</p>}
                 </div>
-                <div className="grid sm:grid-cols-2 gap-3">
-                  <div className="rounded-xl bg-white p-4 shadow-sm">
-                    <p className="text-[11px] font-bold uppercase text-rose-700">Meta financeira com desconto</p>
-                    <p className="mt-1 text-lg font-black text-slate-900">{dados.analise.meta.quantidade} vez(es) · {brlPremio(dados.analise.meta.total)}</p>
-                    <p className="mt-1 text-[11px] text-slate-500">Cada meta paga por premium deixa de entrar {brlPremio(dados.analise.meta.valor_desconto)} no cofre (paga {brlPremio(dados.analise.meta.valor_desconto)} em vez de {brlPremio(dados.analise.meta.valor_desconto * 2)}).</p>
-                  </div>
-                  <div className="rounded-xl bg-white p-4 shadow-sm">
-                    <p className="text-[11px] font-bold uppercase text-amber-700">Isenção de taxas nos saques</p>
-                    <p className="mt-1 text-lg font-black text-slate-900">{dados.analise.saques.quantidade} saque(s) · {brlPremio(dados.analise.saques.total)}</p>
-                    <p className="mt-1 text-[11px] text-slate-500">Comissão do Financeiro {brlPremio(dados.analise.saques.comissao)} + taxa de saque estimada {brlPremio(dados.analise.saques.taxa_estimada)}. Não entrou na conta corporativa.</p>
-                  </div>
+                <div className="mt-3 grid sm:grid-cols-3 gap-3">
+                  <div className="rounded-xl bg-white p-4 shadow-sm"><p className="text-[11px] font-bold uppercase text-rose-700">Gasto meta financeira</p><p className="mt-1 text-lg font-black text-slate-900">{brlPremio(dados.analise.meta.total)}</p></div>
+                  <div className="rounded-xl bg-white p-4 shadow-sm"><p className="text-[11px] font-bold uppercase text-amber-700">Gasto taxas</p><p className="mt-1 text-lg font-black text-slate-900">{brlPremio(dados.analise.taxas.total)}</p></div>
+                  <div className="rounded-xl bg-white p-4 shadow-sm"><p className="text-[11px] font-bold uppercase text-slate-700">Gasto total</p><p className="mt-1 text-lg font-black text-slate-900">{brlPremio(dados.analise.total)}</p></div>
                 </div>
               </div>
             )}
