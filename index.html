@@ -18386,7 +18386,10 @@
         const [enviando, setEnviando] = useState(false);
         const [erro, setErro] = useState("");
         const abrir = () => { setTexto(String(Math.round(Number(valor) * 100) / 100)); setErro(""); setEditando(true); };
+        // Aceita o formato brasileiro: 32.000.000 ou 32000000 viram o mesmo valor (in-game). Pix aceita centavos com vírgula.
+        const normalizarValor = (t) => metodo === "pix" ? String(t).replace(/\./g, "").replace(",", ".") : String(t).replace(/\D/g, "");
         const salvar = async (novo) => {
+          if (novo !== null) novo = normalizarValor(novo);
           setEnviando(true); setErro("");
           try {
             await premiumApi("/admin/premium/receita", { method: "POST", body: JSON.stringify({ metodo, valor: novo }) }, token);
