@@ -101,6 +101,62 @@
               linha("Nome", d.nome) + linha("ID no jogo", d.ingame_id) + linha("Data da exoneração", dataBr(d.em)) + linha("Motivo", d.origem) + linha("Responsável", d.corregedor) +
             '</div>';
         }
+        // Exoneracao por emprestimo (pendencia financeira): debito, parcelas em aberto e botao Pagar.
+        var DIVIDA_AMOSTRA = { emprestimo: { parcelas: 4, pagas: 1, parcelas_abertas: 3, valor_parcela: 650000 }, pagamento: { situacao: "bloqueado", bruto: 1725000, total: 1914750, juros_pct: 11, parcela: 2, parcelas: 4, vencimento: "2026-11-22T03:00:00.000Z", dias_bloqueado: 1 } };
+        var dataCurta = function (iso) { var d = new Date(iso); return isNaN(d.getTime()) ? "—" : d.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }); };
+        function dividaHtml(dados) {
+          var d = dados || {};
+          var linha = function (rotulo, valor) {
+            return '<div style="display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px"><span style="color:#94a3b8">' + rotulo + '</span><strong style="text-align:right">' + escHtml(valor || "—") + '</strong></div>';
+          };
+          return '<h1 style="font-size:24px;font-weight:900;margin:12px 0">Você foi exonerado por pendência financeira</h1>' +
+            '<p style="color:#cbd5e1;line-height:1.5">Sua conta foi desativada por empréstimo em atraso. Quite o débito para voltar a ter acesso ao portal.</p>' +
+            '<div id="samu-divida" style="margin-top:20px"><p style="font-size:13px;color:#94a3b8">Carregando débito…</p></div>' +
+            '<div style="margin-top:18px;text-align:left;padding:4px 16px;border-radius:14px;background:rgba(255,255,255,.04)">' +
+              linha("Data da exoneração", dataBr(d.em)) + linha("Motivo", d.origem) + linha("Responsável", d.corregedor) +
+            '</div>';
+        }
+        function dividaDesenhar(pg, emp, link) {
+          var caixa = document.getElementById("samu-divida");
+          if (!caixa) return;
+          var abertas = emp.parcelas_abertas != null ? emp.parcelas_abertas : Math.max(0, (emp.parcelas || 0) - (emp.pagas || 0));
+          var linha = function (rotulo, valor) {
+            return '<div style="display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px"><span style="color:#94a3b8">' + rotulo + '</span><strong style="text-align:right">' + valor + '</strong></div>';
+          };
+          caixa.innerHTML =
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left">' +
+              '<div style="padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.06)"><div style="font-size:11px;color:#94a3b8">Valor em aberto</div><div style="font-size:20px;font-weight:800;margin-top:4px">' + brl(pg.bruto) + '</div></div>' +
+              '<div style="padding:14px 16px;border-radius:14px;background:rgba(244,63,94,.12)"><div style="font-size:11px;color:#fda4af">Atualizado hoje' + (pg.juros_pct ? ' · ' + pg.juros_pct + '% de juros' : '') + '</div><div style="font-size:20px;font-weight:800;margin-top:4px;color:#fecdd3">' + brl(pg.total) + '</div></div>' +
+            '</div>' +
+            '<div style="margin-top:14px;text-align:left;padding:4px 16px;border-radius:14px;background:rgba(255,255,255,.04)">' +
+              linha("Parcelas em aberto", abertas + " de " + (emp.parcelas || "—")) +
+              (emp.valor_parcela ? linha("Valor de cada parcela", brl(emp.valor_parcela)) : "") +
+              (pg.vencimento ? linha("Vencimento da parcela", dataCurta(pg.vencimento)) : "") +
+            '</div>' +
+            '<p style="margin-top:8px;font-size:11px;color:#64748b">Os juros aumentam todos os dias de atraso e o valor acima é atualizado automaticamente.</p>' +
+            (link ? '<a href="' + link + '" id="samu-bloqueio-pagar" style="display:block;margin-top:16px;padding:12px;border-radius:12px;background:#fff;color:#0b0f19;font-weight:800;text-decoration:none;text-align:center">Pagar agora</a>' : '');
+          var btn = document.getElementById("samu-bloqueio-pagar");
+          if (btn) btn.onclick = function (ev) { ev.preventDefault(); window.location.hash = link.slice(1); window.location.reload(); };
+        }
+        function dividaCarregar(teste, dados) {
+          var caixa = document.getElementById("samu-divida");
+          if (!caixa) return;
+          if (teste && !(dados && dados.discord_id)) return dividaDesenhar(DIVIDA_AMOSTRA.pagamento, DIVIDA_AMOSTRA.emprestimo, "");
+          if (teste) {
+            if (!dados.divida) { caixa.innerHTML = '<p style="font-size:13px;color:#fbbf24">Não foi possível carregar o débito desta pessoa.</p>'; return; }
+            var pgT = dados.divida.pagamento;
+            if (!pgT || pgT.situacao === "em_dia") { caixa.innerHTML = '<p style="font-size:13px;color:#94a3b8">Nenhuma parcela em aberto no momento.</p>'; return; }
+            return dividaDesenhar(pgT, dados.divida.emprestimo || {}, "");
+          }
+          var token = "";
+          try { token = localStorage.getItem(KEY_PAGAR) || ""; } catch (e) {}
+          if (!token) { caixa.innerHTML = '<p style="font-size:13px;color:#fbbf24">Para ver o débito atualizado, use o botão Pagar da mensagem mais recente no Discord.</p>'; return; }
+          (original || window.fetch).call(window, API + "/cobranca/pagar/" + encodeURIComponent(token)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+            var pg = d && d.pagamento;
+            if (!pg || pg.situacao === "em_dia") { caixa.innerHTML = '<p style="font-size:13px;color:#94a3b8">Nenhuma parcela em aberto no momento.</p>'; return; }
+            dividaDesenhar(pg, d.emprestimo || {}, "#pagar=" + token);
+          }).catch(function () { caixa.innerHTML = '<p style="font-size:13px;color:#fbbf24">Não foi possível carregar o débito agora. Tente novamente em instantes.</p>'; });
+        }
         function mostrar(tipo, teste, dados) {
           if (document.getElementById("samu-bloqueio")) return;
           if (!teste && naPaginaPagar()) return;
@@ -109,7 +165,8 @@
           var el = document.createElement("div");
           el.id = "samu-bloqueio";
           el.setAttribute("style", "position:fixed;inset:0;z-index:2147483647;background:#0b0f19;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,sans-serif;text-align:center");
-          el.innerHTML = '<div style="max-width:440px;width:100%">' + (tipo === "exoneracao" ? exoneracaoHtml(dados) : '<div style="font-size:52px">' + m[0] + '</div><h1 style="font-size:26px;font-weight:900;margin:12px 0">' + m[1] + '</h1><p style="color:#cbd5e1;line-height:1.5">' + m[2] + '</p>') +
+          var divida = tipo === "exoneracao" && dados && dados.tipo === "pendencia_financeira";
+          el.innerHTML = '<div style="max-width:440px;width:100%">' + (divida ? dividaHtml(dados) : tipo === "exoneracao" ? exoneracaoHtml(dados) : '<div style="font-size:52px">' + m[0] + '</div><h1 style="font-size:26px;font-weight:900;margin:12px 0">' + m[1] + '</h1><p style="color:#cbd5e1;line-height:1.5">' + m[2] + '</p>') +
             (tipo === "financeiro" ? '<div id="samu-bloqueio-valores"></div>' : '') +
             (teste ? '<p style="margin-top:22px;font-size:12px;color:#fbbf24">Modo de teste: esta é só uma prévia da tela de bloqueio.</p><button type="button" id="samu-bloqueio-fechar" style="margin-top:12px;padding:10px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-weight:700;cursor:pointer">Fechar prévia</button>' : '') +
             '</div>';
@@ -117,6 +174,7 @@
           document.documentElement.style.overflow = "hidden";
           if (teste) document.getElementById("samu-bloqueio-fechar").onclick = liberar;
           if (tipo === "financeiro") valoresFinanceiro(teste);
+          if (divida) dividaCarregar(teste, dados);
         }
         window.samuTesteBloqueio = function (tipo, dados) { mostrar(tipo || "padrao", true, dados); };
         function liberar() {
@@ -4573,7 +4631,7 @@
                         onClick={() => onViewChange("banco")}
                         onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onViewChange("banco"); } }}
                         aria-label="Abrir Conta SAMU"
-                        className={`group relative w-full max-w-[300px] md:w-[256px] shrink-0 aspect-[1.586/1] rounded-xl p-4 text-white cursor-pointer overflow-hidden transition hover:brightness-110 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-300 flex flex-col justify-between select-none`}
+                        className={`group relative select-none w-full max-w-[300px] md:w-[256px] shrink-0 aspect-[1.586/1] rounded-xl p-4 text-white cursor-pointer overflow-hidden transition hover:brightness-110 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-300 flex flex-col justify-between select-none`}
                         style={{
                           backgroundColor: tema.fundo,
                           textShadow: tema.texto || undefined,
@@ -14458,6 +14516,7 @@
         const [banMotivo, setBanMotivo] = useState("");
         const [banEnviando, setBanEnviando] = useState(false);
         const [exBusca, setExBusca] = useState("");
+        const [exFiltro, setExFiltro] = useState("todos");
         const carregarBanimentos = async () => {
           try {
             const res = await fetch(`${API_URL}/admin/banimentos`, { headers: authHeaders() });
@@ -15772,10 +15831,22 @@
                   {(() => {
                     const termo = exBusca.trim().toLocaleLowerCase("pt-BR");
                     const todos = banimentos.filter((b) => b.tipo === "exoneracao");
-                    const lista = todos.filter((b) => !termo || `${b.nome} ${b.ingame_id} ${b.discord_id} ${b.exoneracao?.origem || ""} ${b.motivo}`.toLocaleLowerCase("pt-BR").includes(termo));
+                    const categoriaDe = (b) => b.exoneracao?.categoria || "outras";
+                    const lista = todos.filter((b) => (exFiltro === "todos" || categoriaDe(b) === exFiltro) && (!termo || `${b.nome} ${b.ingame_id} ${b.discord_id} ${b.exoneracao?.origem || ""} ${b.motivo}`.toLocaleLowerCase("pt-BR").includes(termo)));
                     const grupos = [["requerimento", "Requerimento (acompanha exoneramento)"], ["cobranca", "Banidos por pendência financeira"], ["outras", "Banidos por outras razões"]];
-                    if (!lista.length) return <p className="text-sm text-gray-500">{todos.length ? "Nenhum exonerado encontrado." : "Nenhum exonerado registrado."}</p>;
-                    return grupos.map(([chave, rotulo]) => {
+                    const filtros = [["todos", "Todos", todos.length], ...grupos.map(([chave, rotulo]) => [chave, rotulo.replace(" (acompanha exoneramento)", ""), todos.filter((b) => categoriaDe(b) === chave).length])];
+                    const chips = (
+                      <div className="flex flex-wrap gap-2">
+                        {filtros.map(([chave, rotulo, qtd]) => (
+                          <button key={chave} type="button" onClick={() => setExFiltro(chave)} aria-pressed={exFiltro === chave}
+                            className={`rounded-full border px-3 py-1 text-xs font-bold ${exFiltro === chave ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700 hover:border-slate-500"}`}>
+                            {rotulo} · {qtd}
+                          </button>
+                        ))}
+                      </div>
+                    );
+                    if (!lista.length) return <>{chips}<p className="text-sm text-gray-500">{todos.length ? "Nenhum exonerado encontrado com este filtro." : "Nenhum exonerado registrado."}</p></>;
+                    return <>{chips}{grupos.filter(([chave]) => exFiltro === "todos" || exFiltro === chave).map(([chave, rotulo]) => {
                       const itens = lista.filter((b) => (b.exoneracao?.categoria || "outras") === chave);
                       if (!itens.length) return null;
                       return (
@@ -15789,7 +15860,18 @@
                                 <div className="text-xs text-gray-500">Motivo: {b.exoneracao?.origem || "não informado"}</div>
                               </div>
                               <div className="flex shrink-0 gap-3">
-                                <button type="button" onClick={() => window.samuTesteBloqueio && window.samuTesteBloqueio("exoneracao", b.exoneracao || {})} className="font-bold text-slate-700">Ver tela</button>
+                                <button type="button" onClick={async () => {
+                                  let divida = null;
+                                  if (b.exoneracao?.tipo === "pendencia_financeira") {
+                                    try {
+                                      const res = await fetch(`${API_URL}/admin/banimentos/${b.discord_id}/tela-divida`, { headers: authHeaders() });
+                                      const data = await res.json();
+                                      if (!res.ok) throw new Error(data.erro || "Erro ao carregar o débito.");
+                                      divida = data;
+                                    } catch (err) { setBanMsg(err.message); }
+                                  }
+                                  if (window.samuTesteBloqueio) window.samuTesteBloqueio("exoneracao", { ...(b.exoneracao || {}), discord_id: b.discord_id, divida });
+                                }} className="font-bold text-slate-700">Ver tela</button>
                                 {/desligamento/i.test(b.exoneracao?.origem || "") && <button type="button" onClick={() => baixarComprovante(b)} className="font-bold text-slate-900">Baixar comprovante</button>}
                                 {admPodeAgir("exonerados") && <button type="button" onClick={() => retirarExoneracao(b)} className="font-bold text-red-700">Retirar exoneração</button>}
                               </div>
@@ -15797,7 +15879,7 @@
                           ))}
                         </div>
                       );
-                    });
+                    })}</>;
                   })()}
                 </div>
                 <div className="max-h-72 overflow-auto">
