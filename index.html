@@ -18415,6 +18415,7 @@
         };
         const STATUS = { ativa: ["Ativa", "bg-emerald-50 text-emerald-700"], vencida: ["Vencida", "bg-slate-100 text-slate-600"], encerrada: ["Encerrada", "bg-rose-50 text-rose-700"] };
         const brlPremio = (v) => "R$ " + Math.round(Number(v) || 0).toLocaleString("pt-BR");
+        const brlCentavos = (v) => "R$ " + (Number(v) || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         const r = dados?.resumo;
         if (erro && !dados) return <div className="adm-tile text-sm text-rose-700">{erro}</div>;
         if (!dados) return <div className="adm-tile text-sm text-slate-500">Carregando membros premium…</div>;
@@ -18434,21 +18435,36 @@
                     {dados.analise.desde && <p className="text-xs text-slate-500">Desde {new Date(dados.analise.desde).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}</p>}
                     <button type="button" onClick={async () => {
                       const a = dados.analise || {};
-                      const meta = window.prompt("Metas de premium pagas com desconto (total até agora):", String(a.ajuste?.meta_quantidade ?? 0));
+                      const meta = window.prompt("Metas de premium pagas com desconto (quantidade até agora):", String(a.ajuste?.meta_quantidade ?? 0));
                       if (meta === null) return;
-                      const taxas = window.prompt("Taxas isentas até agora, em R$ (total):", String(a.ajuste?.taxas_total ?? 0));
-                      if (taxas === null) return;
+                      const comissao = window.prompt("Comissões do Financeiro pagas pelo SAMU até agora, em R$ (total):", String(a.ajuste?.comissao_total ?? 0));
+                      if (comissao === null) return;
+                      const taxa = window.prompt("Taxas de saque isentas até agora, em R$ (total):", String(a.ajuste?.taxa_total ?? 0));
+                      if (taxa === null) return;
                       try {
-                        await premiumApi("/admin/premium/gastos-ajuste", { method: "POST", body: JSON.stringify({ meta_quantidade: Number(meta.replace(/\D/g, "")), taxas_total: Number(taxas.replace(/\D/g, "")) }) }, memberToken);
+                        await premiumApi("/admin/premium/gastos-ajuste", { method: "POST", body: JSON.stringify({ meta_quantidade: Number(meta.replace(/\D/g, "")), comissao_total: Number(comissao.replace(/\D/g, "")), taxa_total: Number(taxa.replace(/\D/g, "")) }) }, memberToken);
                         carregar();
                       } catch (e) { alert(e.message); }
                     }} className="h-8 px-3 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700">Editar</button>
                   </div>
                 </div>
-                <div className="mt-3 grid sm:grid-cols-3 gap-3">
-                  <div className="rounded-xl bg-white p-4 shadow-sm"><p className="text-[11px] font-bold uppercase text-rose-700">Gasto meta financeira</p><p className="mt-1 text-lg font-black text-slate-900">{brlPremio(dados.analise.meta.total)}</p></div>
-                  <div className="rounded-xl bg-white p-4 shadow-sm"><p className="text-[11px] font-bold uppercase text-amber-700">Gasto taxas</p><p className="mt-1 text-lg font-black text-slate-900">{brlPremio(dados.analise.taxas.total)}</p></div>
-                  <div className="rounded-xl bg-white p-4 shadow-sm"><p className="text-[11px] font-bold uppercase text-slate-700">Gasto total</p><p className="mt-1 text-lg font-black text-slate-900">{brlPremio(dados.analise.total)}</p></div>
+                <div className="mt-3 grid sm:grid-cols-2 gap-3">
+                  <div className="rounded-xl bg-white p-4 shadow-sm space-y-2">
+                    <p className="text-[11px] font-black uppercase tracking-wider text-emerald-700">Entra</p>
+                    <div className="flex items-center justify-between gap-3 text-sm"><span className="text-slate-600">Arrecadado in-game</span><span className="font-black text-emerald-600">{brlPremio(r.receita.ingame)}</span></div>
+                    <div className="flex items-center justify-between gap-3 text-sm"><span className="text-slate-600">Arrecadado Pix <span className="text-[11px] text-slate-400">(dinheiro real, fora do saldo)</span></span><span className="font-black text-emerald-600">{brlCentavos(r.receita.pix)}</span></div>
+                  </div>
+                  <div className="rounded-xl bg-white p-4 shadow-sm space-y-2">
+                    <p className="text-[11px] font-black uppercase tracking-wider text-rose-700">Descontos (in-game)</p>
+                    <div className="flex items-center justify-between gap-3 text-sm"><span className="text-slate-600">Meta financeira com desconto <span className="text-[11px] text-slate-400">({dados.analise.meta.quantidade}x)</span></span><span className="font-black text-rose-600">− {brlPremio(dados.analise.meta.total)}</span></div>
+                    <div className="flex items-center justify-between gap-3 text-sm"><span className="text-slate-600">Comissão do Financeiro paga pelo SAMU <span className="text-[11px] text-slate-400">({dados.analise.comissao.quantidade} saques)</span></span><span className="font-black text-rose-600">− {brlPremio(dados.analise.comissao.total)}</span></div>
+                    <div className="flex items-center justify-between gap-3 text-sm"><span className="text-slate-600">Taxa de saque isenta (3%)</span><span className="font-black text-rose-600">− {brlPremio(dados.analise.taxas.total)}</span></div>
+                    <div className="flex items-center justify-between gap-3 border-t border-slate-200 pt-2 text-sm"><span className="font-bold text-slate-900">Total descontos</span><span className="font-black text-rose-600">− {brlPremio(dados.analise.total)}</span></div>
+                  </div>
+                </div>
+                <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-white p-4 shadow-sm">
+                  <span className="text-sm font-bold text-slate-900">Sobra in-game (entra − descontos)</span>
+                  <span className={`text-lg font-black ${r.receita.ingame - dados.analise.total >= 0 ? "text-emerald-600" : "text-rose-600"}`}>{brlPremio(r.receita.ingame - dados.analise.total)}</span>
                 </div>
               </div>
             )}
@@ -18566,7 +18582,14 @@
         );
       };
 
-      const PaginaPagamento = ({ token }) => {
+      // Prévia da página de pagamento (#pagar-teste): dados de exemplo, nada é registrado.
+      const PAGAMENTO_AMOSTRA = {
+        membro: { discord_id: "0", nome: "Exemplo", usuario: "exemplo", avatar: "" },
+        emprestimo: { protocolo: "EMP-TESTE", parcelas: 6, pagas: 1, restante: 4370000, valor: 3800000, total: 5244000, valor_parcela: 874000, emprestado: 3800000, a_devolver: 5244000 },
+        pagamento: { situacao: "bloqueado", parcela: 2, parcelas: 6, vencimento: "2026-11-21T03:00:00.000Z", bruto: 4370000, juros_pct: 38, juros: 1660600, total: 6030600, dias_bloqueado: 7, dias_atraso: 1 },
+        pago_no_ciclo: false,
+      };
+      const PaginaPagamento = ({ token, teste = false }) => {
         const [dados, setDados] = useState(null);
         const [erro, setErro] = useState("");
         const [imagem, setImagem] = useState("");
@@ -18578,12 +18601,13 @@
         const [chatAberto, setChatAberto] = useState(false);
         const setorFin = React.useMemo(() => setorFinanceiro(token), [token]);
         const carregar = useCallback(() => {
+          if (teste) { setDados(PAGAMENTO_AMOSTRA); return; }
           fetch(`${BANK_API}/cobranca/pagar/${encodeURIComponent(token)}`)
             .then(async (r) => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.erro || "Link inválido."); return d; })
             .then((d) => { setDados(d); setErro(""); })
             .catch((e) => setErro(e.message));
-        }, [token]);
-        useEffect(() => { carregar(); const t = setInterval(carregar, 60000); return () => clearInterval(t); }, [carregar]);
+        }, [token, teste]);
+        useEffect(() => { carregar(); if (teste) return undefined; const t = setInterval(carregar, 60000); return () => clearInterval(t); }, [carregar]);
         const escolher = async (file) => {
           setMsg("");
           if (!file) return;
@@ -18591,6 +18615,7 @@
           try { setImagem(await reduzirImagem(file)); } catch (e) { setMsg(e.message); }
         };
         const pagar = async () => {
+          if (teste) { setMsg("Modo de teste: nada é registrado. No portal real, o comprovante quita a parcela."); return; }
           if (!imagem || enviando) return;
           setEnviando(true); setMsg("");
           try {
@@ -18707,6 +18732,7 @@
       };
       const PortalRaiz = () => {
         if (window.location.hash === "#premium" || window.location.hash === "#premium-teste") return <PaginaPremium teste={window.location.hash === "#premium-teste"} />;
+        if (window.location.hash === "#pagar-teste") return <PaginaPagamento token="teste" teste />;
         const m = window.location.hash.match(/^#pagar=([A-Za-z0-9_\-.]+)$/);
         return m ? <PaginaPagamento token={m[1]} /> : <App />;
       };
