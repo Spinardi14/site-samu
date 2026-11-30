@@ -4421,13 +4421,10 @@
 
                 <nav className="hidden md:flex items-center gap-1 text-sm font-medium text-slate-300">
                   <a href="#inicio" className="px-3 py-2 rounded-lg hover:text-white hover:bg-white/10 transition">Início</a>
-                  <a href="#servicos" className="px-3 py-2 rounded-lg hover:text-white hover:bg-white/10 transition">Serviços</a>
-                  <a href="#membros" className="px-3 py-2 rounded-lg hover:text-white hover:bg-white/10 transition">Membros</a>
-                  <a href="#publicacoes" className="px-3 py-2 rounded-lg hover:text-white hover:bg-white/10 transition">Publicações</a>
                   <button type="button" onClick={() => onViewChange("courses")} className="px-3 py-2 rounded-lg hover:text-white hover:bg-white/10 transition">Cursos</button>
                   {!souPremium && !currentMember.visualizador && (
                     <button type="button" onClick={() => { window.location.hash = "premium"; window.location.reload(); }} className="ml-2 inline-flex items-center gap-1 rounded-full bg-[#7f1d2d] px-4 py-1.5 text-xs font-semibold tracking-wide text-white shadow-sm transition hover:bg-[#5c1420]">
-                      <span>Assine</span> <span className="uppercase premium-texto-ouro font-black">SAMUPREMIUM</span>
+                      <span>Teste grátis o</span> <span className="uppercase premium-texto-ouro font-black">SAMUPREMIUM</span>
                     </button>
                   )}
                 </nav>
@@ -4463,12 +4460,9 @@
               {mobileMenuOpen && (
                 <nav className="md:hidden px-5 pb-4 pt-1 grid gap-1 text-sm font-medium text-slate-200 border-t border-white/10">
                   <a href="#inicio" onClick={() => setMobileMenuOpen(false)} className="py-2.5">Início</a>
-                  <a href="#servicos" onClick={() => setMobileMenuOpen(false)} className="py-2.5">Serviços</a>
-                  <a href="#membros" onClick={() => setMobileMenuOpen(false)} className="py-2.5">Membros</a>
-                  <a href="#publicacoes" onClick={() => setMobileMenuOpen(false)} className="py-2.5">Publicações</a>
                   <button type="button" onClick={() => { setMobileMenuOpen(false); onViewChange("courses"); }} className="py-2.5 text-left">Cursos</button>
                   {!souPremium && !currentMember.visualizador && (
-                    <button type="button" onClick={() => { setMobileMenuOpen(false); window.location.hash = "premium"; window.location.reload(); }} className="py-2.5 text-left font-semibold text-[#7f1d2d]">Assine <span className="uppercase premium-texto-ouro-escuro font-black">SAMUPREMIUM</span></button>
+                    <button type="button" onClick={() => { setMobileMenuOpen(false); window.location.hash = "premium"; window.location.reload(); }} className="py-2.5 text-left font-semibold text-[#7f1d2d]">Teste grátis o <span className="uppercase premium-texto-ouro-escuro font-black">SAMUPREMIUM</span></button>
                   )}
                   <a href="https://discord.gg/vMydtZbPHJ" target="_blank" className="py-2.5">Acessar Discord</a>
                 </nav>
@@ -7836,7 +7830,7 @@
                   const multas = Math.min(Number(data.multas_pendentes || 0), Math.max(bruto - taxas - debito - parcela, 0));
                   const liquido = Math.max(bruto - taxas - debito - parcela - multas, 0);
                   const taxaLinha = (rotulo, valor) => semTaxas
-                    ? <div key={rotulo} className="flex justify-between"><span className="text-emerald-700">{rotulo}</span><span className="tabular-nums font-semibold text-emerald-700">isenta</span></div>
+                    ? <div key={rotulo} className="flex justify-between"><span className="text-emerald-700">{rotulo}</span><span className="tabular-nums font-semibold text-emerald-700">---</span></div>
                     : <div key={rotulo} className="flex justify-between"><span className="text-slate-500">{rotulo}</span><span className="tabular-nums text-rose-600">−{hidden ? "•••" : fmtBRL(valor)}</span></div>;
                   return (
                     <div className={ui.card + " p-5"}>
@@ -7847,7 +7841,7 @@
                       <div className="mt-3 space-y-1.5 text-sm">
                         <div className="flex justify-between"><span className="text-slate-500">Conta liberada</span><span className="tabular-nums">{money(contaSaque)}</span></div>
                         <div className="flex justify-between"><span className="text-slate-500">Salário do cargo</span><span className="tabular-nums">{money(cargoSaque)}</span></div>
-                        {semTaxas && <div className="mt-1 border-t border-emerald-200 pt-2 text-[11px] font-semibold uppercase tracking-wide text-emerald-700">💎 SAMUPREMIUM · taxas pagas pelo SAMU</div>}
+                        {semTaxas && <div className="mt-1 border-t border-emerald-200 pt-2 text-[11px] font-semibold uppercase tracking-wide text-emerald-700">SAMUPREMIUM · taxas pagas pelo SAMU</div>}
                         {taxaLinha("Comissão Setor Financeiro (10%)", comissaoFin)}
                         {taxaLinha("Taxa de saque (3%)", taxaSaqueBase)}
                         {taxaSuperBase > 0 && <div className="flex justify-between"><span className="text-slate-500">Imposto super salário (7%)</span><span className="tabular-nums text-rose-600">−{hidden ? "•••" : fmtBRL(taxaSuperBase)}</span></div>}
@@ -11485,8 +11479,8 @@
                   {emprestimoCred > 0 && salaryRow("Empréstimo (sem taxas)", fmtBRL(emprestimoCred), "text-emerald-700")}
                   {outrosPago > 0 && salaryRow(`Outros (${form.outrosNome || "—"})`, fmtBRL(outrosPago))}
                   {salaryRow(retidoPrev > 0 ? "Salário bruto pago agora" : "Salário bruto", fmtBRL(total), "text-slate-900 font-semibold")}
-                  {salaryRow("Comissão do Financeiro (10%)", semTaxasSaldo ? "isenta" : `-${fmtBRL(commission)}`)}
-                  {salaryRow("Taxa de saque (3%)", semTaxasSaldo ? "isenta" : `-${fmtBRL(withdrawalTax)}`)}
+                  {salaryRow("Comissão do Financeiro (10%)", semTaxasSaldo ? "---" : `-${fmtBRL(commission)}`)}
+                  {salaryRow("Taxa de saque (3%)", semTaxasSaldo ? "---" : `-${fmtBRL(withdrawalTax)}`)}
                   {superTax > 0 && salaryRow("Imposto super salário (7%)", `-${fmtBRL(superTax)}`)}
                   {contaDeb > 0 && salaryRow("Envios acima do saldo a descontar", `-${fmtBRL(contaDeb)}`, "text-rose-600")}
                   {parcelaDeb > 0 && salaryRow("Parcela de empréstimo vencida", `-${fmtBRL(parcelaDeb)}`, "text-rose-600")}
@@ -17620,10 +17614,10 @@
               )}
               {atual.demo && (
                 <div className="tour-demo-premium mt-3 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 text-[13px]">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700">💎 SAMUPREMIUM · exemplo de saque de R$ 100.000</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700">SAMUPREMIUM · exemplo de saque de R$ 100.000</p>
                   <div className="mt-2 space-y-1">
-                    <div className="flex justify-between"><span className="text-slate-600">Comissão do Financeiro (10%)</span><span className="font-semibold text-emerald-700">isenta</span></div>
-                    <div className="flex justify-between"><span className="text-slate-600">Taxa de saque (3%)</span><span className="font-semibold text-emerald-700">isenta</span></div>
+                    <div className="flex justify-between"><span className="text-slate-600">Comissão do Financeiro (10%)</span><span className="font-semibold text-emerald-700">---</span></div>
+                    <div className="flex justify-between"><span className="text-slate-600">Taxa de saque (3%)</span><span className="font-semibold text-emerald-700">---</span></div>
                     <div className="flex justify-between"><span className="text-slate-600">Super salário (7%)</span><span className="text-slate-500">continua acima de R$ 5 mi</span></div>
                   </div>
                   <div className="mt-2 flex items-center justify-between rounded-lg border border-emerald-200 bg-white px-3 py-2">
