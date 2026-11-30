@@ -4377,6 +4377,15 @@
           try { window.close(); } catch {}
           setTimeout(() => { window.location.href = window.location.pathname + "#inicio"; }, 300);
         };
+        // Simulação: cada passo abre o painel que ele explica (lápis do cartão, lápis da listra),
+        // liga o modo noturno no passo da lua e mostra a listra VIP só nesta conta.
+        const demoPassoSimulacao = (alvo) => {
+          if (!SAMU_SIMULANDO) return;
+          setCartaoEditorAberto(alvo === "premium-cartao");
+          setListraAberta(alvo === "premium-listra");
+          if (alvo === "premium-lua") premiumSalvarPerfil({ tema: "escuro" }).catch(() => {});
+          if (alvo === "premium-listra") premiumSalvarPerfil({ listra: "vip" }).catch(() => {});
+        };
         const concluirPremiumTour = () => {
           setPremiumTour(false);
           if (SAMU_SIMULANDO) { setAvisoSimulacao(true); return; }
@@ -4493,7 +4502,7 @@
 
               {/* Perfil + Aniversariantes */}
               <section className="relative z-20 grid lg:grid-cols-[1fr_340px] gap-4">
-                {premiumTour && <PremiumTour nome={currentMember.nome || "membro"} onFinish={concluirPremiumTour} />}
+                {premiumTour && <PremiumTour nome={currentMember.nome || "membro"} onFinish={concluirPremiumTour} onPasso={demoPassoSimulacao} sobreposto={cartaoEditorAberto || listraAberta} />}
                 {SAMU_SIMULANDO && (
                   <div role="status" className="fixed top-0 inset-x-0 z-[97] bg-amber-400 text-slate-900 text-center text-sm font-semibold px-4 py-2 shadow">
                     Versão teste: esta é a simulação do SAMUPREMIUM. Nada é salvo.
@@ -17108,7 +17117,7 @@
       const PREMIUM_PIX_QR = "https://i.imgur.com/qZzSMMb.jpeg"; // QR Code exibido na assinatura
       const premiumStore = {
         info: null, token: "", logado: false, subs: new Set(),
-        set(info) { this.info = info || null; this.subs.forEach((f) => f(this.info)); premiumAplicarTema(); },
+        set(info) { this.info = SAMU_SIMULANDO && info ? { ...info, ativo: true } : (info || null); this.subs.forEach((f) => f(this.info)); premiumAplicarTema(); },
       };
       function premiumAplicarTema() {
         const i = premiumStore.info;
@@ -17131,6 +17140,7 @@
       async function premiumSalvarPerfil(mudanca) {
         const antes = premiumStore.info;
         if (antes) premiumStore.set({ ...antes, perfil: { ...antes.perfil, ...mudanca } }); // otimista
+        if (SAMU_SIMULANDO) return premiumStore.info; // simulação: só na tela, nada é salvo
         try {
           const d = await premiumApi("/portal/premium/perfil", { method: "PATCH", body: JSON.stringify(mudanca) });
           premiumStore.set(d.premium);
@@ -17151,6 +17161,7 @@
 
       // Listras (faixa em degradê atrás do nome, como no Discord).
       const PREMIUM_LISTRAS = {
+        ...(SAMU_SIMULANDO ? { vip: { nome: "VIP", fundo: "linear-gradient(90deg, #050505 0%, #1c1404 34%, #b8860b 70%, #fde68a 100%)", brilho: "#fde68a" } } : {}),
         aurora: { nome: "Aurora", fundo: "linear-gradient(90deg, #3b0764 0%, #6d28d9 38%, rgba(168,85,247,.55) 70%, rgba(168,85,247,0) 100%)", brilho: "#c084fc" },
         brasa: { nome: "Brasa", fundo: "linear-gradient(90deg, #450a0a 0%, #b91c1c 38%, rgba(249,115,22,.55) 70%, rgba(249,115,22,0) 100%)", brilho: "#fb923c" },
         oceano: { nome: "Oceano", fundo: "linear-gradient(90deg, #082f49 0%, #0369a1 38%, rgba(34,211,238,.5) 70%, rgba(34,211,238,0) 100%)", brilho: "#67e8f9" },
@@ -17572,12 +17583,13 @@
         { target: "premium-meta", title: "Meta financeira pela metade", metaDemo: true, text: "Sua meta semanal cai de R$ 500.000 para R$ 250.000. Para conferir, abra a Conta SAMU no portal: a meta aparece lá com o valor já reduzido para membros premium." },
         { target: "premium-selo", title: "Sorteios, presente e renovação", text: "Toda semana há sorteios só entre membros premium. Indique 2 assinantes (eles marcam você ao assinar) e ganhe 1 mês de presente. Para continuar depois do vencimento, volte ao portal e assine novamente: não existe cobrança automática." },
       ];
-      const PremiumTour = ({ nome, onFinish }) => {
+      const PremiumTour = ({ nome, onFinish, onPasso, sobreposto = false }) => {
         const [step, setStep] = useState(-1);
         const [rect, setRect] = useState(null);
         const [vw, setVw] = useState(() => ({ w: window.innerWidth, h: window.innerHeight }));
         const atual = step >= 0 ? PREMIUM_TOUR_STEPS[step] : null;
         const ultimo = step === PREMIUM_TOUR_STEPS.length - 1;
+        useEffect(() => { onPasso?.(atual ? atual.target : null); }, [step]);
         useEffect(() => {
           if (!atual) { setRect(null); return; }
           const el = visivelTour(atual.target);
@@ -17641,11 +17653,11 @@
           );
         }
         return (
-          <div className="fixed inset-0 z-[90]" role="dialog" aria-modal="true" aria-labelledby="premium-tour-titulo">
-            <div className="absolute inset-0" style={hl ? {} : { background: "rgba(2,6,23,.7)" }}></div>
+          <div className={sobreposto ? "fixed inset-0 z-[125]" : "fixed inset-0 z-[90]"} role="dialog" aria-modal="true" aria-labelledby="premium-tour-titulo">
+            <div className="absolute inset-0" style={sobreposto ? {} : hl ? {} : { background: "rgba(2,6,23,.7)" }}></div>
             {hl && (
               <div aria-hidden="true" className="absolute rounded-2xl ring-2 ring-amber-400 pointer-events-none transition-all duration-300 ease-out"
-                style={{ top: hl.top, left: hl.left, width: hl.width, height: hl.height, boxShadow: "0 0 0 9999px rgba(2,6,23,.7), 0 0 0 6px rgba(251,191,36,.25)" }}></div>
+                style={{ top: hl.top, left: hl.left, width: hl.width, height: hl.height, boxShadow: sobreposto ? "0 0 0 6px rgba(251,191,36,.6)" : "0 0 0 9999px rgba(2,6,23,.7), 0 0 0 6px rgba(251,191,36,.25)" }}></div>
             )}
             <div className="absolute pointer-events-auto select-none premium-tour-card rounded-2xl bg-white shadow-2xl p-4 sm:p-5 transition-all duration-300 ease-out overflow-y-auto" style={{ width: largura, maxHeight: celular ? "46vh" : "60vh", ...balao }}>
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-600">Passo {step + 1} de {PREMIUM_TOUR_STEPS.length}</p>
