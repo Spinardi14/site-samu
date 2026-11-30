@@ -4342,7 +4342,8 @@
         const [verComoEleitor] = useState(() => { try { return new URLSearchParams(window.location.search).get("ver_eleitor") === "1"; } catch { return false; } });
         const ocultarVotacao = votacaoAberta && (!currentMember?.is_owner || verComoEleitor);
         // SAMUPREMIUM: selo, círculo dourado, listra e cartão personalizado.
-        const premiumInfo = usePremium();
+        const premiumInfoReal = usePremium();
+        const premiumInfo = SAMU_SIMULANDO ? { ...(premiumInfoReal || {}), ativo: true } : premiumInfoReal;
         const souPremium = Boolean(premiumInfo?.ativo);
         // Topo branco é o padrão; o preto com vermelho só no modo noturno do premium.
         const topoEscuro = souPremium && premiumInfo?.perfil?.tema === "escuro";
@@ -4352,14 +4353,16 @@
         const premiumTourChave = `samu_premium_tour_${currentMember.discord_id || currentMember.id}`;
         const [premiumTour, setPremiumTour] = useState(false);
         const [tourVisto, setTourVisto] = useState(null);
+        const [avisoSimulacao, setAvisoSimulacao] = useState(false);
         useEffect(() => {
           if (!portalReady || !contaPronta || !souPremium) return;
+          if (SAMU_SIMULANDO) { setTourVisto(false); return; }
           premiumApi("/portal/premium/tour").then((d) => setTourVisto(Boolean(d.visto))).catch(() => setTourVisto(true));
         }, [portalReady, contaPronta, souPremium]);
         useEffect(() => {
           if (!portalReady || !contaPronta) return;
           let forcar = false;
-          try { forcar = localStorage.getItem("samu_premium_tour_teste") === "1"; } catch {}
+          try { forcar = SAMU_SIMULANDO || localStorage.getItem("samu_premium_tour_teste") === "1"; } catch {}
           if (forcar || (souPremium && tourVisto === false)) {
             const t = setTimeout(() => setPremiumTour(true), 900);
             return () => clearTimeout(t);
@@ -4367,10 +4370,16 @@
         }, [portalReady, contaPronta, souPremium, tourVisto]);
         // Botao "Teste Grátis o SAMUPREMIUM": abre o perfil com o tutorial do SAMUPREMIUM.
         const iniciarTesteSamupremium = () => {
-          window.open(window.location.pathname + "#simulacao-premium", "_blank", "noopener");
+          window.open(window.location.pathname + "?simular_premium=1#inicio", "_blank", "noopener");
+        };
+        // Sai da simulação: fecha a aba; se o navegador não permitir, volta ao portal normal.
+        const sairSimulacao = () => {
+          try { window.close(); } catch {}
+          setTimeout(() => { window.location.href = window.location.pathname + "#inicio"; }, 300);
         };
         const concluirPremiumTour = () => {
           setPremiumTour(false);
+          if (SAMU_SIMULANDO) { setAvisoSimulacao(true); return; }
           setTourVisto(true);
           try { localStorage.removeItem("samu_premium_tour_teste"); } catch {}
           premiumApi("/portal/premium/tour-visto", { method: "POST" }).catch(() => {});
@@ -4425,12 +4434,12 @@
 
                 <nav className="hidden md:flex items-center gap-1 text-sm font-medium text-slate-300">
                   <a href="#inicio" className="px-3 py-2 rounded-lg hover:text-white hover:bg-white/10 transition">Início</a>
-                  <button type="button" onClick={() => onViewChange("courses")} className="px-3 py-2 rounded-lg hover:text-white hover:bg-white/10 transition">Cursos</button>
                   {!souPremium && !currentMember.visualizador && (
                     <button type="button" onClick={iniciarTesteSamupremium} className="ml-2 inline-flex items-center gap-1 rounded-full bg-[#7f1d2d] px-4 py-1.5 text-xs font-semibold tracking-wide text-white shadow-sm transition hover:bg-[#5c1420]">
                       <span>Teste Grátis o</span> <span className="uppercase premium-texto-ouro font-black">SAMUPREMIUM</span>
                     </button>
                   )}
+                  <button type="button" onClick={() => onViewChange("courses")} className="px-3 py-2 rounded-lg hover:text-white hover:bg-white/10 transition">Cursos</button>
                 </nav>
 
                 <div className="flex items-center gap-2">
@@ -4464,10 +4473,10 @@
               {mobileMenuOpen && (
                 <nav className="md:hidden px-5 pb-4 pt-1 grid gap-1 text-sm font-medium text-slate-200 border-t border-white/10">
                   <a href="#inicio" onClick={() => setMobileMenuOpen(false)} className="py-2.5">Início</a>
-                  <button type="button" onClick={() => { setMobileMenuOpen(false); onViewChange("courses"); }} className="py-2.5 text-left">Cursos</button>
                   {!souPremium && !currentMember.visualizador && (
                     <button type="button" onClick={() => { setMobileMenuOpen(false); iniciarTesteSamupremium(); }} className="py-2.5 text-left font-semibold text-[#7f1d2d]">Teste Grátis o <span className="uppercase premium-texto-ouro-escuro font-black">SAMUPREMIUM</span></button>
                   )}
+                  <button type="button" onClick={() => { setMobileMenuOpen(false); onViewChange("courses"); }} className="py-2.5 text-left">Cursos</button>
                   <a href="https://discord.gg/vMydtZbPHJ" target="_blank" className="py-2.5">Acessar Discord</a>
                 </nav>
               )}
@@ -4485,6 +4494,34 @@
               {/* Perfil + Aniversariantes */}
               <section className="relative z-20 grid lg:grid-cols-[1fr_340px] gap-4">
                 {premiumTour && <PremiumTour nome={currentMember.nome || "membro"} onFinish={concluirPremiumTour} />}
+                {SAMU_SIMULANDO && (
+                  <div role="status" className="fixed top-0 inset-x-0 z-[97] bg-amber-400 text-slate-900 text-center text-sm font-semibold px-4 py-2 shadow">
+                    Versão teste: esta é a simulação do SAMUPREMIUM. Nada é salvo.
+                  </div>
+                )}
+                {SAMU_SIMULANDO && avisoSimulacao && (
+                  <div className="fixed inset-0 z-[96] bg-slate-950/70 flex items-center justify-center p-4">
+                    <div className="w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl text-white" style={{ background: "radial-gradient(circle at 85% 10%, rgba(214,162,58,.40), transparent 50%), linear-gradient(135deg, #1a1306 0%, #0d0f14 55%, #07080b 100%)" }}>
+                      <div className="p-6">
+                        <p className="inline-flex rounded-full border border-amber-400/50 px-3 py-1 text-[11px] font-semibold tracking-[0.2em] text-amber-300">SAMUPREMIUM</p>
+                        <h2 className="mt-3 text-2xl font-bold">SAMU<span className="premium-texto-ouro">PREMIUM</span></h2>
+                        <p className="mt-2 text-sm text-slate-300">Você economiza muito mais sendo SAMUPREMIUM.</p>
+                        <ul className="mt-4 space-y-2 text-sm text-slate-200">
+                          <li>• Isenção de taxas de saque</li>
+                          <li>• Modo noturno em todo o portal</li>
+                          <li>• Cartão SAMUBANK com o seu estilo</li>
+                          <li>• Saque sem o limite semanal do SAMU</li>
+                          <li>• Tag “💎 | Premium” no Discord</li>
+                          <li>• Sorteios semanais exclusivos</li>
+                        </ul>
+                        <p className="mt-4 rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-xs text-amber-100">🎁 Campanha: indique 2 assinantes e ganhe 1 mês de premium.</p>
+                        <p className="mt-3 text-xs text-slate-400">A partir de <b className="text-white">R$ 7,40</b> no Pix ou <b className="text-white">R$ 2.800.000</b> in-game por mês.</p>
+                        <button type="button" onClick={() => { try { window.open(window.location.pathname + "#premium", "_blank", "noopener"); } catch {} sairSimulacao(); }} className="mt-5 w-full h-11 rounded-xl premium-btn-ouro font-semibold">Ver benefícios</button>
+                        <button type="button" onClick={sairSimulacao} className="mt-2 w-full h-10 text-sm font-semibold text-slate-400">Agora não</button>
+                      </div>
+                    </div>
+                  </div>
+                )}
                 {listraAberta && souPremium && <ListraPicker membro={currentMember} onClose={() => setListraAberta(false)} />}
                 {cartaoEditorAberto && souPremium && <CartaoEditor membro={currentMember} onClose={() => setCartaoEditorAberto(false)} />}
                 <div className="perfil-cartao relative rounded-3xl bg-white border border-slate-200/80 p-6 md:p-7 flex flex-col justify-between gap-6">
@@ -6851,6 +6888,11 @@
       // Visual da tela inicial: "brasa" (faixa escura com degradê vermelho) ou "claro" (como era antes).
       const HOME_TEMA = "claro";
       const BANK_API = "https://api.144.22.247.17.sslip.io";
+      // Simulação do SAMUPREMIUM: a própria página inicial, em nova aba (?simular_premium=1).
+      // Nada é salvo: escritas são descartadas e o saldo mostrado é de R$ 4.000.000.
+      const SAMU_SIMULANDO = (() => { try { return new URLSearchParams(window.location.search).get("simular_premium") === "1"; } catch { return false; } })();
+      const SIMULACAO_SALDO = 4000000;
+      const simulacaoResumoConta = (d) => ({ ...d, saldo_conta: SIMULACAO_SALDO, liberado: SIMULACAO_SALDO, disponivel_saque: SIMULACAO_SALDO, saldo_disponivel: SIMULACAO_SALDO, debito_salario: 0, em_apuracao: 0, sem_taxa_saque: true, sem_taxas: true });
       const fmtHorasPonto = (min) => {
         const total = Math.max(0, Math.floor(Number(min) || 0));
         return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
@@ -6902,13 +6944,15 @@
         return dias > 0 ? `${dias}d ${horas}h` : `${horas}h ${Math.floor((ms % 3600000) / 60000)}min`;
       };
       const bankFetch = async (path, token, options = {}) => {
+        const metodo = String(options.method || "GET").toUpperCase();
+        if (SAMU_SIMULANDO && metodo !== "GET") return { simulado: true };
         const res = await fetch(BANK_API + path, {
           ...options,
           headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, ...(options.headers || {}) },
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.erro || `Falha na operação (HTTP ${res.status}).`);
-        return data;
+        return SAMU_SIMULANDO && data && data.saldo_conta !== undefined ? simulacaoResumoConta(data) : data;
       };
       const bankDateLabel = (iso) => {
         const date = new Date(iso);
@@ -7834,7 +7878,7 @@
                   const multas = Math.min(Number(data.multas_pendentes || 0), Math.max(bruto - taxas - debito - parcela, 0));
                   const liquido = Math.max(bruto - taxas - debito - parcela - multas, 0);
                   const taxaLinha = (rotulo, valor) => semTaxas
-                    ? <div key={rotulo} className="flex justify-between"><span className="text-emerald-700">{rotulo}</span><span className="tabular-nums font-semibold text-emerald-700">---</span></div>
+                    ? <div key={rotulo} className="flex justify-between items-center gap-3"><span className="text-emerald-700">{rotulo}</span><span className="flex items-center gap-2 tabular-nums"><span className="line-through text-slate-500">{hidden ? "•••" : fmtBRL(valor)}</span><span className="text-[11px] font-semibold uppercase tracking-wide text-emerald-400">Isento SAMUPREMIUM</span></span></div>
                     : <div key={rotulo} className="flex justify-between"><span className="text-slate-500">{rotulo}</span><span className="tabular-nums text-rose-600">−{hidden ? "•••" : fmtBRL(valor)}</span></div>;
                   return (
                     <div className={ui.card + " p-5"}>
@@ -11483,8 +11527,8 @@
                   {emprestimoCred > 0 && salaryRow("Empréstimo (sem taxas)", fmtBRL(emprestimoCred), "text-emerald-700")}
                   {outrosPago > 0 && salaryRow(`Outros (${form.outrosNome || "—"})`, fmtBRL(outrosPago))}
                   {salaryRow(retidoPrev > 0 ? "Salário bruto pago agora" : "Salário bruto", fmtBRL(total), "text-slate-900 font-semibold")}
-                  {salaryRow("Comissão do Financeiro (10%)", semTaxasSaldo ? "---" : `-${fmtBRL(commission)}`)}
-                  {salaryRow("Taxa de saque (3%)", semTaxasSaldo ? "---" : `-${fmtBRL(withdrawalTax)}`)}
+                  {salaryRow("Comissão do Financeiro (10%)", semTaxasSaldo ? <span className="flex items-center gap-2"><span className="line-through text-slate-400">{fmtBRL(Math.round(tributavel * 0.1))}</span><span className="text-[11px] font-semibold uppercase tracking-wide text-emerald-600">Isento SAMUPREMIUM</span></span> : `-${fmtBRL(commission)}`)}
+                  {salaryRow("Taxa de saque (3%)", semTaxasSaldo ? <span className="flex items-center gap-2"><span className="line-through text-slate-400">{fmtBRL(Math.round(tributavel * 0.03))}</span><span className="text-[11px] font-semibold uppercase tracking-wide text-emerald-600">Isento SAMUPREMIUM</span></span> : `-${fmtBRL(withdrawalTax)}`)}
                   {superTax > 0 && salaryRow("Imposto super salário (7%)", `-${fmtBRL(superTax)}`)}
                   {contaDeb > 0 && salaryRow("Envios acima do saldo a descontar", `-${fmtBRL(contaDeb)}`, "text-rose-600")}
                   {parcelaDeb > 0 && salaryRow("Parcela de empréstimo vencida", `-${fmtBRL(parcelaDeb)}`, "text-rose-600")}
@@ -17078,6 +17122,7 @@
         return info;
       };
       async function premiumApi(path, opcoes = {}, token = premiumStore.token) {
+        if (SAMU_SIMULANDO && String(opcoes.method || "GET").toUpperCase() !== "GET") return { simulado: true };
         const r = await fetch(PREMIUM_API + path, { ...opcoes, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, ...(opcoes.headers || {}) } });
         const d = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(d.erro || "Não foi possível concluir agora.");
@@ -17642,175 +17687,6 @@
                 </div>
               </div>
             </div>
-          </div>
-        );
-      };
-
-      // Simulação do SAMUPREMIUM (#simulacao-premium): perfil de teste em nova aba.
-      // Não chama a API e não salva nada. Tudo é local e some ao fechar a aba.
-      const SIM_PASSOS = [
-        { titulo: "Você é SAMUPREMIUM", texto: "O selo ao lado do nome mostra que a assinatura está ativa. Ela vale por 30 dias e desliga sozinha no vencimento.", alvo: "sim-selo" },
-        { titulo: "Modo noturno", texto: "Toque na lua no topo para deixar todo o portal no tema escuro. Agora o tema escuro já está ativo: toque de novo na lua para voltar ao claro.", alvo: "sim-lua", escuro: true },
-        { titulo: "Personalize seu cartão", texto: "O lápis no cartão SAMUBANK abre os modelos exclusivos (Platinum, Gold, Infinite, Ônix, Rosé, Safira, Aurora e Titânio) ou a sua própria imagem.", alvo: "sim-lapis-cartao", painel: "cartao" },
-        { titulo: "Listra do perfil", texto: "O lápis na sua foto escolhe a listra em degradê que aparece atrás do seu nome na lista de quem está online.", alvo: "sim-lapis-foto", painel: "listra" },
-        { titulo: "Círculo dourado", texto: "Sua foto ganha o círculo dourado do premium. Quem passa o cursor vê que você é SAMUPREMIUM.", alvo: "sim-foto" },
-        { titulo: "Veja como os outros te veem", texto: "Esta é a lista de online do portal. Sua linha aparece com a listra e o círculo dourado. A barra amarela mostra que esta linha é uma simulação.", alvo: "sim-online", painel: "online" },
-        { titulo: "Tag exclusiva no Discord", texto: "A tag “💎 | Premium” entra no seu perfil do Discord do SAMU assim que você assina, e fica enquanto a assinatura estiver ativa.", alvo: "sim-discord", painel: "discord" },
-        { titulo: "Saque sem limite semanal", texto: "Quando o limite semanal do SAMU acaba, o saque dos outros membros fica retido para o próximo ciclo. O seu não: como premium, você saca normalmente.", alvo: "sim-limite" },
-        { titulo: "Taxas isentas na prática", texto: "Este é um saque de R$ 4.000.000 na Conta SAMU. A comissão e a taxa aparecem como --- e o valor cheio cai no seu SAMUBANK. O super salário continua valendo acima de R$ 5.000.000.", alvo: "sim-banco" },
-        { titulo: "Meta financeira pela metade", texto: "Sua meta semanal cai de R$ 500.000 para R$ 250.000. Para membros premium, o valor já aparece reduzido na Conta SAMU.", alvo: "sim-meta" },
-        { titulo: "Sorteios, presente e renovação", texto: "Toda semana há sorteios só entre premium. Indique 2 assinantes e ganhe 1 mês de presente. Não existe cobrança automática: para continuar depois do vencimento, assine de novo.", alvo: "sim-selo" },
-      ];
-      const SIM_MODELOS = ["Platinum", "Gold", "Infinite", "Ônix", "Rosé", "Safira", "Aurora", "Titânio", "Sua imagem"];
-      const SIM_LISTRAS = ["Dourada", "Safira", "Esmeralda", "Rosé", "Aurora"];
-      const SimulacaoPremium = () => {
-        const [passo, setPasso] = useState(0);
-        const [aviso, setAviso] = useState(false);
-        const [rect, setRect] = useState(null);
-        const atual = SIM_PASSOS[passo];
-        const painel = aviso ? null : atual.painel;
-        const escuroAtivo = !aviso && Boolean(atual.escuro);
-        // Modo noturno liga só no passo da lua. Ao avançar, volta ao claro.
-        useEffect(() => {
-          const html = document.documentElement;
-          if (escuroAtivo) html.classList.add("samu-dark"); else html.classList.remove("samu-dark");
-          return () => html.classList.remove("samu-dark");
-        }, [escuroAtivo]);
-        // Destaque sobre o alvo do passo. Acompanha rolagem e tamanho da tela.
-        useEffect(() => {
-          if (aviso) { setRect(null); return undefined; }
-          const medir = () => {
-            const el = document.querySelector(`[data-tour="${atual.alvo}"]`);
-            if (!el) { setRect(null); return; }
-            const r = el.getBoundingClientRect();
-            setRect({ top: r.top, left: r.left, width: r.width, height: r.height });
-          };
-          const el = document.querySelector(`[data-tour="${atual.alvo}"]`);
-          if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-          const t = setTimeout(medir, 400);
-          window.addEventListener("resize", medir);
-          window.addEventListener("scroll", medir, true);
-          return () => { clearTimeout(t); window.removeEventListener("resize", medir); window.removeEventListener("scroll", medir, true); };
-        }, [passo, aviso]);
-        const ultimo = passo === SIM_PASSOS.length - 1;
-        const PAD = 8;
-        const hl = rect && !aviso ? { top: rect.top - PAD, left: rect.left - PAD, width: rect.width + PAD * 2, height: rect.height + PAD * 2 } : null;
-        const ch = "w-full rounded-xl border px-3 py-2 text-left text-sm font-semibold";
-        return (
-          <div className="min-h-screen bg-slate-100 text-slate-900 transition-colors samu-sim-raiz">
-            <style>{`html.samu-dark .samu-sim-raiz{background:#0b0f19 !important;color:#e2e8f0}html.samu-dark .samu-sim-raiz header,html.samu-dark .samu-sim-raiz section{background:#111827 !important;border-color:#1f2937 !important;color:#e2e8f0}html.samu-dark .samu-sim-raiz .text-slate-600,html.samu-dark .samu-sim-raiz .text-slate-500{color:#94a3b8 !important}`}</style>
-            <div className="fixed top-0 inset-x-0 z-[95] bg-amber-400 text-slate-900 text-center text-xs sm:text-sm font-bold py-2 px-3">
-              VERSÃO TESTE · simulação do SAMUPREMIUM · nada é salvo
-            </div>
-            <header className="mt-10 px-4 py-3 flex items-center justify-between bg-white border-b border-slate-200">
-              <span className="font-bold">SAMU 192 <span className="uppercase font-black">SAMU<span className="text-amber-500">PREMIUM</span></span></span>
-              <a href={window.location.pathname} className="text-sm font-semibold text-slate-600 hover:text-slate-900">Sair da simulação</a>
-            </header>
-            <main className="max-w-3xl mx-auto p-4 space-y-4">
-              <section className="rounded-2xl bg-white border border-slate-200 p-5">
-                <div className="flex items-center gap-4">
-                  <div className="relative" data-tour="sim-foto">
-                    <div className="w-20 h-20 rounded-full bg-slate-800 ring-4 ring-amber-400 flex items-center justify-center text-white text-2xl font-black">S</div>
-                    <button type="button" data-tour="sim-lapis-foto" className="absolute -right-1 -bottom-1 w-7 h-7 rounded-full bg-slate-900 text-white text-xs">✎</button>
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-sm text-slate-500">Bem-vindo(a) ao portal do SAMU</p>
-                    <p className="text-xl font-black">Seu perfil</p>
-                    <span data-tour="sim-selo" className="inline-flex mt-1 items-center rounded-full bg-amber-100 text-amber-800 px-2.5 py-0.5 text-xs font-bold">SAMUPREMIUM</span>
-                  </div>
-                  <button type="button" data-tour="sim-lua" className="ml-auto w-9 h-9 rounded-full border border-slate-200 bg-white text-lg" aria-label="Modo noturno">☾</button>
-                </div>
-              </section>
-              <section data-tour="sim-cartao" className="rounded-2xl p-5 text-white relative" style={{ background: "linear-gradient(135deg, #3b0764 0%, #7e22ce 50%, #db2777 100%)" }}>
-                <div className="flex justify-between items-start">
-                  <span className="font-bold">SAMU<span className="font-medium opacity-80">BANK</span></span>
-                  <button type="button" data-tour="sim-lapis-cartao" className="w-8 h-8 rounded-full bg-white/20 text-sm">✎</button>
-                </div>
-                <p className="mt-6 text-xs uppercase tracking-widest opacity-80">Liberado para saque</p>
-                <p className="text-2xl font-bold">R$ 4.000.000</p>
-              </section>
-              {painel === "cartao" && (
-                <section className="rounded-2xl bg-white border border-slate-200 p-4 grid grid-cols-3 gap-2">
-                  {SIM_MODELOS.map((m) => <span key={m} className={`${ch} border-slate-200`}>{m}</span>)}
-                </section>
-              )}
-              {painel === "listra" && (
-                <section className="rounded-2xl bg-white border border-slate-200 p-4 grid grid-cols-3 gap-2">
-                  {SIM_LISTRAS.map((m) => <span key={m} className={`${ch} border-slate-200`}>{m}</span>)}
-                </section>
-              )}
-              <section data-tour="sim-online" className="rounded-2xl bg-white border border-slate-200 p-4">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Online agora</p>
-                <div className="mt-2 rounded-xl px-3 py-2 flex items-center gap-3" style={{ background: "linear-gradient(90deg, #7e22ce, #db2777)" }}>
-                  <span className="w-8 h-8 rounded-full bg-slate-800 ring-2 ring-amber-400"></span>
-                  <span className="font-bold text-white">Seu perfil</span>
-                  <span className="ml-auto rounded bg-amber-400 px-2 py-0.5 text-[10px] font-black text-slate-900">SIMULAÇÃO</span>
-                </div>
-              </section>
-              {painel === "online" && <p className="text-xs text-slate-500 px-1">É assim que outros membros veem a sua linha no portal.</p>}
-              <section data-tour="sim-discord" className="rounded-2xl bg-white border border-slate-200 p-4">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Discord do SAMU</p>
-                <p className="mt-2 font-semibold">Seu perfil <span className="ml-1 rounded bg-sky-100 text-sky-800 px-2 py-0.5 text-xs font-bold">💎 | Premium</span></p>
-              </section>
-              <section data-tour="sim-limite" className="rounded-2xl bg-white border border-slate-200 p-4">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Limite semanal do SAMU</p>
-                <p className="mt-1 font-semibold">Seu saque: sem limite semanal</p>
-              </section>
-              <section data-tour="sim-banco" className="rounded-2xl bg-white border border-slate-200 p-5">
-                <p className="font-bold">Prévia do saque · Conta SAMU</p>
-                <div className="mt-3 space-y-2 text-sm">
-                  <div className="flex justify-between"><span className="text-slate-600">Conta liberada</span><span className="font-semibold">R$ 4.000.000</span></div>
-                  <div className="flex justify-between"><span className="text-slate-600">Comissão do Financeiro (10%)</span><span className="font-bold text-emerald-700">---</span></div>
-                  <div className="flex justify-between"><span className="text-slate-600">Taxa de saque (3%)</span><span className="font-bold text-emerald-700">---</span></div>
-                  <div className="flex justify-between border-t border-slate-200 pt-2"><span className="font-bold">Você recebe</span><span className="font-black text-emerald-700">R$ 4.000.000</span></div>
-                </div>
-              </section>
-              <section data-tour="sim-meta" className="rounded-2xl bg-white border border-slate-200 p-5">
-                <p className="font-bold">Meta financeira semanal</p>
-                <div className="mt-2 flex justify-between text-sm"><span className="text-slate-600">Membro comum</span><span className="line-through text-slate-400">R$ 500.000</span></div>
-                <div className="mt-1 flex justify-between text-sm"><span className="text-slate-600">Membro premium</span><span className="font-bold text-emerald-700">R$ 250.000</span></div>
-              </section>
-            </main>
-            {!aviso && hl && (
-              <div aria-hidden="true" className="fixed rounded-2xl ring-2 ring-amber-400 pointer-events-none z-[92] transition-all duration-300"
-                style={{ top: hl.top, left: hl.left, width: hl.width, height: hl.height, boxShadow: "0 0 0 9999px rgba(2,6,23,.55)" }}></div>
-            )}
-            {!aviso && (
-              <div role="dialog" aria-modal="true" className="fixed z-[93] left-3 right-3 bottom-3 sm:left-auto sm:right-6 sm:bottom-6 sm:w-[360px] rounded-2xl bg-white shadow-2xl p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-600">Passo {passo + 1} de {SIM_PASSOS.length}</p>
-                <h3 className="mt-1 text-base font-bold text-slate-900">{atual.titulo}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-slate-600">{atual.texto}</p>
-                <div className="mt-4 flex items-center justify-between gap-2">
-                  <button type="button" disabled={passo === 0} onClick={() => setPasso(passo - 1)} className="h-9 px-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 disabled:opacity-40">Voltar</button>
-                  {ultimo
-                    ? <button type="button" onClick={() => setAviso(true)} className="h-9 px-4 rounded-xl premium-btn-ouro text-sm font-semibold">Concluir</button>
-                    : <button type="button" onClick={() => setPasso(passo + 1)} className="h-9 px-4 rounded-xl bg-slate-900 text-white text-sm font-semibold">Próximo →</button>}
-                </div>
-              </div>
-            )}
-            {aviso && (
-              <div className="fixed inset-0 z-[96] bg-slate-950/70 flex items-center justify-center p-4">
-                <div className="w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl text-white" style={{ background: "radial-gradient(circle at 85% 10%, rgba(214,162,58,.40), transparent 50%), linear-gradient(135deg, #1a1306 0%, #0d0f14 55%, #07080b 100%)" }}>
-                  <div className="p-6">
-                    <p className="inline-flex rounded-full border border-amber-400/50 px-3 py-1 text-[11px] font-semibold tracking-[0.2em] text-amber-300">SAMUPREMIUM</p>
-                    <h2 className="mt-3 text-2xl font-bold">SAMU<span className="premium-texto-ouro">PREMIUM</span></h2>
-                    <p className="mt-2 text-sm text-slate-300">Você economiza muito mais sendo SAMUPREMIUM.</p>
-                    <ul className="mt-4 space-y-2 text-sm text-slate-200">
-                      <li>• Isenção de taxas de saque</li>
-                      <li>• Modo noturno em todo o portal</li>
-                      <li>• Cartão SAMUBANK com o seu estilo</li>
-                      <li>• Saque sem o limite semanal do SAMU</li>
-                      <li>• Tag “💎 | Premium” no Discord</li>
-                      <li>• Sorteios semanais exclusivos</li>
-                    </ul>
-                    <p className="mt-4 rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-xs text-amber-100">🎁 Campanha: indique 2 assinantes e ganhe 1 mês de premium.</p>
-                    <p className="mt-3 text-xs text-slate-400">A partir de <b className="text-white">R$ 7,40</b> no Pix ou <b className="text-white">R$ 2.800.000</b> in-game por mês.</p>
-                    <button type="button" onClick={() => { window.location.hash = "premium"; window.location.reload(); }} className="mt-5 w-full h-11 rounded-xl premium-btn-ouro font-semibold">Ver benefícios</button>
-                    <button type="button" onClick={() => { window.close(); window.location.href = window.location.pathname; }} className="mt-2 w-full h-10 text-sm font-semibold text-slate-400">Agora não</button>
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
         );
       };
@@ -18915,7 +18791,6 @@
       const PortalRaiz = () => {
         if (window.location.hash === "#premium" || window.location.hash === "#premium-teste") return <PaginaPremium teste={window.location.hash === "#premium-teste"} />;
         if (window.location.hash === "#pagar-teste") return <PaginaPagamento token="teste" teste />;
-        if (window.location.hash === "#simulacao-premium") return <SimulacaoPremium />;
         const m = window.location.hash.match(/^#pagar=([A-Za-z0-9_\-.]+)$/);
         return m ? <PaginaPagamento token={m[1]} /> : <App />;
       };
