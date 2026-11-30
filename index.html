@@ -17636,6 +17636,10 @@
           if (vw.h - (hl.top + hl.height) >= 230) balao = { left, top: hl.top + hl.height + 12 };
           else if (hl.top >= 230) balao = { left, bottom: vw.h - hl.top + 12 };
         }
+        // Passo da lista online (simulação): a lista abre logo abaixo do destaque, então o cartão vai para outro canto.
+        if (sobreposto && atual?.target === "premium-online") {
+          balao = celular ? { left: (vw.w - largura) / 2, top: 72 } : { left: Math.max(16, (vw.w - largura) / 2), bottom: 12 };
+        }
         if (step === -1) {
           return (
             <div className="fixed inset-0 z-[90] bg-slate-950/70 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="premium-tour-ola">
