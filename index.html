@@ -4354,6 +4354,7 @@
         const [premiumTour, setPremiumTour] = useState(false);
         const [tourVisto, setTourVisto] = useState(null);
         const [avisoSimulacao, setAvisoSimulacao] = useState(false);
+        const [listaOnlineSim, setListaOnlineSim] = useState(false);
         useEffect(() => {
           if (!portalReady || !contaPronta || !souPremium) return;
           if (SAMU_SIMULANDO) { setTourVisto(false); return; }
@@ -4385,6 +4386,7 @@
           setListraAberta(alvo === "premium-listra");
           if (alvo === "premium-lua") premiumSalvarPerfil({ tema: "escuro" }).catch(() => {});
           if (alvo === "premium-listra") premiumSalvarPerfil({ listra: "vip" }).catch(() => {});
+          setListaOnlineSim(alvo === "premium-online");
         };
         const concluirPremiumTour = () => {
           setPremiumTour(false);
@@ -4502,7 +4504,7 @@
 
               {/* Perfil + Aniversariantes */}
               <section className="relative z-20 grid lg:grid-cols-[1fr_340px] gap-4">
-                {premiumTour && <PremiumTour nome={currentMember.nome || "membro"} onFinish={concluirPremiumTour} onPasso={demoPassoSimulacao} sobreposto={cartaoEditorAberto || listraAberta} />}
+                {premiumTour && <PremiumTour nome={currentMember.nome || "membro"} onFinish={concluirPremiumTour} onPasso={demoPassoSimulacao} sobreposto={cartaoEditorAberto || listraAberta || listaOnlineSim} />}
                 {SAMU_SIMULANDO && (
                   <div role="status" className="fixed top-0 inset-x-0 z-[97] bg-amber-400 text-slate-900 text-center text-sm font-semibold px-4 py-2 shadow">
                     Versão teste: esta é a simulação do SAMUPREMIUM. Nada é salvo.
@@ -4778,7 +4780,7 @@
                         <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5 align-middle"></span>
                         <strong className="font-semibold text-slate-900">{portalOnline}</strong> online no portal
                       </span>
-                      <div className="fixed inset-x-4 bottom-4 z-[60] max-h-[60vh] overflow-y-auto md:absolute md:inset-auto md:left-0 md:top-full md:z-50 md:mt-3 md:w-64 md:max-h-[70vh] md:overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3 text-left shadow-xl opacity-0 pointer-events-none translate-y-1 transition group-hover:opacity-100 group-hover:pointer-events-auto group-hover:translate-y-0">
+                      <div className="fixed inset-x-4 bottom-4 z-[60] max-h-[60vh] overflow-y-auto md:absolute md:inset-auto md:left-0 md:top-full md:z-50 md:mt-3 md:w-64 md:max-h-[70vh] md:overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3 text-left shadow-xl opacity-0 pointer-events-none translate-y-1 transition group-hover:opacity-100 group-hover:pointer-events-auto group-hover:translate-y-0" style={listaOnlineSim ? { opacity: 1, pointerEvents: "auto", transform: "none" } : undefined}>
                         <p className="px-1 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Online agora</p>
                         <div className="space-y-1">
                           {ocultarVotacao && <p className="px-1 py-1.5 text-sm text-slate-500">Lista oculta durante a votação.</p>}
