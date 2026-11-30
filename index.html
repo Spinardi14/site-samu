@@ -4365,6 +4365,12 @@
             return () => clearTimeout(t);
           }
         }, [portalReady, contaPronta, souPremium, tourVisto]);
+        // Botao "Teste Grátis o SAMUPREMIUM": abre o perfil com o tutorial do SAMUPREMIUM.
+        const iniciarTesteSamupremium = () => {
+          try { localStorage.setItem("samu_premium_tour_teste", "1"); } catch {}
+          window.location.hash = "inicio";
+          window.location.reload();
+        };
         const concluirPremiumTour = () => {
           setPremiumTour(false);
           setTourVisto(true);
@@ -4423,8 +4429,8 @@
                   <a href="#inicio" className="px-3 py-2 rounded-lg hover:text-white hover:bg-white/10 transition">Início</a>
                   <button type="button" onClick={() => onViewChange("courses")} className="px-3 py-2 rounded-lg hover:text-white hover:bg-white/10 transition">Cursos</button>
                   {!souPremium && !currentMember.visualizador && (
-                    <button type="button" onClick={() => { window.location.hash = "premium"; window.location.reload(); }} className="ml-2 inline-flex items-center gap-1 rounded-full bg-[#7f1d2d] px-4 py-1.5 text-xs font-semibold tracking-wide text-white shadow-sm transition hover:bg-[#5c1420]">
-                      <span>Teste grátis o</span> <span className="uppercase premium-texto-ouro font-black">SAMUPREMIUM</span>
+                    <button type="button" onClick={iniciarTesteSamupremium} className="ml-2 inline-flex items-center gap-1 rounded-full bg-[#7f1d2d] px-4 py-1.5 text-xs font-semibold tracking-wide text-white shadow-sm transition hover:bg-[#5c1420]">
+                      <span>Teste Grátis o</span> <span className="uppercase premium-texto-ouro font-black">SAMUPREMIUM</span>
                     </button>
                   )}
                 </nav>
@@ -4462,7 +4468,7 @@
                   <a href="#inicio" onClick={() => setMobileMenuOpen(false)} className="py-2.5">Início</a>
                   <button type="button" onClick={() => { setMobileMenuOpen(false); onViewChange("courses"); }} className="py-2.5 text-left">Cursos</button>
                   {!souPremium && !currentMember.visualizador && (
-                    <button type="button" onClick={() => { setMobileMenuOpen(false); window.location.hash = "premium"; window.location.reload(); }} className="py-2.5 text-left font-semibold text-[#7f1d2d]">Teste grátis o <span className="uppercase premium-texto-ouro-escuro font-black">SAMUPREMIUM</span></button>
+                    <button type="button" onClick={() => { setMobileMenuOpen(false); iniciarTesteSamupremium(); }} className="py-2.5 text-left font-semibold text-[#7f1d2d]">Teste Grátis o <span className="uppercase premium-texto-ouro-escuro font-black">SAMUPREMIUM</span></button>
                   )}
                   <a href="https://discord.gg/vMydtZbPHJ" target="_blank" className="py-2.5">Acessar Discord</a>
                 </nav>
