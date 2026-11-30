@@ -16623,7 +16623,7 @@
         useEffect(() => {
           premiumStore.token = memberToken;
           premiumStore.logado = Boolean(currentMember) && !currentMember?.visualizador;
-          premiumStore.set(currentMember ? currentMember.premium || null : null);
+          premiumStore.set(currentMember ? currentMember.premium || (SAMU_SIMULANDO ? { ativo: true, perfil: {} } : null) : null);
         }, [currentMember?.premium, currentMember?.id, memberToken]);
         // Assinou na janela do premium: atualiza este portal na hora.
         useEffect(() => {
