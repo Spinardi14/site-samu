@@ -11173,8 +11173,9 @@
         const setoresCred = contaCred;
         // O retido liberado (prioridade) sai sem comissão e sem taxa, igual ao servidor.
         const tributavel = conta?.conta_corporativa ? 0 : Math.max(0, total - emprestimoCred - prioridadeRetido);
-        const commission = Math.round(tributavel * 0.1);
+        // SAMUPREMIUM ativo: comissão e taxa ficam em zero no líquido, igual ao servidor (o super salário continua).
         const semTaxasSaldo = Boolean(conta?.sem_taxas);
+        const commission = semTaxasSaldo ? 0 : Math.round(tributavel * 0.1);
         const withdrawalTax = semTaxasSaldo ? 0 : Math.round(tributavel * 0.03);
         const superTax = tributavel >= 5000000 ? Math.round(tributavel * 0.07) : 0;
         const liquidoAntesConta = total - commission - withdrawalTax - superTax;
