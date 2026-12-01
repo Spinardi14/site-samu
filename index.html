@@ -2357,6 +2357,7 @@
         const [processoAberto, setProcessoAberto] = useState(false);
         const [canaisAberto, setCanaisAberto] = useState(false);
         const [presidAberta, setPresidAberta] = useState(false);
+        const botoesPortalLanding = useBotoesPortal();
         const [presidOnline, setPresidOnline] = useState(0);
         const [tela, setTela] = useState("inicio");
         const [appVisto, setAppVisto] = useState(() => !appPrecisaAviso());
@@ -2668,14 +2669,14 @@
                   {canaisAberto && (
                     <div className="w-[min(calc(100vw-2rem),300px)] rounded-2xl bg-white/95 backdrop-blur border border-slate-200 shadow-lg p-2.5">
                       <p className="px-2.5 pt-1 pb-2 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Canais de atendimento</p>
-                      <button type="button" onClick={() => { setCanaisAberto(false); setPresidAberta(true); }}
+                      {botoesPortalLanding.login && <button type="button" onClick={() => { setCanaisAberto(false); setPresidAberta(true); }}
                         className="w-full min-h-12 px-3 rounded-xl hover:bg-slate-50 active:bg-slate-100 transition flex items-center gap-3 text-left text-sm text-slate-700">
                         <span className="w-8 h-8 shrink-0 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
                           <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /></svg>
                         </span>
                         <span className="flex-1 font-medium">Fale com a presidência</span>
                         {presidOnline > 0 && <span className="w-2 h-2 rounded-full bg-emerald-500" title="Presidência online"></span>}
-                      </button>
+                      </button>}
                       <button type="button" onClick={() => { setCanaisAberto(false); setProcessoAberto(true); }}
                         className="w-full min-h-12 px-3 rounded-xl hover:bg-slate-50 active:bg-slate-100 transition flex items-center gap-3 text-left text-sm text-slate-700">
                         <span className="w-8 h-8 shrink-0 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
@@ -3234,7 +3235,6 @@
             <p key={m.n} className="mx-auto max-w-[90%] sm:max-w-[85%] text-center text-[13px] sm:text-[12px] leading-snug text-slate-500 bg-slate-100 rounded-2xl px-3 py-1.5">{m.texto}</p>
           );
           const meu = m.de === "cliente";
-          if (chaveBotao && !botoesPortal[chaveBotao]) return null;
         return (
             <div key={m.n} className={`flex items-end gap-2 ${meu ? "flex-row-reverse" : ""}`}>
               {meu ? <PresidAvatar src={membro?.avatar_url} nome={meuNome} /> : <PresidAvatar src={m.avatar || atendente?.avatar} nome={m.nome || atendente?.nome} online={!finalizado} />}
@@ -3252,6 +3252,7 @@
           );
         };
 
+        if (chaveBotao && !botoesPortal[chaveBotao]) return null;
         return (
           <React.Fragment>
             {gatilho}
