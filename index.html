@@ -2616,32 +2616,33 @@
         );
 
         const inicioContent = (
-          <div className="relative min-h-screen flex flex-col overflow-hidden bg-[#fafafa]">
+          <div className="relative min-h-screen flex flex-col overflow-hidden bg-[#2b0910]">
             <style>{`@keyframes samuBlob{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(4%,-5%) scale(1.08)}}`}</style>
             <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-              <div className="absolute -top-[20%] -left-[15%] w-[70vmax] h-[70vmax] rounded-full bg-red-500/25 blur-[120px]" style={{ animation: "samuBlob 18s ease-in-out infinite" }}></div>
-              <div className="absolute -bottom-[25%] -right-[15%] w-[65vmax] h-[65vmax] rounded-full bg-orange-300/30 blur-[120px]" style={{ animation: "samuBlob 22s ease-in-out infinite reverse" }}></div>
-              <div className="absolute top-[30%] left-[35%] w-[40vmax] h-[40vmax] rounded-full bg-rose-200/40 blur-[100px]" style={{ animation: "samuBlob 26s ease-in-out infinite" }}></div>
-              <div className="absolute inset-0 bg-white/30 backdrop-blur-2xl"></div>
+              <div className="absolute -top-[20%] -left-[15%] w-[70vmax] h-[70vmax] rounded-full bg-[#7f1d2d]/70 blur-[120px]" style={{ animation: "samuBlob 18s ease-in-out infinite" }}></div>
+              <div className="absolute -bottom-[25%] -right-[15%] w-[65vmax] h-[65vmax] rounded-full bg-[#5c1420]/70 blur-[120px]" style={{ animation: "samuBlob 22s ease-in-out infinite reverse" }}></div>
+              <div className="absolute top-[30%] left-[35%] w-[40vmax] h-[40vmax] rounded-full bg-[#9f2a3d]/35 blur-[100px]" style={{ animation: "samuBlob 26s ease-in-out infinite" }}></div>
+              <div className="absolute inset-0 bg-black/15 backdrop-blur-2xl"></div>
             </div>
             <div className="relative flex-1 flex items-center justify-center px-5 py-16">
               <div className="w-full max-w-[360px] text-center">
                 <img src="https://i.imgur.com/sD1OnjL.png" alt="SAMU 192" className="w-16 h-16 mx-auto object-contain drop-shadow-sm" />
-                <p className="mt-7 text-[11px] font-semibold tracking-[0.28em] text-red-600/80">SAMU 192</p>
-                <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">Portal institucional</h1>
-                <p className="mt-2 text-sm text-slate-500">desde 2023</p>
+                <p className="mt-7 text-[11px] font-semibold tracking-[0.28em] text-rose-200/80">SAMU 192</p>
+                <h1 className="mt-2 text-3xl font-bold tracking-tight text-white">GROUP Spinardi</h1>
+                <p className="mt-3 text-[12px] font-medium tracking-[0.2em] text-rose-100/85">SAMU · BANKSAMU · SAMUPREMIUM</p>
+                <p className="mt-2 text-xs text-rose-200/65">desde 2023</p>
                 <div className="mt-10 space-y-3">
                   <button type="button" onClick={() => { setMode("login"); setMessage(""); setTela("login"); }} className="group w-full h-14 px-5 rounded-2xl bg-slate-900 text-white font-semibold flex items-center justify-between shadow-lg shadow-slate-900/10 hover:bg-slate-800 active:scale-[0.99] transition">
                     <span>Entrar no portal</span>
                     <span aria-hidden="true" className="text-white/50 group-hover:text-white group-hover:translate-x-0.5 transition">→</span>
                   </button>
-                  <button type="button" onClick={() => setEditalAberto("novo")} className="group w-full h-14 px-5 rounded-2xl bg-white/70 backdrop-blur border border-white text-slate-900 font-semibold flex items-center justify-between shadow-sm hover:bg-white active:scale-[0.99] transition">
-                    <span>Edital de contratação</span>
-                    <span aria-hidden="true" className="text-slate-400 group-hover:text-red-600 group-hover:translate-x-0.5 transition">→</span>
+                  <button type="button" onClick={() => setEditalAberto("novo")} className="group w-full h-14 px-5 rounded-2xl bg-white/10 backdrop-blur border border-white/20 text-white font-semibold flex items-center justify-between shadow-sm hover:bg-white/20 active:scale-[0.99] transition">
+                    <span>Recrutamento</span>
+                    <span aria-hidden="true" className="text-white/50 group-hover:text-white group-hover:translate-x-0.5 transition">→</span>
                   </button>
                 </div>
                 <a href="https://discord.gg/JJACB7UVGj" target="_blank" rel="noopener noreferrer"
-                  className="mt-6 inline-flex items-center gap-2 h-9 px-3.5 rounded-full text-[13px] font-medium text-slate-500 hover:text-[#5865F2] hover:bg-white/60 transition">
+                  className="mt-6 inline-flex items-center gap-2 h-9 px-3.5 rounded-full text-[13px] font-medium text-rose-100/75 hover:text-white hover:bg-white/10 transition">
                   <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.1.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03ZM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z" /></svg>
                   Entrar no Discord do SAMU
                 </a>
@@ -4445,11 +4446,6 @@
 
                 <nav className="hidden md:flex items-center gap-1 text-sm font-medium text-slate-300">
                   <a href="#inicio" className="px-3 py-2 rounded-lg hover:text-white hover:bg-white/10 transition">Início</a>
-                  {!souPremium && !currentMember.visualizador && (
-                    <button type="button" onClick={iniciarTesteSamupremium} className="ml-2 inline-flex items-center gap-1 rounded-full bg-[#7f1d2d] px-4 py-1.5 text-xs font-semibold tracking-wide text-white shadow-sm transition hover:bg-[#5c1420]">
-                      <span>Teste Grátis o</span> <span className="uppercase premium-texto-ouro font-black">SAMUPREMIUM</span>
-                    </button>
-                  )}
                   <button type="button" onClick={() => onViewChange("courses")} className="px-3 py-2 rounded-lg hover:text-white hover:bg-white/10 transition">Cursos</button>
                 </nav>
 
@@ -4484,9 +4480,6 @@
               {mobileMenuOpen && (
                 <nav className="md:hidden px-5 pb-4 pt-1 grid gap-1 text-sm font-medium text-slate-200 border-t border-white/10">
                   <a href="#inicio" onClick={() => setMobileMenuOpen(false)} className="py-2.5">Início</a>
-                  {!souPremium && !currentMember.visualizador && (
-                    <button type="button" onClick={() => { setMobileMenuOpen(false); iniciarTesteSamupremium(); }} className="py-2.5 text-left font-semibold text-[#7f1d2d]">Teste Grátis o <span className="uppercase premium-texto-ouro-escuro font-black">SAMUPREMIUM</span></button>
-                  )}
                   <button type="button" onClick={() => { setMobileMenuOpen(false); onViewChange("courses"); }} className="py-2.5 text-left">Cursos</button>
                   <a href="https://discord.gg/vMydtZbPHJ" target="_blank" className="py-2.5">Acessar Discord</a>
                 </nav>
@@ -4505,6 +4498,13 @@
               {/* Perfil + Aniversariantes */}
               <section className="relative z-20 grid lg:grid-cols-[1fr_340px] gap-4">
                 {premiumTour && <PremiumTour nome={currentMember.nome || "membro"} onFinish={concluirPremiumTour} onPasso={demoPassoSimulacao} sobreposto={cartaoEditorAberto || listraAberta || listaOnlineSim} />}
+                {!souPremium && !currentMember.visualizador && !SAMU_SIMULANDO && (
+                  <div className="fixed inset-x-0 bottom-0 z-[55] flex justify-center px-4 pb-[calc(10px+env(safe-area-inset-bottom,0px))] pt-2 pointer-events-none bg-gradient-to-t from-white/90 via-white/60 to-transparent">
+                    <button type="button" onClick={iniciarTesteSamupremium} className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-[#7f1d2d] px-5 py-2 text-xs font-semibold tracking-wide text-white shadow-lg shadow-[#7f1d2d]/25 transition hover:bg-[#5c1420]">
+                      <span>Teste Grátis o</span> <span className="uppercase premium-texto-ouro font-black">SAMUPREMIUM</span>
+                    </button>
+                  </div>
+                )}
                 {SAMU_SIMULANDO && (
                   <div role="status" className="fixed top-0 inset-x-0 z-[97] bg-amber-400 text-slate-900 text-center text-sm font-semibold px-4 py-2 shadow">
                     Versão teste: esta é a simulação do SAMUPREMIUM. Nada é salvo.
@@ -7889,7 +7889,7 @@
                   const multas = Math.min(Number(data.multas_pendentes || 0), Math.max(bruto - taxas - debito - parcela, 0));
                   const liquido = Math.max(bruto - taxas - debito - parcela - multas, 0);
                   const taxaLinha = (rotulo, valor) => semTaxas
-                    ? <div key={rotulo} className="flex justify-between items-center gap-3"><span className="text-emerald-700">{rotulo}</span><span className="flex items-center gap-2 tabular-nums"><span className="line-through text-slate-500">{hidden ? "•••" : fmtBRL(valor)}</span><span className="text-[11px] font-semibold uppercase tracking-wide text-emerald-400">Isento SAMUPREMIUM</span></span></div>
+                    ? <div key={rotulo} className="flex justify-between items-center gap-3"><span className="whitespace-nowrap text-emerald-600">{rotulo}</span><span className="tabular-nums whitespace-nowrap text-slate-500 line-through">{hidden ? "•••" : fmtBRL(valor)}</span></div>
                     : <div key={rotulo} className="flex justify-between"><span className="text-slate-500">{rotulo}</span><span className="tabular-nums text-rose-600">−{hidden ? "•••" : fmtBRL(valor)}</span></div>;
                   return (
                     <div className={ui.card + " p-5"}>
