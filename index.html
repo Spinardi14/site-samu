@@ -2663,7 +2663,7 @@
                   <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.1.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03ZM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z" /></svg>
                   Entrar no Discord do SAMU
                 </a>
-                <FalePresidencia variante="canal" aberto={presidAberta} onMudarAberto={setPresidAberta} onDisp={setPresidOnline} />
+                <FalePresidencia variante="canal" chaveBotao="login" aberto={presidAberta} onMudarAberto={setPresidAberta} onDisp={setPresidOnline} />
                 <div className="fixed z-40 right-4 bottom-4 sm:right-6 sm:bottom-6 flex flex-col items-end gap-2">
                   {canaisAberto && (
                     <div className="w-[min(calc(100vw-2rem),300px)] rounded-2xl bg-white/95 backdrop-blur border border-slate-200 shadow-lg p-2.5">
@@ -3053,7 +3053,21 @@
       );
 
       // variante "link": texto discreto (tela de login) · "flutuante": botão pequeno no canto (Início do portal)
-      const FalePresidencia = ({ variante = "link", memberToken = "", membro = null, aberto: abertoExterno, onMudarAberto, onDisp, setor = SETOR_PRESIDENCIA, onFinalizado }) => {
+      // Liga/desliga dos botões "Fale com a presidência" (vem do servidor; o Adm altera no painel).
+      let botoesPortalEstado = null;
+      const botoesPortalOuvintes = new Set();
+      const definirBotoesPortal = (e) => { botoesPortalEstado = { login: e.login !== false, inicio: e.inicio !== false }; botoesPortalOuvintes.forEach((f) => f(botoesPortalEstado)); };
+      const useBotoesPortal = () => {
+        const [estado, setEstado] = useState(botoesPortalEstado || { login: true, inicio: true });
+        useEffect(() => {
+          botoesPortalOuvintes.add(setEstado);
+          if (!botoesPortalEstado) fetch(BANK_API + "/public/botoes-portal").then((r) => r.json()).then(definirBotoesPortal).catch(() => {});
+          return () => { botoesPortalOuvintes.delete(setEstado); };
+        }, []);
+        return estado;
+      };
+      const FalePresidencia = ({ variante = "link", memberToken = "", membro = null, aberto: abertoExterno, onMudarAberto, onDisp, setor = SETOR_PRESIDENCIA, onFinalizado, chaveBotao = null }) => {
+        const botoesPortal = useBotoesPortal();
         const gravar = (v) => chatGravar(setor.salvo, v);
         const [abertoInterno, setAbertoInterno] = useState(false);
         const aberto = abertoExterno ?? abertoInterno;
@@ -3220,7 +3234,8 @@
             <p key={m.n} className="mx-auto max-w-[90%] sm:max-w-[85%] text-center text-[13px] sm:text-[12px] leading-snug text-slate-500 bg-slate-100 rounded-2xl px-3 py-1.5">{m.texto}</p>
           );
           const meu = m.de === "cliente";
-          return (
+          if (chaveBotao && !botoesPortal[chaveBotao]) return null;
+        return (
             <div key={m.n} className={`flex items-end gap-2 ${meu ? "flex-row-reverse" : ""}`}>
               {meu ? <PresidAvatar src={membro?.avatar_url} nome={meuNome} /> : <PresidAvatar src={m.avatar || atendente?.avatar} nome={m.nome || atendente?.nome} online={!finalizado} />}
               <div className={`max-w-[82%] sm:max-w-[78%] ${meu ? "items-end" : "items-start"} flex flex-col`}>
@@ -5184,7 +5199,7 @@
                 </div>
               </section>
             </main>
-            <FalePresidencia variante="flutuante" memberToken={memberToken} membro={currentMember} />
+            <FalePresidencia variante="flutuante" chaveBotao="inicio" memberToken={memberToken} membro={currentMember} />
 
             <footer className="mt-12 border-t border-slate-200/70 rodape-com-chat">
               <div className="max-w-6xl mx-auto px-5 py-6 text-center text-xs text-slate-400 leading-relaxed">
@@ -10561,6 +10576,17 @@
         const [msg, setMsg] = useState("");
         const [ocupado, setOcupado] = useState(false);
         const [edicao, setEdicao] = useState({});
+        const botoesPortal = useBotoesPortal();
+        const alternarBotaoPortal = async (chave) => {
+          const novo = { ...botoesPortal, [chave]: !botoesPortal[chave] };
+          setOcupado(true); setMsg("");
+          try {
+            const d = await bankFetch("/admin/botoes-portal", token, { method: "PUT", body: JSON.stringify(novo) });
+            definirBotoesPortal(d);
+            setMsg(d.mensagem || "Pronto.");
+          } catch (e) { setMsg(e.message); }
+          finally { setOcupado(false); }
+        };
         const call = (path, options) => bankFetch(path, token, options);
         const carregar = () => call("/admin/permissoes").then(setDados).catch((e) => setMsg(e.message));
         useEffect(() => { carregar(); }, [token]);
@@ -10603,6 +10629,24 @@
         const lista = dados?.lista || [];
         return (
           <div className="space-y-4">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 md:p-6 space-y-3">
+              <h3 className="font-black">Botões "Fale com a presidência"</h3>
+              <p className="text-sm text-slate-600">Liga ou desliga o botão em cada tela. Só o Adm (owner) altera isso.</p>
+              <div className="divide-y divide-slate-100">
+                {[["login", "Tela de login", "Botão na página de entrada do portal."], ["inicio", "Página inicial", "Botão flutuante dentro do portal, depois de entrar."]].map(([chave, rotulo, desc]) => (
+                  <div key={chave} className="flex items-center justify-between gap-4 py-3">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-slate-800">{rotulo}</p>
+                      <p className="text-xs text-slate-500">{desc}</p>
+                    </div>
+                    <button type="button" role="switch" aria-checked={botoesPortal[chave]} disabled={ocupado} onClick={() => alternarBotaoPortal(chave)}
+                      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition disabled:opacity-50 ${botoesPortal[chave] ? "bg-emerald-600" : "bg-slate-300"}`}>
+                      <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${botoesPortal[chave] ? "translate-x-5" : "translate-x-0.5"}`}></span>
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
             <div className="rounded-2xl border border-slate-200 bg-white p-5 md:p-6 space-y-3">
               <h3 className="font-black">Permissões por seção</h3>
               <p className="text-sm text-slate-600">Em cada seção, escolha o nível mínimo para <b>ver</b> e o nível mínimo para <b>agir</b>. Quem está num nível acima vê e age no que está abaixo. Com "Só visualização", ninguém altera a seção: a pessoa só consulta.</p>
