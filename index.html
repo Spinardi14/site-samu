@@ -18503,6 +18503,14 @@
         );
       };
       const PremiumAdminPainel = ({ memberToken }) => {
+        const editarReceita = async (metodo, atual) => {
+          const t = window.prompt(`Arrecadado ${metodo === "pix" ? "no Pix (R$)" : "in-game"} até agora. Deixe vazio para voltar ao cálculo automático:`, atual ? String(Math.round(Number(atual) * 100) / 100) : "0");
+          if (t === null) return;
+          const limpo = t.trim();
+          const valor = limpo === "" ? null : (metodo === "pix" ? limpo.replace(/\./g, "").replace(",", ".") : limpo.replace(/\D/g, ""));
+          try { await premiumApi("/admin/premium/receita", { method: "POST", body: JSON.stringify({ metodo, valor }) }); carregar(); }
+          catch (e) { alert(e.message); }
+        };
         const [dados, setDados] = useState(null);
         const [erro, setErro] = useState("");
         const [filtro, setFiltro] = useState("ativa");
@@ -18584,8 +18592,8 @@
                 <div className="mt-3 grid sm:grid-cols-2 gap-3">
                   <div className="rounded-xl bg-white p-4 shadow-sm space-y-2">
                     <p className="text-[11px] font-black uppercase tracking-wider text-emerald-700">Entra</p>
-                    <div className="flex items-center justify-between gap-3 text-sm"><span className="text-slate-600">Arrecadado in-game</span><span className="font-black text-emerald-600">{brlPremio(r.receita.ingame)}</span></div>
-                    <div className="flex items-center justify-between gap-3 text-sm"><span className="text-slate-600">Arrecadado Pix <span className="text-[11px] text-slate-400">(dinheiro real, fora do saldo)</span></span><span className="font-black text-emerald-600">{brlCentavos(r.receita.pix)}</span></div>
+                    <div className="flex items-center justify-between gap-3 text-sm"><span className="text-slate-600">Arrecadado in-game</span><span className="flex items-center gap-2"><span className="font-black text-emerald-600">{brlPremio(r.receita.ingame)}</span><button type="button" onClick={() => editarReceita("ingame", r.receita.ingame)} className="h-6 px-2 rounded-md border border-slate-300 bg-white text-[10px] font-bold text-slate-700">Editar</button></span></div>
+                    <div className="flex items-center justify-between gap-3 text-sm"><span className="text-slate-600">Arrecadado Pix <span className="text-[11px] text-slate-400">(dinheiro real, fora do saldo)</span></span><span className="font-black text-emerald-600">{brlCentavos(r.receita.pix)}</span><button type="button" onClick={() => editarReceita("pix", r.receita.pix)} className="ml-2 h-6 px-2 rounded-md border border-slate-300 bg-white text-[10px] font-bold text-slate-700">Editar</button></div>
                   </div>
                   <div className="rounded-xl bg-white p-4 shadow-sm">
                     <p className="text-[11px] font-black uppercase tracking-wider text-rose-700">Descontos (in-game)</p>
