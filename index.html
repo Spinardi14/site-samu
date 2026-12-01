@@ -133,7 +133,7 @@
           caixa.innerHTML =
             '<div style="text-align:left;padding:4px 16px;border-radius:14px;background:rgba(255,255,255,.04)">' +
               linha("Valor emprestado", brl(emp.emprestado)) +
-              linha("Valor a devolver com juros", brl(emp.a_devolver)) +
+              linha("Valor das parcelas em aberto", brl(emp.a_devolver)) +
             '</div>' +
             '<div style="margin-top:14px;padding:14px 16px;border-radius:14px;background:rgba(244,63,94,.12)"><div style="font-size:11px;color:#fda4af">Total atualizado hoje' + (pg.juros_pct ? ' · ' + pg.juros_pct + '% de juros' : '') + '</div><div style="font-size:20px;font-weight:800;margin-top:4px;color:#fecdd3">' + brl(pg.total) + '</div></div>' +
             (parcelasHtml ? '<div style="margin-top:14px;text-align:left"><p style="font-size:12px;color:#94a3b8;margin:0 0 4px">Parcelas em aberto</p>' + parcelasHtml + '</div>' : '') +
@@ -10562,7 +10562,7 @@
               <summary className="cursor-pointer font-semibold text-slate-900">Como funciona</summary>
               <ul className="mt-3 space-y-1.5 leading-relaxed list-disc pl-5">
                 <li><strong>Véspera</strong> (11h): aviso com o botão <em>Pagar adiantado</em>.</li>
-                <li><strong>Vencimento</strong> (sábado 11h e 19h) e <strong>dia seguinte</strong> (11h): cobrança com o botão <em>Pagar</em>. Depois do dia do vencimento, 3% de juros por dia de atraso.</li>
+                <li><strong>Vencimento</strong> (sábado 11h e 19h) e <strong>dia seguinte</strong> (11h): cobrança com o botão <em>Pagar</em>. Desde o primeiro dia de atraso, 5% de juros por dia, só sobre as parcelas em aberto.</li>
                 <li><strong>Prazo encerrado</strong>: desligamento e portal bloqueado. A dívida vira o resto do empréstimo: 3% por dia de atraso até o bloqueio + 5% por dia bloqueado.</li>
                 <li><strong>Pagar</strong>: abre uma página do portal (não precisa estar no SAMU). O comprovante quita na hora e vai para o Financeiro com o botão <em>Desfazer</em>. Também dá para pagar com o desconto do salário (4 horas de patrulha).</li>
                 <li>Pagou: aparece <em>cobrança bem-sucedida</em> e a próxima cobrança só começa depois do fechamento. O bloqueio só sai pelo botão Desbloquear.</li>
@@ -18830,8 +18830,8 @@
                         <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${tom[pg.situacao]}`}>{rotulo[pg.situacao]}</span>
                       </div>
                       <p className="mt-1 text-4xl font-bold tracking-tight tabular-nums">{fmtBRL(pg.total)}</p>
-                      {pg.juros > 0 && <p className="mt-1 text-xs text-slate-500">{fmtBRL(pg.bruto)} + {pg.juros_pct}% de juros{pg.situacao === "bloqueado" ? " · 5% ao dia bloqueado, atualiza sozinho" : ` · 3% ao dia (${pg.dias_atraso || 1} dia${(pg.dias_atraso || 1) > 1 ? "s" : ""})`}</p>}
-                      {pg.situacao === "vence_hoje" && <p className="mt-1 text-xs text-slate-500">Após hoje, 3% de juros por dia de atraso.</p>}
+                      {pg.juros > 0 && <p className="mt-1 text-xs text-slate-500">{fmtBRL(pg.bruto)} + {pg.juros_pct}% de juros{` · 5% ao dia (${pg.dias_atraso || 1} dia${(pg.dias_atraso || 1) > 1 ? "s" : ""})`}</p>}
+                      {pg.situacao === "vence_hoje" && <p className="mt-1 text-xs text-slate-500">Após hoje, 5% de juros por dia de atraso.</p>}
                       <div className="mt-4 h-1.5 rounded-full bg-slate-100 overflow-hidden"><div className="h-full bg-emerald-500 rounded-full" style={{ width: `${(emp.pagas / Math.max(1, emp.parcelas)) * 100}%` }}></div></div>
                       <p className="mt-1.5 text-[11px] text-slate-400">{emp.pagas} de {emp.parcelas} parcelas pagas · restam {fmtBRL(emp.restante)}</p>
 
