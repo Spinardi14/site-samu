@@ -11080,6 +11080,47 @@
             )}
             <div className="mt-3 flex gap-1.5">{loan.cronograma.map((p) => <span key={p.numero} title={`${p.numero}ª · ${fmtBRL(p.valor)}`} className={`h-2 flex-1 rounded-full ${p.paga ? "bg-emerald-500" : "bg-slate-200"}`}></span>)}</div>
             <p className="mt-1 text-xs text-slate-500">{loan.parcelas_pagas}/{loan.parcelas} parcelas de {fmtBRL(loan.valor_parcela)}{loan.observacao ? ` · ${loan.observacao}` : ""}</p>
+            {aberto && loan.pagamento && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button type="button" onClick={() => {
+                  const valor = Number(loan.pagamento.bruto || 0);
+                  if (!confirm(`Registrar o pagamento de ${fmtBRL(valor)} de ${loan.nome || "este membro"}? Você precisa anexar a foto do comprovante.`)) return;
+                  const input = document.createElement("input");
+                  input.type = "file";
+                  input.accept = "image/png,image/jpeg,image/webp";
+                  input.onchange = async () => {
+                    const arquivo = input.files?.[0];
+                    if (!arquivo) return;
+                    if (arquivo.size > 8 * 1024 * 1024) { setMsg("A imagem precisa ter até 8 MB."); return; }
+                    setMsg("Aguarde…");
+                    try {
+                      const imagem = await new Promise((ok, falha) => { const leitor = new FileReader(); leitor.onload = () => ok(leitor.result); leitor.onerror = falha; leitor.readAsDataURL(arquivo); });
+                      const r = await call(`/admin/banco/cobranca/${loan.discord_id}/pagamento-foto`, { method: "POST", body: JSON.stringify({ imagem }) });
+                      setMsg(r.mensagem || "Pronto.");
+                      await load();
+                    } catch (err) { setMsg(err.message); }
+                  };
+                  input.click();
+                }} className="px-3 py-1.5 bg-emerald-700 text-white rounded-lg font-bold text-xs">Registrar pagamento (com foto)</button>
+                {loan.pagamento.situacao === "bloqueado" && (
+                  <button type="button" onClick={async () => {
+                    if (!confirm(`Liberar o acesso de ${loan.nome || "este membro"} ao portal?`)) return;
+                    setMsg("Aguarde…");
+                    try { const r = await call(`/admin/banco/cobranca/${loan.discord_id}/desbloquear`, { method: "POST" }); setMsg(r.mensagem || "Pronto."); await load(); }
+                    catch (err) { setMsg(err.message); }
+                  }} className="px-3 py-1.5 bg-white border border-rose-300 text-rose-800 rounded-lg font-bold text-xs hover:bg-rose-50">Desbloquear</button>
+                )}
+              </div>
+            )}
+            {!aberto && loan.comprovante && (
+              <div className="mt-4">
+                <button type="button" onClick={async () => {
+                  const janela = window.open("", "_blank");
+                  try { const r = await call(`/admin/banco/comprovante/${loan.comprovante.id}`); if (janela) janela.location.href = r.url; }
+                  catch (err) { if (janela) janela.close(); setMsg(err.message); }
+                }} className="px-3 py-1.5 bg-white border border-slate-300 text-slate-800 rounded-lg font-bold text-xs hover:bg-slate-50">Ver comprovante da última parcela</button>
+              </div>
+            )}
             {aberto && (
               <div className="mt-4 flex flex-wrap gap-2">
                 <button type="button" onClick={() => {
@@ -11099,8 +11140,9 @@
           <div className="admin-surface bg-white rounded-3xl shadow-xl border overflow-hidden">
             {header("Empréstimos", "Contratos em aberto e encerrados nos últimos 30 dias.")}
             <div className="p-6 md:p-8 space-y-6">
-              <div className="grid sm:grid-cols-3 gap-3">
+              <div className="grid sm:grid-cols-4 gap-3">
                 <div className="rounded-2xl bg-rose-50 px-4 py-3"><p className="text-xs text-rose-700">A receber (em aberto)</p><p className="text-xl font-black tabular-nums text-rose-900">{fmtBRL(loans?.total_aberto)}</p></div>
+                <div className="rounded-2xl bg-amber-50 px-4 py-3"><p className="text-xs text-amber-800">Em atraso</p><p className="text-xl font-black tabular-nums text-amber-900">{fmtBRL((loans?.ativos || []).reduce((n, l) => n + (l.pagamento && l.pagamento.situacao !== "em_dia" ? Number(l.pagamento.total || 0) : 0), 0))}</p></div>
                 <div className="rounded-2xl bg-emerald-50 px-4 py-3"><p className="text-xs text-emerald-700">Capital emprestado</p><p className="text-xl font-black tabular-nums text-emerald-900">{fmtBRL(loans?.total_emprestado)}</p></div>
                 <div className="rounded-2xl bg-slate-50 px-4 py-3"><p className="text-xs text-slate-500">Contratos ativos</p><p className="text-xl font-black tabular-nums">{loans?.ativos?.length ?? "—"}</p></div>
               </div>
@@ -11109,8 +11151,10 @@
               {(() => {
                 const quitados = (loans?.encerrados || []).filter((l) => l.status === "quitado");
                 const cancelados = (loans?.encerrados || []).filter((l) => l.status !== "quitado");
-                const abas = [["ativos", "Ativos", loans?.ativos?.length || 0], ["quitados", "Quitados", quitados.length], ["cancelados", "Cancelados", cancelados.length]];
-                const lista = verLoans === "quitados" ? quitados : verLoans === "cancelados" ? cancelados : loans?.ativos || [];
+                const atrasados = (loans?.ativos || []).filter((l) => l.pagamento && l.pagamento.situacao !== "em_dia");
+                const emDia = (loans?.ativos || []).filter((l) => !(l.pagamento && l.pagamento.situacao !== "em_dia"));
+                const abas = [["ativos", "Em dia", emDia.length], ["atraso", "Em atraso", atrasados.length], ["quitados", "Quitados", quitados.length], ["cancelados", "Cancelados", cancelados.length]];
+                const lista = verLoans === "quitados" ? quitados : verLoans === "cancelados" ? cancelados : verLoans === "atraso" ? atrasados : emDia;
                 return (
                   <React.Fragment>
                     <div className="inline-flex rounded-xl bg-slate-100 p-1 gap-1">
@@ -11121,11 +11165,11 @@
                         </button>
                       ))}
                     </div>
-                    {verLoans !== "ativos" && <p className="text-xs text-slate-400 -mt-3">Encerrados nos últimos 30 dias.</p>}
+                    {(verLoans === "quitados" || verLoans === "cancelados") && <p className="text-xs text-slate-400 -mt-3">Encerrados nos últimos 30 dias.</p>}
                     <div className="space-y-3">
                       {!loans ? <p className="text-slate-400">Carregando…</p>
                         : lista.length === 0 ? <p className="text-slate-400">{verLoans === "ativos" ? "Nenhum empréstimo em aberto." : verLoans === "quitados" ? "Nenhum empréstimo quitado nos últimos 30 dias." : "Nenhum empréstimo cancelado nos últimos 30 dias."}</p>
-                        : lista.map((loan) => <LoanCard key={loan.id} loan={loan} aberto={verLoans === "ativos"} />)}
+                        : lista.map((loan) => <LoanCard key={loan.id} loan={loan} aberto={verLoans === "ativos" || verLoans === "atraso"} />)}
                     </div>
                   </React.Fragment>
                 );
@@ -15805,7 +15849,7 @@
           ["Desempenho", [["ranking-patrulha", "Ranking de patrulha", "🏆"]]],
           ["Relatórios", [["patrulha24", "Patrulha 24 horas", "🕒"], ["vendas-cargos", "Vendas de cargo", "🧾"]]],
           ["Operação", [["edital", "Edital", "📋"], ["upamento", "Upamento", "⭐"]]],
-          ["Financeiro", [["salarios", "Salários", "💰"], ["banco", "Banco", "🏦"], ["limite-corp", "Limite semanal SAMU", "🏢"], ["saques", "Saques por membro", "📊"], ["emprestimos", "Empréstimos", "💳"], ["cobranca", "Cobrança", "📬"], ["liberacoes", "Pedidos de liberação", "🔒"]]],
+          ["Financeiro", [["salarios", "Salários", "💰"], ["banco", "Banco", "🏦"], ["limite-corp", "Limite semanal SAMU", "🏢"], ["saques", "Saques por membro", "📊"], ["emprestimos", "Empréstimos", "💳"], ["liberacoes", "Pedidos de liberação", "🔒"]]],
           ["Sistema", [["mensagens", "Mensagens do bot", "✉️"], ["saude", "Saúde do bot", "🩺"], ["manutencao", "Manutenção e cache", "🛠️"], ["registros", "Registros", "🗒️"]]],
         ];
         const ADM_INFO = {
@@ -15828,7 +15872,7 @@
           banco: ["Banco", "Auditoria da Conta SAMU."],
           "limite-corp": ["Limite semanal SAMU", "Limite de gastos do SAMU por ciclo. Acima dele, o saque é pago até o limite e o restante fica retido para o próximo ciclo."],
           saques: ["Saques por membro", "Total bruto que cada membro sacou no SAMU, do maior para o menor, com a relação de pagamentos de cada um."],
-          emprestimos: ["Empréstimos", "Contratos em aberto e encerrados, com o risco de inadimplência atualizado."],
+          emprestimos: ["Empréstimos", "Contratos em dia, em atraso (cobrança automática), quitados e cancelados, com comprovantes e risco atualizado."],
           cobranca: ["Cobrança", "Pendências de empréstimo, desligamentos e bloqueios por pendência financeira."],
           mensagens: ["Mensagens do bot", "Tudo o que o bot do SAMU envia no privado do Discord: para quem, quando e o texto."],
           acessos: ["Acesso total", "Membros que veem e fazem tudo como o proprietário, exceto alterar o proprietário."],
@@ -15869,7 +15913,7 @@
                 <div className="rounded-2xl border border-slate-200 bg-white p-5">
                   <p className="text-sm font-black mb-3">Atalhos</p>
                   <div className="grid sm:grid-cols-3 gap-2">
-                    {[["limite-corp", "🏢", "Limite semanal SAMU"], ["cobranca", "📬", "Cobrança"], ["banco", "🏦", "Auditoria do banco"], ["edital", "📋", "Editar o edital"], ["contas", "👤", "Criar ou editar conta"], ["saude", "🩺", "Saúde do bot"]].map(([k, ic, l]) => (
+                    {[["limite-corp", "🏢", "Limite semanal SAMU"], ["banco", "🏦", "Auditoria do banco"], ["edital", "📋", "Editar o edital"], ["contas", "👤", "Criar ou editar conta"], ["saude", "🩺", "Saúde do bot"]].map(([k, ic, l]) => (
                       <button key={k} type="button" onClick={() => irAdm(k)} className="adm-shortcut"><span aria-hidden="true">{ic}</span>{l}<span className="ml-auto text-slate-300">→</span></button>
                     ))}
                   </div>
@@ -15992,7 +16036,7 @@
             patrulha24: <AdminPatrulha24 token={adminAuth.token} />,
             "vendas-cargos": <AdminVendasCargos token={adminAuth.token} />,
             "ranking-patrulha": <AdminRankingPatrulha token={adminAuth.token} />,
-            cobranca: <AdminCobranca token={adminAuth.token} somenteLeitura={!admPodeAgir("cobranca")} />,
+            cobranca: <AdminBanco token={adminAuth.token} mode="emprestimos" portalMembers={portalMembers} />,
             mensagens: <AdminMensagens token={adminAuth.token} />,
             acessos: adminAuth.admin?.is_real_owner ? <AdminAcessoTotal token={adminAuth.token} portalMembers={portalMembers} /> : null,
             permissoes: <AdminPermissoes token={adminAuth.token} />,
