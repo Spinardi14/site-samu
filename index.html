@@ -732,6 +732,9 @@
       html.samu-dark .text-amber-700, html.samu-dark .text-amber-800, html.samu-dark .text-amber-900, html.samu-dark .text-amber-950, html.samu-dark .text-orange-700 { color: #e6c98a !important; }
       html.samu-dark .text-amber-900\/80 { color: rgba(230,201,138,.8) !important; }
       html.samu-dark .text-blue-700, html.samu-dark .text-blue-800, html.samu-dark .text-blue-900, html.samu-dark .text-blue-950, html.samu-dark .text-sky-700, html.samu-dark .text-sky-800, html.samu-dark .text-sky-900, html.samu-dark .text-indigo-700, html.samu-dark .text-indigo-600 { color: #9cd0ea !important; }
+      /* Painel do líder: o card de passos tem fundo claro próprio, então o texto fica escuro no modo noturno */
+      html.samu-dark .painel-lider-passos { background: linear-gradient(135deg, #eff6ff, #eef2ff) !important; border-color: #dbeafe !important; }
+      html.samu-dark .painel-lider-passos, html.samu-dark .painel-lider-passos * { color: #0c2a44 !important; }
       /* Faixas de patrulha e cargos: no escuro ficam neutras, sem anel branco chamativo */
       html.samu-dark .ring-indigo-100, html.samu-dark .ring-amber-100, html.samu-dark .ring-orange-100, html.samu-dark .ring-sky-100 { --tw-ring-color: rgba(148,163,184,.22) !important; }
       html.samu-dark .text-indigo-700, html.samu-dark .text-orange-700, html.samu-dark .text-indigo-600 { color: var(--dk-t3) !important; }
@@ -13748,7 +13751,7 @@
                   </div>
                 ) : (
                   <div className="p-6 md:p-8 space-y-7 bg-gradient-to-b from-slate-50/70 to-white">
-                    <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 rounded-2xl p-6 shadow-sm">
+                    <div className="painel-lider-passos bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 rounded-2xl p-6 shadow-sm">
                       <h3 className="font-black text-blue-950">
                         Como liberar um curso
                       </h3>
