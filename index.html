@@ -11083,6 +11083,11 @@
             )}
             <div className="mt-3 flex gap-1.5">{loan.cronograma.map((p) => <span key={p.numero} title={`${p.numero}ª · ${fmtBRL(p.valor)}`} className={`h-2 flex-1 rounded-full ${p.paga ? "bg-emerald-500" : "bg-slate-200"}`}></span>)}</div>
             <p className="mt-1 text-xs text-slate-500">{loan.parcelas_pagas}/{loan.parcelas} parcelas de {fmtBRL(loan.valor_parcela)}{loan.observacao ? ` · ${loan.observacao}` : ""}</p>
+            {aberto && loan.sabado && loan.sabado.valor > 0 && loan.sabado.apuracao > 0 && (
+              <div className={`mt-3 rounded-xl px-3 py-2 text-xs font-semibold ${loan.sabado.cobre ? "bg-emerald-100 text-emerald-800" : "bg-orange-100 text-orange-800"}`}>
+                {loan.sabado.cobre ? "Saldo em apuração cobre" : "Saldo em apuração não cobre"} o valor de {fmtBRL(loan.sabado.valor)} no sábado{loan.sabado.cobre ? "" : ` · tem ${fmtBRL(loan.sabado.apuracao)} em apuração`}
+              </div>
+            )}
             {aberto && <div className="mt-4 rounded-xl border border-slate-200 bg-white px-3 py-3"><p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-500">Cobrança · véspera, vencimento e dia seguinte</p><CobrancaStepper envios={envios[String(loan.discord_id)] || []} /></div>}
             {aberto && loan.pagamento && (
               <div className="mt-3 flex flex-wrap gap-2">
