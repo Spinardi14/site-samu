@@ -64,7 +64,7 @@
             caixa.innerHTML =
               '<div style="margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left">' +
                 '<div style="padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.06)"><div style="font-size:11px;color:#94a3b8">Em aberto</div><div style="font-size:20px;font-weight:800;margin-top:4px">' + brl(bruto) + '</div></div>' +
-                '<div style="padding:14px 16px;border-radius:14px;background:rgba(244,63,94,.12)"><div style="font-size:11px;color:#fda4af">Com juros hoje' + (pct ? ' · ' + pct + '%' : '') + '</div><div style="font-size:20px;font-weight:800;margin-top:4px;color:#fecdd3">' + brl(total) + '</div></div>' +
+                '<div style="padding:14px 16px;border-radius:14px;background:rgba(244,63,94,.12)"><div style="font-size:11px;color:#fda4af">Com juros hoje · 5% ao dia' + '</div><div style="font-size:20px;font-weight:800;margin-top:4px;color:#fecdd3">' + brl(total) + '</div></div>' +
               '</div>' +
               '<p style="margin-top:8px;font-size:11px;color:#64748b">Juros de 5% ao dia · atualiza sozinho</p>' +
               (link ? '<a href="' + link + '" id="samu-bloqueio-pagar" style="display:block;margin-top:16px;padding:12px;border-radius:12px;background:#fff;color:#0b0f19;font-weight:800;text-decoration:none">Pagar</a>' : '');
@@ -135,7 +135,7 @@
               linha("Valor emprestado", brl(emp.emprestado)) +
               linha("Valor das parcelas em aberto", brl(emp.a_devolver)) +
             '</div>' +
-            '<div style="margin-top:14px;padding:14px 16px;border-radius:14px;background:rgba(244,63,94,.12)"><div style="font-size:11px;color:#fda4af">Total atualizado hoje' + (pg.juros_pct ? ' · juros de ' + brl(pg.juros) + ' (' + pg.juros_pct + '%)' : '') + '</div><div style="font-size:20px;font-weight:800;margin-top:4px;color:#fecdd3">' + brl(pg.total) + '</div></div>' +
+            '<div style="margin-top:14px;padding:14px 16px;border-radius:14px;background:rgba(244,63,94,.12)"><div style="font-size:11px;color:#fda4af">Total atualizado hoje' + (pg.juros_pct ? ' · 5% ao dia' : '') + '</div><div style="font-size:20px;font-weight:800;margin-top:4px;color:#fecdd3">' + brl(pg.total) + '</div></div>' +
             (parcelasHtml ? '<div style="margin-top:14px;text-align:left"><p style="font-size:12px;color:#94a3b8;margin:0 0 4px">Parcelas em aberto</p>' + parcelasHtml + '</div>' : '') +
             botao;
           var btn = document.getElementById("samu-bloqueio-pagar");
@@ -7992,7 +7992,7 @@
                             <span className="text-slate-500">Parcela {pg.parcela}/{pg.parcelas} · {pg.situacao === "em_dia" ? dataBr(pg.vencimento) : `venceu ${dataBr(pg.vencimento)}`}</span>
                             <span className="font-semibold tabular-nums">{fmtBRL(pg.total)}</span>
                           </div>
-                          {pg.juros > 0 && <p className="text-right text-[11px] text-slate-400">inclui {fmtBRL(pg.juros)} de juros ({pg.juros_pct}%)</p>}
+                          {pg.juros > 0 && <p className="text-right text-[11px] text-slate-400">com juros de 5% ao dia</p>}
                           <button type="button" onClick={() => setModal("pagar-parcela")} className={`mt-3 w-full h-10 rounded-xl text-sm font-semibold transition ${pg.situacao === "em_dia" ? "bg-slate-100 text-slate-800 hover:bg-slate-200" : "bg-slate-900 text-white hover:bg-slate-700"}`}>
                             {pg.situacao === "em_dia" ? "Pagar adiantado" : "Pagar"}
                           </button>
@@ -8427,7 +8427,7 @@
             <div className="space-y-4">
               <div>
                 <p className="text-3xl font-bold tabular-nums text-slate-900">{fmtBRL(pg.total)}</p>
-                {pg.juros > 0 && <p className="text-xs text-slate-500 mt-0.5">{fmtBRL(pg.bruto)} + {fmtBRL(pg.juros)} de juros ({pg.juros_pct}%)</p>}
+                {pg.juros > 0 && <p className="text-xs text-slate-500 mt-0.5">{fmtBRL(pg.bruto)} · juros de 5% ao dia</p>}
               </div>
               <label className="block cursor-pointer rounded-2xl border border-dashed border-slate-300 hover:border-emerald-400 transition p-4 text-center">
                 <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => escolher(e.target.files?.[0])} />
@@ -10511,12 +10511,12 @@
                           {it?.pagamento?.situacao === "bloqueado" ? (
                             <React.Fragment>
                               <p className="text-sm font-semibold tabular-nums text-slate-900">{fmtBRL(it.pagamento.bruto)} <span className="font-normal text-slate-400">em aberto</span></p>
-                              <p className="text-xs font-semibold tabular-nums text-rose-600">{fmtBRL(it.pagamento.total)} <span className="font-normal">com juros ({it.pagamento.juros_pct}%)</span></p>
+                              <p className="text-xs font-semibold tabular-nums text-rose-600">{fmtBRL(it.pagamento.total)} <span className="font-normal">com juros de 5% ao dia</span></p>
                             </React.Fragment>
                           ) : it?.pendente > 0 ? (
                             <React.Fragment>
                               <p className="text-sm font-semibold tabular-nums text-rose-600">{fmtBRL(it.pagamento?.total || it.pendente)}</p>
-                              <p className="text-[11px] text-slate-400">{it.pagamento?.juros ? `inclui ${it.pagamento.juros_pct}% · ` : ""}venceu {dataCurta(it.vencimento)}</p>
+                              <p className="text-[11px] text-slate-400">{it.pagamento?.juros ? "juros de 5% ao dia · " : ""}venceu {dataCurta(it.vencimento)}</p>
                             </React.Fragment>
                           ) : (
                             <React.Fragment>
@@ -10830,6 +10830,7 @@
         const [pagina, setPagina] = useState(1);
         const [limpando, setLimpando] = useState(false);
         const [balanco, setBalanco] = useState(null);
+        const [envios, setEnvios] = useState({});
         const POR_PAGINA = 25;
         useEffect(() => { setPagina(1); }, [filtro, tipo, dias, mode]);
         const call = (path, options) => bankFetch(path, token, options);
@@ -10846,7 +10847,9 @@
               setBalanco(resumo);
               setLiberacoes(Array.isArray(pedidos) ? pedidos : []);
             } else {
-              setLoans(await call("/admin/banco/emprestimos"));
+              const [lista, cobr] = await Promise.all([call("/admin/banco/emprestimos"), call("/admin/banco/cobranca").catch(() => null)]);
+              setLoans(lista);
+              setEnvios(Object.fromEntries((Array.isArray(cobr?.itens) ? cobr.itens : []).map((i) => [String(i.discord_id), i.envios || []])));
             }
           } catch (err) { setMsg(err.message); }
         };
@@ -11075,11 +11078,12 @@
             {aberto && loan.pagamento && (
               <div className={`mt-4 rounded-xl px-4 py-3 flex flex-wrap items-baseline justify-between gap-2 ${loan.pagamento.situacao === "bloqueado" ? "bg-rose-50" : "bg-amber-50"}`}>
                 <p className="text-xs text-slate-600">{loan.pagamento.situacao === "bloqueado" ? `Bloqueado · ${fmtBRL(loan.pagamento.bruto)} em aberto` : `Parcela ${loan.pagamento.parcela} vencida · ${fmtBRL(loan.pagamento.bruto)}`}</p>
-                <p className={`text-sm font-semibold tabular-nums ${loan.pagamento.situacao === "bloqueado" ? "text-rose-700" : "text-amber-800"}`}>{fmtBRL(loan.pagamento.total)} <span className="text-xs font-normal">com juros ({fmtBRL(loan.pagamento.juros)} · {loan.pagamento.juros_pct}%{loan.pagamento.situacao === "bloqueado" ? " · 5% ao dia" : ""})</span></p>
+                <p className={`text-sm font-semibold tabular-nums ${loan.pagamento.situacao === "bloqueado" ? "text-rose-700" : "text-amber-800"}`}>{fmtBRL(loan.pagamento.total)} <span className="text-xs font-normal">com juros (5% ao dia)</span></p>
               </div>
             )}
             <div className="mt-3 flex gap-1.5">{loan.cronograma.map((p) => <span key={p.numero} title={`${p.numero}ª · ${fmtBRL(p.valor)}`} className={`h-2 flex-1 rounded-full ${p.paga ? "bg-emerald-500" : "bg-slate-200"}`}></span>)}</div>
             <p className="mt-1 text-xs text-slate-500">{loan.parcelas_pagas}/{loan.parcelas} parcelas de {fmtBRL(loan.valor_parcela)}{loan.observacao ? ` · ${loan.observacao}` : ""}</p>
+            {aberto && <div className="mt-4 rounded-xl border border-slate-200 bg-white px-3 py-3"><p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-500">Cobrança · véspera, vencimento e dia seguinte</p><CobrancaStepper envios={envios[String(loan.discord_id)] || []} /></div>}
             {aberto && loan.pagamento && (
               <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" onClick={() => {
@@ -18859,7 +18863,7 @@
                         <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${tom[pg.situacao]}`}>{rotulo[pg.situacao]}</span>
                       </div>
                       <p className="mt-1 text-4xl font-bold tracking-tight tabular-nums">{fmtBRL(pg.total)}</p>
-                      {pg.juros > 0 && <p className="mt-1 text-xs text-slate-500">{fmtBRL(pg.bruto)} + {fmtBRL(pg.juros)} de juros ({pg.juros_pct}%){` · 5% ao dia (${pg.dias_atraso || 1} dia${(pg.dias_atraso || 1) > 1 ? "s" : ""})`}</p>}
+                      {pg.juros > 0 && <p className="mt-1 text-xs text-slate-500">{fmtBRL(pg.bruto)}{` · juros de 5% ao dia (${pg.dias_atraso || 1} dia${(pg.dias_atraso || 1) > 1 ? "s" : ""})`}</p>}
                       {pg.situacao === "vence_hoje" && <p className="mt-1 text-xs text-slate-500">Após hoje, 5% de juros por dia de atraso.</p>}
                       <div className="mt-4 h-1.5 rounded-full bg-slate-100 overflow-hidden"><div className="h-full bg-emerald-500 rounded-full" style={{ width: `${(emp.pagas / Math.max(1, emp.parcelas)) * 100}%` }}></div></div>
                       <p className="mt-1.5 text-[11px] text-slate-400">{emp.pagas} de {emp.parcelas} parcelas pagas · restam {fmtBRL(emp.restante)}</p>
