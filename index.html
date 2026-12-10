@@ -14243,14 +14243,14 @@
           window.dispatchEvent(new CustomEvent("samu:perfil", { detail: id }));
           setTermo(""); setResultados([]);
         };
-        const painel = escuro ? "border-white/10 bg-[#0b0b0f]/95" : "border-slate-200 bg-white/95";
+        const painel = escuro ? "bg-[#0b0b0f]/95" : "bg-white";
         const campo = escuro ? "border-white/15 bg-white/5 text-white placeholder:text-slate-400" : "border-slate-300 bg-white text-slate-900 placeholder:text-slate-400";
         const lista = escuro ? "border-white/10 bg-[#15161c] text-white" : "border-slate-200 bg-white text-slate-900";
         const item = escuro ? "hover:bg-white/5" : "hover:bg-slate-50";
         const sub = escuro ? "text-slate-400" : "text-slate-500";
         return (
-          <div className={`border-t backdrop-blur ${painel}`}>
-            <div className="max-w-6xl mx-auto px-5 py-3 relative">
+          <div className={`backdrop-blur ${painel}`}>
+            <div className="max-w-6xl mx-auto px-5 py-2 relative">
               <div className={`flex items-center gap-2 h-11 rounded-xl border px-3 shadow-sm focus-within:ring-2 focus-within:ring-red-500/40 ${campo}`}>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-slate-400 shrink-0"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
                 <input value={termo} onChange={(e) => setTermo(e.target.value)} placeholder="Busque por um usuário" aria-label="Busque por um usuário" className="flex-1 min-w-0 bg-transparent outline-none text-sm" />
@@ -14289,6 +14289,84 @@
         </div>
       );
 
+      const PERFIL_CARTAO_VERDE_IDS = ["1207346475915415613", "1208539507024990352", "1207481663613964328", "1207547020236029992", "1207547082878095371", "1207481660237414491", "1207481659520188456", "1207481661139324979", "1207481657142022184"];
+      const PERFIL_CARTAO_OURO_IDS = ["1207480798727643206", "1207480795397357628", "1207480791773351976", "1207480596452999168", "1207346472425885776", "1207346471054086174", "1207346467107381269", "1207346465282850856"];
+      const PERFIL_RUIDO = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
+      // Mesma regra de cor do cartão da Conta SAMU: verde (aprendiz a enfermeiro-chefe), ouro (médico a neurologista), preto (demais).
+      const perfilTemaCartao = (cargoId, cargoNomeBruto) => {
+        const cargoNome = String(cargoNomeBruto || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z]+/g, " ");
+        const id = String(cargoId || "");
+        const nomeOuro = /\b(medico|cirurgiao|neurologista)\b/.test(cargoNome);
+        const nomeVerde = !nomeOuro && /\b(aprendiz|recruta|socorrista|enfermagem|enfermeiro|tecnico)\b/.test(cargoNome);
+        const ehVerde = PERFIL_CARTAO_VERDE_IDS.includes(id) || nomeVerde;
+        const ehOuro = !ehVerde && (PERFIL_CARTAO_OURO_IDS.includes(id) || nomeOuro);
+        if (ehVerde) return {
+          nivel: "Platinum", sombra: "0 10px 24px -12px rgba(2,44,34,.55), 0 2px 6px -2px rgba(15,23,42,.18)",
+          fundo: "#022c22", sub: "text-emerald-100/90", icone: "text-emerald-50", nome: "text-white",
+          grad: "linear-gradient(135deg, #064e3b 0%, #065f46 28%, #0b7a5a 50%, #04463a 72%, #012019 100%)",
+          brilho: "linear-gradient(160deg, rgba(255,255,255,.16) 0%, transparent 42%)", texto: "",
+        };
+        if (ehOuro) return {
+          nivel: "Gold", sombra: "0 10px 24px -12px rgba(120,80,10,.5), 0 2px 6px -2px rgba(15,23,42,.15)",
+          fundo: "#a87b1c", sub: "text-amber-50/85", icone: "text-amber-50", nome: "text-white",
+          grad: "linear-gradient(135deg, #7a5410 0%, #b8862a 28%, #e8c766 50%, #c4952f 70%, #6e4a0d 100%)",
+          brilho: "linear-gradient(160deg, rgba(255,255,255,.3) 0%, transparent 45%)", texto: "0 1px 2px rgba(60,35,0,.45)",
+        };
+        return {
+          nivel: "Infinite", sombra: "0 10px 24px -12px rgba(0,0,0,.6), 0 2px 6px -2px rgba(15,23,42,.2)",
+          fundo: "#0a0a0b", sub: "text-slate-200/90", icone: "text-slate-300", nome: "text-slate-200",
+          grad: "linear-gradient(135deg, #26272b 0%, #141416 38%, #0a0a0b 70%, #000000 100%)",
+          brilho: "linear-gradient(160deg, rgba(255,255,255,.08) 0%, transparent 40%)", texto: "",
+        };
+      };
+      // Cartão idêntico ao da Conta SAMU (mesma arte, cor por cargo), mostrando o saldo liberado do membro.
+      const CartaoPerfilBanco = ({ membro, tema, saldo }) => (
+        <div className="select-none pointer-events-none relative w-full max-w-[300px] md:w-[256px] mx-auto lg:mx-0 aspect-[1.586/1] rounded-xl p-4 text-white overflow-hidden flex flex-col justify-between"
+          style={{
+            backgroundColor: tema.fundo,
+            textShadow: tema.texto || "0 1px 3px rgba(0,0,0,.55)",
+            boxShadow: tema.sombra,
+            ...(premiumFundoCartao({ ativo: Boolean(membro.premium), perfil: { cartao: membro.premium_cartao, cartao_img: membro.premium_cartao_img } }) || {}),
+            backgroundImage: ["url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")", "repeating-linear-gradient(115deg, rgba(255,255,255,.018) 0 1px, transparent 1px 3px)", tema.brilho, tema.grad].join(","),
+          }}>
+          <span aria-hidden="true" className="pointer-events-none absolute -right-12 -bottom-20 w-48 h-48 rounded-full border border-white/[0.05]"></span>
+          <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-b from-black/35 via-black/15 to-black/45"></span>
+          <div className="relative flex items-start justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span className={`w-7 h-7 rounded-md bg-white/[0.07] border border-white/10 flex items-center justify-center ${tema.icone}`}>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11" /><path d="M9 21v-6h6v6" /></svg>
+              </span>
+              <span className="leading-none">
+                <span className="block text-[13px] font-extrabold tracking-wide">SAMU<span className={`font-medium ${tema.sub}`}>BANK</span></span>
+                <span className={`block text-[9px] uppercase tracking-[0.2em] ${tema.sub} mt-1`}>{(membro.premium && PREMIUM_CARTOES[membro.premium_cartao]?.nivel) || tema.nivel}</span>
+              </span>
+            </div>
+          </div>
+          <div className="relative flex items-center gap-3">
+            <span aria-hidden="true" className="w-8 h-6 rounded bg-gradient-to-br from-stone-200 via-amber-200 to-stone-400 border border-white/40 grid grid-cols-3 grid-rows-2 gap-px p-1 opacity-90">
+              {[0, 1, 2, 3, 4, 5].map((i) => <span key={i} className="rounded-[2px] bg-stone-600/25"></span>)}
+            </span>
+            <div className="min-w-0">
+              <p className={`text-[10px] uppercase tracking-[0.16em] ${tema.sub}`}>Liberado para saque</p>
+              <p className="text-lg font-semibold tabular-nums tracking-tight truncate">{saldo}</p>
+            </div>
+          </div>
+          <div className="relative flex items-end justify-between gap-3">
+            <div className="min-w-0">
+              <p className={`text-[11px] font-medium uppercase tracking-[0.12em] ${tema.nome} truncate`}>{membro.nome}</p>
+              <p className={`text-[10px] ${tema.sub} tabular-nums tracking-[0.18em]`}>•••• {String(membro.ingame_id || "").slice(-4).padStart(4, "0")}</p>
+            </div>
+          </div>
+        </div>
+      );
+      const SpotifyLogo = ({ className = "w-6 h-6" }) => (
+        <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+          <circle cx="12" cy="12" r="12" fill="#1DB954" />
+          <path d="M5.4 9.1c4.4-1.3 9.6-.9 13.2 1.3" stroke="#000" strokeWidth="2" fill="none" strokeLinecap="round" />
+          <path d="M6.1 12.5c3.9-1.1 8.5-.8 11.7 1" stroke="#000" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+          <path d="M6.8 15.6c3.3-.9 7-.7 9.6.8" stroke="#000" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+        </svg>
+      );
       const PERFIL_REACOES_DEF = [
         { tipo: "coracao", rotulo: "Coração", emoji: "❤️", cor: "from-rose-500 to-red-600" },
         { tipo: "feliz", rotulo: "Feliz", emoji: "😊", cor: "from-amber-300 to-yellow-500" },
@@ -14300,6 +14378,9 @@
         const [carregando, setCarregando] = useState(true);
         const [recadoEdit, setRecadoEdit] = useState("");
         const [recadoSalvo, setRecadoSalvo] = useState(false);
+        const [editandoRecado, setEditandoRecado] = useState(false);
+        const [editandoMusica, setEditandoMusica] = useState(false);
+        const [musicaEdit, setMusicaEdit] = useState("");
         const [cobrancas, setCobrancas] = useState({ recebidas: [], enviadas: [] });
         const [mensagens, setMensagens] = useState({ recebidas: [], enviadas: [] });
         const [modal, setModal] = useState(null);
@@ -14310,6 +14391,12 @@
         const [erroModal, setErroModal] = useState("");
         const [aviso, setAviso] = useState("");
         const [reacoes, setReacoes] = useState(null);
+        const [escuroSite, setEscuroSite] = useState(() => document.documentElement.classList.contains("samu-dark"));
+        useEffect(() => {
+          const obs = new MutationObserver(() => setEscuroSite(document.documentElement.classList.contains("samu-dark")));
+          obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+          return () => obs.disconnect();
+        }, []);
         const euId = String(currentMember?.discord_id || "");
         const alvo = discordId ? String(discordId) : euId;
         const souEu = alvo === euId;
@@ -14343,6 +14430,14 @@
           try {
             await perfilApi(memberToken, "/portal/perfil/recado", { method: "PUT", body: JSON.stringify({ texto: recadoEdit }) });
             setRecadoSalvo(true); setTimeout(() => setRecadoSalvo(false), 2000);
+            recarregarPerfil();
+          } catch (e) { setAviso("⚠️ " + e.message); }
+        };
+
+        const salvarMusica = async () => {
+          try {
+            await perfilApi(memberToken, "/portal/perfil/musica", { method: "PUT", body: JSON.stringify({ url: musicaEdit.trim() }) });
+            setEditandoMusica(false);
             recarregarPerfil();
           } catch (e) { setAviso("⚠️ " + e.message); }
         };
@@ -14384,7 +14479,7 @@
 
         const m = dados.membro;
         const p = dados.permissoes;
-        const escuro = m.tema === "escuro";
+        const escuro = escuroSite;
         const cardCls = escuro ? "bg-white/[0.04] border-white/10 text-slate-100" : "bg-white border-slate-200 text-slate-900 shadow-sm";
         const muted = escuro ? "text-slate-400" : "text-slate-500";
         const tituloModal = modal === "transferir" ? `Transferir para ${m.nome}` : modal === "cobrar" ? `Cobrar ${m.nome}` : `Mensagem para ${m.nome}`;
@@ -14392,7 +14487,7 @@
         const statusTexto = { pendente: "Pendente", aceita: "Aceita", recusada: "Recusada", expirada: "Expirada" };
 
         return (
-          <div className={`max-w-5xl mx-auto rounded-3xl p-1 sm:p-2 ${escuro ? "bg-[#0c0d12] text-slate-100" : "text-slate-900"}`}>
+          <div className={`max-w-5xl mx-auto rounded-3xl p-1 sm:p-2 ${escuro ? "text-slate-100" : "text-slate-900"}`}>
             <div className="flex items-center justify-between gap-3 mb-5">
               {souEu
                 ? <h1 className="text-2xl font-bold">Meu perfil</h1>
@@ -14403,15 +14498,15 @@
               <div className={`mb-5 rounded-xl border px-4 py-3 text-sm ${aviso.startsWith("⚠") ? "bg-rose-50 border-rose-200 text-rose-800" : "bg-emerald-50 border-emerald-200 text-emerald-800"}`}>{aviso}</div>
             )}
 
-            <div className="flex flex-col lg:flex-row gap-5">
-            <aside className="flex flex-row lg:flex-col gap-3 lg:w-[200px] shrink-0">
+            <div className="flex flex-col gap-5">
+            <aside className="grid grid-cols-3 gap-3">
               {PERFIL_REACOES_DEF.map((r) => {
                 const ativo = Boolean(reacoes?.minhas?.[r.tipo]);
                 const n = reacoes?.contagem?.[r.tipo] ?? 0;
                 return (
                   <button key={r.tipo} type="button" disabled={souEu} onClick={() => reagir(r.tipo)}
                     title={souEu ? "Você não pode reagir ao seu próprio perfil" : (ativo ? "Remover " : "Adicionar ") + r.rotulo}
-                    className={`flex-1 lg:flex-none flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition disabled:cursor-default ${ativo ? "border-amber-400 bg-amber-50 text-slate-900 ring-2 ring-amber-300/60" : escuro ? "border-white/10 bg-white/[0.04] text-slate-100 hover:bg-white/10" : "border-slate-200 bg-white text-slate-900 hover:bg-slate-50"}`}>
+                    className={`w-full flex flex-col sm:flex-row items-center sm:items-center gap-1.5 sm:gap-3 rounded-xl border px-2 sm:px-3 py-2.5 text-center sm:text-left transition disabled:cursor-default ${ativo ? "border-amber-400 bg-amber-50 text-slate-900 ring-2 ring-amber-300/60" : escuro ? "border-white/10 bg-white/[0.04] text-slate-100 hover:bg-white/10" : "border-slate-200 bg-white text-slate-900 hover:bg-slate-50"}`}>
                     <span className={`w-10 h-10 shrink-0 rounded-full bg-gradient-to-br ${r.cor} flex items-center justify-center text-lg shadow`}>{r.emoji}</span>
                     <span className="min-w-0">
                       <span className="block text-sm font-bold">{r.rotulo}</span>
@@ -14440,6 +14535,50 @@
                     {m.cargo && <span className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 ring-1 ring-slate-200">{m.cargo}</span>}
                     {m.premium && <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 ring-1 ring-amber-300">💎 Premium</span>}
                   </div>
+                  {(m.recado || souEu) && (
+                    <div className="mt-4 max-w-xl">
+                      {souEu && editandoRecado ? (
+                        <div className="space-y-2">
+                          <textarea maxLength={140} rows={2} value={recadoEdit} onChange={(e) => setRecadoEdit(e.target.value)} placeholder="Escreva uma descrição para o seu perfil" className={`w-full rounded-xl border p-3 text-sm outline-none focus:ring-2 focus:ring-red-500/40 ${escuro ? "border-white/15 bg-white/5 text-white placeholder:text-slate-400" : "border-slate-300 bg-white text-slate-900 placeholder:text-slate-400"}`} />
+                          <div className="flex items-center justify-between gap-2">
+                            <span className={`text-xs ${muted}`}>{recadoEdit.length}/140</span>
+                            <div className="flex gap-2">
+                              <button type="button" onClick={() => { setRecadoEdit(m.recado || ""); setEditandoRecado(false); }} className={`h-8 px-3 rounded-lg text-xs font-semibold ${escuro ? "bg-white/10 text-slate-100" : "bg-slate-100 text-slate-700"}`}>Cancelar</button>
+                              <button type="button" onClick={async () => { await salvarRecado(); setEditandoRecado(false); }} className="h-8 px-3 rounded-lg text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800">{recadoSalvo ? "Salvo ✓" : "Salvar descrição"}</button>
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <p className={`text-sm leading-relaxed ${m.recado ? "" : `italic ${muted}`}`}>
+                          {m.recado || "Sem descrição."}
+                          {souEu && <button type="button" onClick={() => setEditandoRecado(true)} className={`ml-2 text-xs font-semibold underline underline-offset-4 ${muted}`}>Editar descrição</button>}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                  {(m.musica?.url || souEu) && (
+                    <div className={`mt-4 max-w-xl rounded-xl border px-3 py-2.5 flex items-center gap-3 text-left ${escuro ? "border-white/10 bg-white/[0.04]" : "border-slate-200 bg-slate-50/60"}`}>
+                      <SpotifyLogo className="w-7 h-7 shrink-0" />
+                      <div className="min-w-0 flex-1">
+                        <p className={`text-[10px] uppercase tracking-[0.16em] ${muted}`}>Música favorita</p>
+                        {m.musica?.url && !(souEu && editandoMusica)
+                          ? <a href={m.musica.url} target="_blank" rel="noopener noreferrer" className="block truncate text-sm font-semibold hover:underline">{m.musica.titulo || "Ouvir no Spotify"}</a>
+                          : <p className={`text-sm ${muted}`}>Nenhuma música definida</p>}
+                      </div>
+                      {souEu && !editandoMusica && (
+                        <button type="button" onClick={() => { setMusicaEdit(m.musica?.url || ""); setEditandoMusica(true); }} className={`shrink-0 h-8 px-3 rounded-lg text-xs font-semibold ${escuro ? "bg-white/10 text-slate-100 hover:bg-white/15" : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"}`}>{m.musica?.url ? "Trocar" : "Adicionar"}</button>
+                      )}
+                    </div>
+                  )}
+                  {souEu && editandoMusica && (
+                    <div className="mt-2 max-w-xl space-y-2 text-left">
+                      <input value={musicaEdit} onChange={(e) => setMusicaEdit(e.target.value)} placeholder="Cole o link da música no Spotify" className={`w-full h-10 rounded-xl border px-3 text-sm outline-none focus:ring-2 focus:ring-emerald-500/40 ${escuro ? "border-white/15 bg-white/5 text-white placeholder:text-slate-400" : "border-slate-300 bg-white text-slate-900 placeholder:text-slate-400"}`} />
+                      <div className="flex justify-end gap-2">
+                        <button type="button" onClick={() => setEditandoMusica(false)} className={`h-8 px-3 rounded-lg text-xs font-semibold ${escuro ? "bg-white/10 text-slate-100" : "bg-slate-100 text-slate-700"}`}>Cancelar</button>
+                        <button type="button" onClick={salvarMusica} className="h-8 px-3 rounded-lg text-xs font-semibold text-white bg-[#1DB954] hover:bg-[#1aa34a]">Salvar música</button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
               <div className="mt-6 grid grid-cols-2 gap-4 border-t border-slate-200/70 pt-5">
@@ -14454,33 +14593,7 @@
               </div>
                 </div>
                 <div className="w-full lg:w-[340px] shrink-0">
-                  <div className="select-none pointer-events-none relative overflow-hidden rounded-2xl p-5 text-white bg-gradient-to-br from-[#17171d] via-[#0d0d12] to-[#1d1510] border border-white/10 shadow-xl">
-                    <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-b from-black/35 via-black/15 to-black/45"></span>
-                    <div className="relative flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-md bg-white/[0.07] border border-white/10 flex items-center justify-center text-amber-300">
-                          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11" /></svg>
-                        </span>
-                        <span className="leading-none">
-                          <span className="block text-[13px] font-extrabold tracking-wide">SAMU<span className="font-medium text-amber-300">BANK</span></span>
-                          <span className="block text-[9px] uppercase tracking-[0.2em] text-amber-200/70 mt-1">Infinite</span>
-                        </span>
-                      </div>
-                    </div>
-                    <div className="relative mt-5 flex items-center gap-3">
-                      <span aria-hidden="true" className="w-8 h-6 rounded bg-gradient-to-br from-stone-200 via-amber-200 to-stone-400 border border-white/40 grid grid-cols-3 grid-rows-2 gap-px p-1 opacity-90">
-                        {[0, 1, 2, 3, 4, 5].map((i) => <span key={i} className="rounded-[2px] bg-stone-600/25"></span>)}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-[10px] uppercase tracking-[0.16em] text-slate-400">Liberado para saque</p>
-                        <p className="text-lg font-semibold tabular-nums tracking-tight truncate">{perfilBRL(m.saldo)}</p>
-                      </div>
-                    </div>
-                    <div className="relative mt-5 min-w-0">
-                      <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-slate-200 truncate">{m.nome}</p>
-                      <p className="text-[10px] text-slate-400 tabular-nums tracking-[0.18em]">•••• {String(m.ingame_id || "").slice(-4).padStart(4, "0")}</p>
-                    </div>
-                  </div>
+                  <CartaoPerfilBanco membro={m} tema={perfilTemaCartao(m.cargo_id, m.cargo)} saldo={perfilBRL(m.saldo)} />
                 </div>
               </div>
             </section>
@@ -14503,22 +14616,6 @@
                   <p className={`text-sm ${muted}`}>Em desenvolvimento</p>
                 </section>
 
-                <section className={`rounded-2xl border p-5 ${cardCls}`}>
-                  <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-sm font-bold">Recado</h3>
-                    {souEu && <span className={`text-xs ${muted}`}>{recadoEdit.length}/140</span>}
-                  </div>
-                  {souEu ? (
-                    <div className="space-y-3">
-                      <textarea maxLength={140} rows={2} value={recadoEdit} onChange={(e) => setRecadoEdit(e.target.value)} placeholder="Escreva um recado para quem visitar seu perfil" className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-900 focus:ring-2 focus:ring-red-500/40 outline-none" />
-                      <div className="flex justify-end">
-                        <button type="button" onClick={salvarRecado} className="h-9 px-4 rounded-xl bg-slate-900 text-white text-sm font-semibold">{recadoSalvo ? "Salvo ✓" : "Salvar recado"}</button>
-                      </div>
-                    </div>
-                  ) : (
-                    <p className={`text-sm italic ${muted}`}>{m.recado ? `“${m.recado}”` : "Nenhum recado."}</p>
-                  )}
-                </section>
 
                 {souEu && reacoes?.quem && (
                   <section className={`rounded-2xl border p-5 ${cardCls}`}>
@@ -14594,9 +14691,9 @@
                 <aside className="space-y-5">
                   <section className={`rounded-2xl border p-5 space-y-3 ${cardCls}`}>
                     <h3 className="text-sm font-bold">Ações</h3>
-                    <button type="button" disabled={!p.transferir} onClick={() => { setModal("transferir"); setValor(""); setErroModal(""); }} className={`w-full h-11 rounded-xl text-sm font-semibold disabled:opacity-40 transition ${escuro ? "bg-white text-slate-900 hover:bg-slate-200" : "bg-slate-900 text-white hover:bg-slate-800"}`}>Transferir dinheiro</button>
-                    <button type="button" disabled={!p.cobrar} onClick={() => { setModal("cobrar"); setValor(""); setMotivo(""); setErroModal(""); }} className={`w-full h-11 rounded-xl border text-sm font-semibold disabled:opacity-40 transition ${escuro ? "border-white/25 text-slate-100 hover:bg-white/10" : "border-slate-300 text-slate-900 hover:bg-slate-50"}`}>Cobrar</button>
-                    <button type="button" disabled={!p.mensagem} onClick={() => { setModal("mensagem"); setTexto(""); setErroModal(""); }} className={`w-full h-11 rounded-xl border text-sm font-semibold disabled:opacity-40 transition ${escuro ? "border-white/25 text-slate-100 hover:bg-white/10" : "border-slate-300 text-slate-900 hover:bg-slate-50"}`}>Enviar mensagem{!p.premium_para_mensagem ? " 💎" : ""}</button>
+                    <button type="button" disabled={!p.transferir} onClick={() => { setModal("transferir"); setValor(""); setErroModal(""); }} className={`w-full h-11 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm disabled:opacity-40 transition`}>Transferir dinheiro</button>
+                    <button type="button" disabled={!p.cobrar} onClick={() => { setModal("cobrar"); setValor(""); setMotivo(""); setErroModal(""); }} className={`w-full h-11 rounded-xl text-sm font-semibold text-white bg-orange-500 hover:bg-orange-600 shadow-sm disabled:opacity-40 transition`}>Cobrar</button>
+                    <button type="button" disabled={!p.mensagem} onClick={() => { setModal("mensagem"); setTexto(""); setErroModal(""); }} className={`w-full h-11 rounded-xl text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700 shadow-sm disabled:opacity-40 transition`}>Enviar mensagem{!p.premium_para_mensagem ? " 💎" : ""}</button>
                     {!p.premium_para_mensagem && <p className={`text-xs ${muted}`}>Somente membros premium enviam mensagens pelo perfil.</p>}
                   </section>
                 </aside>
@@ -14647,8 +14744,7 @@
         const links = [
           ["landing", "Início"],
           ["buy-role", "Compra de Cargo"],
-          ["request-salary", "Solicitar Salário"],
-          ["banco", "Conta SAMU"],
+          ["banco", "SAMUBANK"],
           ["courses", "Cursos"],
         ];
         return (
