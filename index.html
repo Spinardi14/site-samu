@@ -4461,10 +4461,9 @@
 
                 <nav className="hidden md:flex items-center gap-1 text-sm font-medium text-slate-300">
                   <a href="#inicio" className="px-3 py-2 rounded-lg hover:text-white hover:bg-white/10 transition">Início</a>
-                  <button type="button" onClick={() => onViewChange("courses")} className="px-3 py-2 rounded-lg hover:text-white hover:bg-white/10 transition">Cursos</button>
-                  <button type="button" onClick={() => onViewChange("corregedoria")} className="px-3 py-2 rounded-lg hover:text-white hover:bg-white/10 transition">Corregedoria</button>
-                  <button type="button" onClick={() => onViewChange("projetos")} className="px-3 py-2 rounded-lg hover:text-white hover:bg-white/10 transition">Projeto</button>
                   <button type="button" onClick={() => onViewChange("buy-role")} className="px-3 py-2 rounded-lg hover:text-white hover:bg-white/10 transition">Compra de Cargo</button>
+                  <button type="button" onClick={() => onViewChange("banco")} className="px-3 py-2 rounded-lg hover:text-white hover:bg-white/10 transition">SAMUBANK</button>
+                  <button type="button" onClick={() => onViewChange("courses")} className="px-3 py-2 rounded-lg hover:text-white hover:bg-white/10 transition">Cursos</button>
                 </nav>
 
                 <div className="flex items-center gap-2">
@@ -4499,10 +4498,9 @@
               {mobileMenuOpen && (
                 <nav className="md:hidden px-5 pb-4 pt-1 grid gap-1 text-sm font-medium text-slate-200 border-t border-white/10">
                   <a href="#inicio" onClick={() => setMobileMenuOpen(false)} className="py-2.5">Início</a>
-                  <button type="button" onClick={() => { setMobileMenuOpen(false); onViewChange("courses"); }} className="py-2.5 text-left">Cursos</button>
-                  <button type="button" onClick={() => { setMobileMenuOpen(false); onViewChange("corregedoria"); }} className="py-2.5 text-left">Corregedoria</button>
-                  <button type="button" onClick={() => { setMobileMenuOpen(false); onViewChange("projetos"); }} className="py-2.5 text-left">Projeto</button>
                   <button type="button" onClick={() => { setMobileMenuOpen(false); onViewChange("buy-role"); }} className="py-2.5 text-left">Compra de Cargo</button>
+                  <button type="button" onClick={() => { setMobileMenuOpen(false); onViewChange("banco"); }} className="py-2.5 text-left">SAMUBANK</button>
+                  <button type="button" onClick={() => { setMobileMenuOpen(false); onViewChange("courses"); }} className="py-2.5 text-left">Cursos</button>
                   <a href="https://discord.gg/vMydtZbPHJ" target="_blank" className="py-2.5">Acessar Discord</a>
                 </nav>
               )}
@@ -4510,7 +4508,7 @@
         <BuscaMembros memberToken={memberToken} escuro={topoEscuro} />
       </>
 
-            <main id="inicio" className="max-w-6xl mx-auto px-5 py-8 md:py-10 space-y-6">
+            <main id="inicio" className="max-w-6xl mx-auto px-5 pt-0 pb-8 md:pb-10 space-y-6">
               <EleicaoCard token={memberToken} onStatus={setVotacaoAberta} />
               {warningActive && (
                 <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-red-800 flex items-start gap-3">
@@ -14644,27 +14642,7 @@
                 </section>
 
 
-                {souEu && reacoes?.quem && (
-                  <section className={`rounded-2xl border p-5 ${cardCls}`}>
-                    <h3 className="text-sm font-bold mb-1">Quem reagiu ao seu perfil</h3>
-                    <p className={`text-xs mb-4 ${muted}`}>Só você vê os nomes. Os outros veem apenas as contagens.</p>
-                    <div className="space-y-4">
-                      {PERFIL_REACOES_DEF.map((r) => (
-                        <div key={r.tipo}>
-                          <p className="text-xs font-semibold mb-2">{r.emoji} {r.rotulo} · {reacoes.contagem[r.tipo]}</p>
-                          {reacoes.quem[r.tipo].length === 0
-                            ? <p className={`text-xs ${muted}`}>Ninguém ainda.</p>
-                            : <div className="flex flex-wrap gap-2">
-                                {reacoes.quem[r.tipo].map((q) => (
-                                  <button key={q.discord_id} type="button" onClick={() => window.dispatchEvent(new CustomEvent("samu:perfil", { detail: q.discord_id }))}
-                                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold underline decoration-dotted underline-offset-4 ${escuro ? "hover:bg-white/10" : "hover:bg-slate-100"}`}>{q.nome}</button>
-                                ))}
-                              </div>}
-                        </div>
-                      ))}
-                    </div>
-                  </section>
-                )}
+                
 
                 {souEu && (
                   <section className={`rounded-2xl border p-5 ${cardCls}`}>
@@ -17556,7 +17534,7 @@
             {telaTrocando}
             {avisoAppNode}
             <PortalHeader onViewChange={setCurrentView} memberToken={memberToken} estreita={currentView === "perfil"} />
-            <main className="flex-grow container mx-auto px-4 py-8">
+            <main className={`flex-grow container mx-auto px-4 ${currentView === "perfil" ? "pt-0 pb-8" : "py-8"}`}>
               {currentView === "requerimentos" && (
                 <Requerimentos memberToken={memberToken} />
               )}
