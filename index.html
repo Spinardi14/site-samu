@@ -2627,12 +2627,6 @@
               </defs>
               <path d="M600 900 C 420 760, 260 640, 0 520 L0 900 Z" fill="#000" fillOpacity="0.22" />
               <path d="M1440 300 C 1300 430, 1210 520, 1110 900 L1440 900 Z" fill="#000" fillOpacity="0.16" />
-              <g stroke="#ff2b38" strokeLinecap="round">
-                <path d="M1020 0 C 1080 100, 1150 260, 1230 290 S 1400 313, 1440 313" strokeWidth="7" strokeOpacity="0.35" filter="url(#samuGlow)" />
-                <path d="M1020 0 C 1080 100, 1150 260, 1230 290 S 1400 313, 1440 313" strokeWidth="1.6" strokeOpacity="0.95" />
-                <path d="M0 460 C 150 455, 240 500, 300 580 S 400 740, 450 900" strokeWidth="7" strokeOpacity="0.35" filter="url(#samuGlow)" />
-                <path d="M0 460 C 150 455, 240 500, 300 580 S 400 740, 450 900" strokeWidth="1.6" strokeOpacity="0.95" />
-              </g>
             </svg>
             <div className="relative flex-1 flex items-center justify-center px-5 py-16">
               <div className="relative w-full max-w-[480px] text-center rounded-[28px] bg-[#f8f6f6] shadow-2xl shadow-black/40 px-10 py-12">
@@ -4467,9 +4461,15 @@
                 <nav className="hidden md:flex items-center gap-1 text-sm font-medium text-slate-300">
                   <a href="#inicio" className="px-3 py-2 rounded-lg hover:text-white hover:bg-white/10 transition">Início</a>
                   <button type="button" onClick={() => onViewChange("courses")} className="px-3 py-2 rounded-lg hover:text-white hover:bg-white/10 transition">Cursos</button>
+                  <button type="button" onClick={() => onViewChange("corregedoria")} className="px-3 py-2 rounded-lg hover:text-white hover:bg-white/10 transition">Corregedoria</button>
+                  <button type="button" onClick={() => onViewChange("projetos")} className="px-3 py-2 rounded-lg hover:text-white hover:bg-white/10 transition">Projeto</button>
+                  <button type="button" onClick={() => onViewChange("buy-role")} className="px-3 py-2 rounded-lg hover:text-white hover:bg-white/10 transition">Compra de Cargo</button>
                 </nav>
 
                 <div className="flex items-center gap-2">
+                  <button type="button" onClick={() => setBuscaAberta((v) => !v)} aria-label="Buscar membro" title="Buscar membro" className={`w-9 h-9 rounded-xl flex items-center justify-center transition ${topoEscuro ? "text-slate-200 hover:bg-white/10" : "text-slate-700 hover:bg-slate-100"}`}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+                  </button>
                   <TemaLuaBotao />
                   <NotificationCenter token={memberToken} />
                   <a
@@ -4497,10 +4497,14 @@
                   </button>
                 </div>
               </div>
+              <BuscaMembros memberToken={memberToken} aberta={buscaAberta} onFechar={() => setBuscaAberta(false)} />
               {mobileMenuOpen && (
                 <nav className="md:hidden px-5 pb-4 pt-1 grid gap-1 text-sm font-medium text-slate-200 border-t border-white/10">
                   <a href="#inicio" onClick={() => setMobileMenuOpen(false)} className="py-2.5">Início</a>
                   <button type="button" onClick={() => { setMobileMenuOpen(false); onViewChange("courses"); }} className="py-2.5 text-left">Cursos</button>
+                  <button type="button" onClick={() => { setMobileMenuOpen(false); onViewChange("corregedoria"); }} className="py-2.5 text-left">Corregedoria</button>
+                  <button type="button" onClick={() => { setMobileMenuOpen(false); onViewChange("projetos"); }} className="py-2.5 text-left">Projeto</button>
+                  <button type="button" onClick={() => { setMobileMenuOpen(false); onViewChange("buy-role"); }} className="py-2.5 text-left">Compra de Cargo</button>
                   <a href="https://discord.gg/vMydtZbPHJ" target="_blank" className="py-2.5">Acessar Discord</a>
                 </nav>
               )}
@@ -11085,7 +11089,11 @@
             <p className="mt-1 text-xs text-slate-500">{loan.parcelas_pagas}/{loan.parcelas} parcelas de {fmtBRL(loan.valor_parcela)}{loan.observacao ? ` · ${loan.observacao}` : ""}</p>
             {aberto && loan.sabado && loan.sabado.valor > 0 && (
               <div className={`mt-3 rounded-xl px-3 py-2 text-xs font-semibold ${loan.sabado.cobre ? "bg-emerald-100 text-emerald-800" : loan.sabado.apuracao > 0 ? "bg-orange-100 text-orange-800" : "bg-rose-100 text-rose-800"}`}>
-                {loan.sabado.cobre ? "Saldo em apuração cobre" : loan.sabado.apuracao > 0 ? "Saldo em apuração não cobre" : "Sem saldo em apuração para"} o valor de {fmtBRL(loan.sabado.valor)} no sábado{!loan.sabado.cobre && loan.sabado.apuracao > 0 ? ` · tem ${fmtBRL(loan.sabado.apuracao)} em apuração` : ""}
+                {loan.sabado.cobre
+                  ? `Saldo em apuração cobre o valor de ${fmtBRL(loan.sabado.valor)} no sábado`
+                  : loan.sabado.apuracao > 0
+                    ? `Saldo em apuração de ${fmtBRL(loan.sabado.apuracao)} será descontado no sábado · restam ${fmtBRL(loan.sabado.valor - loan.sabado.apuracao)} de ${fmtBRL(loan.sabado.valor)}`
+                    : `Sem saldo em apuração para o valor de ${fmtBRL(loan.sabado.valor)} no sábado`}
               </div>
             )}
             {aberto && <div className="mt-4 rounded-xl border border-slate-200 bg-white px-3 py-3"><p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-500">Cobrança · véspera, vencimento e dia seguinte</p><CobrancaStepper envios={envios[String(loan.discord_id)] || []} /></div>}
@@ -14203,8 +14211,358 @@
         );
       };
 
-      const PortalHeader = ({ onViewChange }) => {
+      const perfilApi = async (token, caminho, opcoes = {}) => {
+        const res = await fetch("https://api.144.22.247.17.sslip.io" + caminho, {
+          ...opcoes,
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, ...(opcoes.headers || {}) },
+        });
+        const dados = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(dados.erro || "Não foi possível concluir.");
+        return dados;
+      };
+      const perfilBRL = (v) => `R$ ${Number(v || 0).toLocaleString("pt-BR")}`;
+      const perfilData = (iso) => (iso ? new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }) : "—");
+      const perfilQuando = (iso) => (iso ? new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—");
+      const perfilIniciais = (nome) => String(nome || "?").replace(/[\[\]「」]/g, "").trim().split(/\s+/).slice(0, 2).map((p) => p[0] || "").join("").toUpperCase() || "?";
+
+      const BuscaMembros = ({ memberToken, aberta, onFechar }) => {
+        const [termo, setTermo] = useState("");
+        const [resultados, setResultados] = useState([]);
+        const [carregando, setCarregando] = useState(false);
+        useEffect(() => {
+          if (!aberta) return undefined;
+          const q = termo.trim();
+          if (q.length < 2) { setResultados([]); setCarregando(false); return undefined; }
+          let cancelado = false;
+          setCarregando(true);
+          const t = setTimeout(() => {
+            perfilApi(memberToken, "/portal/perfis/busca?q=" + encodeURIComponent(q))
+              .then((d) => { if (!cancelado) setResultados(d.resultados || []); })
+              .catch(() => { if (!cancelado) setResultados([]); })
+              .finally(() => { if (!cancelado) setCarregando(false); });
+          }, 300);
+          return () => { cancelado = true; clearTimeout(t); };
+        }, [termo, aberta, memberToken]);
+        if (!aberta) return null;
+        const abrir = (id) => {
+          window.dispatchEvent(new CustomEvent("samu:perfil", { detail: id }));
+          setTermo(""); setResultados([]); onFechar();
+        };
+        return (
+          <div className="border-t border-slate-200 bg-white/95 backdrop-blur">
+            <div className="max-w-6xl mx-auto px-5 py-3 relative">
+              <div className="flex items-center gap-2 h-11 rounded-xl border border-slate-300 bg-white px-3 shadow-sm focus-within:ring-2 focus-within:ring-red-500/40">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-slate-400 shrink-0"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+                <input autoFocus value={termo} onChange={(e) => setTermo(e.target.value)} placeholder="Buscar membro por nome ou ID in-game" className="flex-1 min-w-0 bg-transparent outline-none text-sm text-slate-900 placeholder:text-slate-400" />
+                <button type="button" onClick={() => { setTermo(""); onFechar(); }} className="text-xs font-semibold text-slate-500 hover:text-slate-800">Fechar</button>
+              </div>
+              {termo.trim().length >= 2 && (
+                <div className="absolute left-5 right-5 top-full mt-1 z-50 rounded-xl border border-slate-200 bg-white shadow-xl overflow-hidden max-h-80 overflow-y-auto">
+                  {carregando && <p className="px-4 py-3 text-sm text-slate-500">Buscando…</p>}
+                  {!carregando && resultados.length === 0 && <p className="px-4 py-3 text-sm text-slate-500">Nenhum membro encontrado.</p>}
+                  {resultados.map((r) => (
+                    <button key={r.discord_id} type="button" onClick={() => abrir(r.discord_id)} className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50 text-left">
+                      {r.avatar_url
+                        ? <img src={r.avatar_url} alt="" loading="lazy" className="w-8 h-8 rounded-full object-cover" />
+                        : <span className="w-8 h-8 rounded-full bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center">{perfilIniciais(r.nome)}</span>}
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold text-slate-900 truncate">{r.nome}</span>
+                        {r.ingame_id && <span className="block text-xs text-slate-500">ID {r.ingame_id}</span>}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      };
+
+      const PerfilModal = ({ titulo, onFechar, children }) => (
+        <div className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center bg-black/60 sm:p-4" onClick={onFechar}>
+          <div className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-white text-slate-900 p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-bold">{titulo}</h3>
+              <button type="button" onClick={onFechar} className="text-slate-400 hover:text-slate-700 text-2xl leading-none" aria-label="Fechar">×</button>
+            </div>
+            {children}
+          </div>
+        </div>
+      );
+
+      const PerfilMembro = ({ discordId, currentMember, memberToken, onVoltar }) => {
+        const [dados, setDados] = useState(null);
+        const [erro, setErro] = useState("");
+        const [carregando, setCarregando] = useState(true);
+        const [recadoEdit, setRecadoEdit] = useState("");
+        const [recadoSalvo, setRecadoSalvo] = useState(false);
+        const [cobrancas, setCobrancas] = useState({ recebidas: [], enviadas: [] });
+        const [mensagens, setMensagens] = useState({ recebidas: [], enviadas: [] });
+        const [modal, setModal] = useState(null);
+        const [valor, setValor] = useState("");
+        const [motivo, setMotivo] = useState("");
+        const [texto, setTexto] = useState("");
+        const [enviando, setEnviando] = useState(false);
+        const [erroModal, setErroModal] = useState("");
+        const [aviso, setAviso] = useState("");
+        const euId = String(currentMember?.discord_id || "");
+        const alvo = discordId ? String(discordId) : euId;
+        const souEu = alvo === euId;
+
+        useEffect(() => {
+          let cancelado = false;
+          setCarregando(true); setErro(""); setAviso("");
+          perfilApi(memberToken, "/portal/perfis/" + alvo)
+            .then((d) => { if (!cancelado) { setDados(d); setRecadoEdit(d.membro.recado || ""); } })
+            .catch((e) => { if (!cancelado) setErro(e.message); })
+            .finally(() => { if (!cancelado) setCarregando(false); });
+          return () => { cancelado = true; };
+        }, [alvo, memberToken]);
+
+        const recarregarPerfil = () => perfilApi(memberToken, "/portal/perfis/" + alvo).then(setDados).catch(() => {});
+        const recarregarListas = () => {
+          perfilApi(memberToken, "/portal/cobrancas").then(setCobrancas).catch(() => {});
+          perfilApi(memberToken, "/portal/mensagens").then(setMensagens).catch(() => {});
+        };
+        useEffect(() => { if (souEu) recarregarListas(); }, [souEu, memberToken]);
+
+        const salvarRecado = async () => {
+          try {
+            await perfilApi(memberToken, "/portal/perfil/recado", { method: "PUT", body: JSON.stringify({ texto: recadoEdit }) });
+            setRecadoSalvo(true); setTimeout(() => setRecadoSalvo(false), 2000);
+            recarregarPerfil();
+          } catch (e) { setAviso("⚠️ " + e.message); }
+        };
+
+        const responder = async (id, acao) => {
+          try {
+            const r = await perfilApi(memberToken, `/portal/cobrancas/${id}/${acao}`, { method: "POST" });
+            setAviso(r.mensagem || "Pronto.");
+            recarregarListas(); recarregarPerfil();
+          } catch (e) { setAviso("⚠️ " + e.message); }
+        };
+
+        const confirmar = async () => {
+          setErroModal(""); setEnviando(true);
+          try {
+            if (modal === "transferir") {
+              await perfilApi(memberToken, `/portal/perfis/${alvo}/transferir`, { method: "POST", body: JSON.stringify({ valor: Number(valor) }) });
+              setAviso("Transferência concluída.");
+            } else if (modal === "cobrar") {
+              await perfilApi(memberToken, `/portal/perfis/${alvo}/cobrar`, { method: "POST", body: JSON.stringify({ valor: Number(valor), motivo }) });
+              setAviso("Cobrança enviada.");
+            } else {
+              await perfilApi(memberToken, `/portal/perfis/${alvo}/mensagem`, { method: "POST", body: JSON.stringify({ texto }) });
+              setAviso("Mensagem enviada.");
+            }
+            setModal(null); setValor(""); setMotivo(""); setTexto("");
+            recarregarPerfil(); if (souEu) recarregarListas();
+          } catch (e) { setErroModal(e.message); }
+          finally { setEnviando(false); }
+        };
+
+        if (carregando && !dados) return <div className="py-20 text-center text-slate-500">Carregando perfil…</div>;
+        if (erro && !dados) return (
+          <div className="py-20 text-center">
+            <p className="text-slate-600">{erro}</p>
+            <button type="button" onClick={onVoltar} className="mt-4 h-10 px-5 rounded-xl bg-slate-900 text-white text-sm font-semibold">Voltar</button>
+          </div>
+        );
+
+        const m = dados.membro;
+        const p = dados.permissoes;
+        const escuro = m.tema === "escuro";
+        const cardCls = escuro ? "bg-white/[0.04] border-white/10 text-slate-100" : "bg-white border-slate-200 text-slate-900 shadow-sm";
+        const muted = escuro ? "text-slate-400" : "text-slate-500";
+        const tituloModal = modal === "transferir" ? `Transferir para ${m.nome}` : modal === "cobrar" ? `Cobrar ${m.nome}` : `Mensagem para ${m.nome}`;
+        const statusCor = { pendente: "bg-amber-100 text-amber-800", aceita: "bg-emerald-100 text-emerald-800", recusada: "bg-rose-100 text-rose-800", expirada: "bg-slate-200 text-slate-600" };
+        const statusTexto = { pendente: "Pendente", aceita: "Aceita", recusada: "Recusada", expirada: "Expirada" };
+
+        return (
+          <div className={`max-w-5xl mx-auto rounded-3xl p-1 sm:p-2 ${escuro ? "bg-[#0c0d12] text-slate-100" : "text-slate-900"}`}>
+            <div className="flex items-center justify-between gap-3 mb-5">
+              {souEu
+                ? <h1 className="text-2xl font-bold">Meu perfil</h1>
+                : <button type="button" onClick={onVoltar} className={`h-10 px-4 rounded-xl text-sm font-semibold ${escuro ? "bg-white/10 text-slate-100 hover:bg-white/15" : "bg-slate-900 text-white hover:bg-slate-800"}`}>← Voltar ao meu perfil</button>}
+            </div>
+
+            {aviso && (
+              <div className={`mb-5 rounded-xl border px-4 py-3 text-sm ${aviso.startsWith("⚠") ? "bg-rose-50 border-rose-200 text-rose-800" : "bg-emerald-50 border-emerald-200 text-emerald-800"}`}>{aviso}</div>
+            )}
+
+            <section className={`rounded-3xl border p-6 sm:p-8 ${cardCls}`}>
+              <div className="flex flex-col sm:flex-row sm:items-center gap-6">
+                <div className="relative shrink-0 self-center">
+                  {m.avatar_url
+                    ? <img src={m.avatar_url} alt="" className={`w-24 h-24 rounded-full object-cover ring-4 ${m.premium ? "ring-amber-400" : "ring-slate-200"}`} />
+                    : <div className={`w-24 h-24 rounded-full flex items-center justify-center text-2xl font-bold ring-4 ${m.premium ? "ring-amber-400" : "ring-slate-200"} ${escuro ? "bg-white/10 text-slate-100" : "bg-slate-200 text-slate-700"}`}>{perfilIniciais(m.nome)}</div>}
+                  <span className={`absolute bottom-1 right-1 w-4 h-4 rounded-full border-2 ${escuro ? "border-[#0c0d12]" : "border-white"} ${m.online ? "bg-emerald-500" : "bg-slate-400"}`} />
+                </div>
+                <div className="min-w-0 flex-1 text-center sm:text-left">
+                  <p className={`text-xs font-semibold tracking-[0.2em] uppercase ${muted}`}>{souEu ? "Seu perfil" : "Perfil do membro"}</p>
+                  <h2 className="mt-1 text-2xl sm:text-3xl font-black break-words">{m.nome}</h2>
+                  {m.ingame_id && <p className={`text-sm ${muted}`}>ID in-game {m.ingame_id}</p>}
+                  <div className="mt-3 flex flex-wrap justify-center sm:justify-start gap-2">
+                    {m.cargo && <span className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 ring-1 ring-slate-200">{m.cargo}</span>}
+                    {m.premium && <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 ring-1 ring-amber-300">💎 Premium</span>}
+                  </div>
+                </div>
+              </div>
+              <div className="mt-6 grid grid-cols-2 gap-4 border-t border-slate-200/70 pt-5">
+                <div>
+                  <p className={`text-xs ${muted}`}>No SAMU desde</p>
+                  <p className="font-semibold">{perfilData(m.desde)}</p>
+                </div>
+                <div>
+                  <p className={`text-xs ${muted}`}>Última vez online</p>
+                  <p className="font-semibold">{m.online ? <span className="text-emerald-500">Online agora</span> : perfilQuando(m.ultima_vez)}</p>
+                </div>
+              </div>
+            </section>
+
+            <div className="mt-5 grid gap-5 lg:grid-cols-3">
+              <div className="lg:col-span-2 space-y-5">
+                <div className="select-none pointer-events-none rounded-2xl p-5 text-white bg-gradient-to-br from-[#17171d] via-[#0d0d12] to-[#1d1510] border border-white/10 shadow-xl">
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm font-black tracking-wide">SAMU<span className="text-amber-300">BANK</span></p>
+                    <span className="text-[10px] tracking-[0.2em] text-amber-200/80">INFINITE</span>
+                  </div>
+                  <p className="mt-6 text-[10px] tracking-[0.2em] text-slate-400">LIBERADO PARA SAQUE</p>
+                  <p className="text-2xl font-bold tabular-nums">{perfilBRL(m.saldo)}</p>
+                  <div className="mt-5 flex justify-between text-xs text-slate-400">
+                    <span className="truncate">{String(m.nome || "").toUpperCase()}</span>
+                    <span>•••• {String(m.discord_id).slice(-4)}</span>
+                  </div>
+                </div>
+
+                <section className={`rounded-2xl border p-5 ${cardCls}`}>
+                  <h3 className="text-sm font-bold mb-3">Cursos</h3>
+                  {m.cursos.length
+                    ? <div className="flex flex-wrap gap-2">{m.cursos.map((c) => (
+                        <span key={c} className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-red-600 to-rose-700 text-white text-xs font-black tracking-widest shadow-sm">{c}</span>
+                      ))}</div>
+                    : <p className={`text-sm ${muted}`}>Nenhum curso setado.</p>}
+                </section>
+
+                <section className={`rounded-2xl border p-5 ${cardCls}`}>
+                  <h3 className="text-sm font-bold mb-2">Premiações</h3>
+                  <p className={`text-sm ${muted}`}>Em desenvolvimento</p>
+                </section>
+
+                <section className={`rounded-2xl border p-5 ${cardCls}`}>
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-sm font-bold">Recado</h3>
+                    {souEu && <span className={`text-xs ${muted}`}>{recadoEdit.length}/140</span>}
+                  </div>
+                  {souEu ? (
+                    <div className="space-y-3">
+                      <textarea maxLength={140} rows={2} value={recadoEdit} onChange={(e) => setRecadoEdit(e.target.value)} placeholder="Escreva um recado para quem visitar seu perfil" className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-900 focus:ring-2 focus:ring-red-500/40 outline-none" />
+                      <div className="flex justify-end">
+                        <button type="button" onClick={salvarRecado} className="h-9 px-4 rounded-xl bg-slate-900 text-white text-sm font-semibold">{recadoSalvo ? "Salvo ✓" : "Salvar recado"}</button>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className={`text-sm italic ${muted}`}>{m.recado ? `“${m.recado}”` : "Nenhum recado."}</p>
+                  )}
+                </section>
+
+                {souEu && (
+                  <section className={`rounded-2xl border p-5 ${cardCls}`}>
+                    <h3 className="text-sm font-bold mb-3">Cobranças</h3>
+                    {cobrancas.recebidas.length === 0 && cobrancas.enviadas.length === 0 && <p className={`text-sm ${muted}`}>Nenhuma cobrança nos últimos 30 dias.</p>}
+                    <div className="space-y-2">
+                      {cobrancas.recebidas.map((c) => (
+                        <div key={c.id} className="rounded-xl border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center gap-3">
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-semibold">{c.de_nome} pediu {perfilBRL(c.valor)}</p>
+                            <p className={`text-xs ${muted}`}>{c.motivo || "Sem motivo informado"} · {perfilQuando(c.criado_em)}</p>
+                          </div>
+                          {c.status === "pendente"
+                            ? <div className="flex gap-2">
+                                <button type="button" onClick={() => responder(c.id, "aceitar")} className="h-9 px-3 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Aceitar e pagar</button>
+                                <button type="button" onClick={() => responder(c.id, "recusar")} className="h-9 px-3 rounded-lg border border-rose-300 text-rose-700 text-xs font-semibold">Recusar</button>
+                              </div>
+                            : <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${statusCor[c.status] || ""}`}>{statusTexto[c.status] || c.status}</span>}
+                        </div>
+                      ))}
+                      {cobrancas.enviadas.map((c) => (
+                        <div key={c.id} className="rounded-xl border border-slate-200 p-3 flex items-center gap-3">
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-semibold">Você cobrou {perfilBRL(c.valor)} de {c.para_nome || "outro membro"}</p>
+                            <p className={`text-xs ${muted}`}>{c.motivo || "Sem motivo informado"} · {perfilQuando(c.criado_em)}</p>
+                          </div>
+                          <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${statusCor[c.status] || ""}`}>{statusTexto[c.status] || c.status}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                {souEu && (
+                  <section className={`rounded-2xl border p-5 ${cardCls}`}>
+                    <h3 className="text-sm font-bold mb-3">Mensagens recebidas</h3>
+                    {mensagens.recebidas.length === 0 && <p className={`text-sm ${muted}`}>Nenhuma mensagem nos últimos 30 dias.</p>}
+                    <div className="space-y-2">
+                      {mensagens.recebidas.map((msg, i) => (
+                        <div key={i} className="rounded-xl border border-slate-200 p-3">
+                          <p className="text-xs font-semibold">{msg.de_nome} · <span className={muted}>{perfilQuando(msg.em)}</span></p>
+                          <p className="text-sm mt-1 break-words">{msg.texto}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
+              </div>
+
+              {!souEu && (
+                <aside className="space-y-5">
+                  <section className={`rounded-2xl border p-5 space-y-3 ${cardCls}`}>
+                    <h3 className="text-sm font-bold">Ações</h3>
+                    <button type="button" disabled={!p.transferir} onClick={() => { setModal("transferir"); setValor(""); setErroModal(""); }} className="w-full h-11 rounded-xl bg-slate-900 text-white text-sm font-semibold disabled:opacity-40 hover:bg-slate-800 transition">Transferir dinheiro</button>
+                    <button type="button" disabled={!p.cobrar} onClick={() => { setModal("cobrar"); setValor(""); setMotivo(""); setErroModal(""); }} className="w-full h-11 rounded-xl border border-slate-300 text-slate-900 text-sm font-semibold disabled:opacity-40 hover:bg-slate-50 transition">Cobrar</button>
+                    <button type="button" disabled={!p.mensagem} onClick={() => { setModal("mensagem"); setTexto(""); setErroModal(""); }} className="w-full h-11 rounded-xl border border-slate-300 text-slate-900 text-sm font-semibold disabled:opacity-40 hover:bg-slate-50 transition">Enviar mensagem{!p.premium_para_mensagem ? " 💎" : ""}</button>
+                    {!p.premium_para_mensagem && <p className={`text-xs ${muted}`}>Somente membros premium enviam mensagens pelo perfil.</p>}
+                  </section>
+                </aside>
+              )}
+            </div>
+
+            {modal && (
+              <PerfilModal titulo={tituloModal} onFechar={() => setModal(null)}>
+                {modal !== "mensagem" ? (
+                  <div className="space-y-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">Valor (R$)</label>
+                      <input inputMode="numeric" value={valor} onChange={(e) => setValor(e.target.value.replace(/\D/g, ""))} placeholder="0" className="w-full h-11 rounded-xl border border-slate-300 px-3 text-slate-900 outline-none focus:ring-2 focus:ring-red-500/40" />
+                    </div>
+                    {modal === "cobrar" && (
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-600 mb-1">Motivo (opcional)</label>
+                        <input maxLength={120} value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Ex.: acerto do aluguel" className="w-full h-11 rounded-xl border border-slate-300 px-3 text-slate-900 outline-none focus:ring-2 focus:ring-red-500/40" />
+                      </div>
+                    )}
+                    <p className="text-xs text-slate-500">{modal === "transferir" ? "Usa só o saldo disponível. Não tem taxa." : "A pessoa recebe o pedido e aceita ou recusa no perfil dela."}</p>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <textarea maxLength={500} rows={5} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Escreva a mensagem" className="w-full rounded-xl border border-slate-300 p-3 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-red-500/40" />
+                    <p className="text-xs text-slate-500 text-right">{texto.length}/500</p>
+                  </div>
+                )}
+                {erroModal && <p className="mt-3 text-sm text-rose-600">{erroModal}</p>}
+                <div className="mt-5 flex gap-2">
+                  <button type="button" onClick={() => setModal(null)} className="flex-1 h-11 rounded-xl border border-slate-300 text-sm font-semibold">Cancelar</button>
+                  <button type="button" disabled={enviando} onClick={confirmar} className="flex-1 h-11 rounded-xl bg-slate-900 text-white text-sm font-semibold disabled:opacity-50">{enviando ? "Enviando…" : "Confirmar"}</button>
+                </div>
+              </PerfilModal>
+            )}
+          </div>
+        );
+      };
+
+      const PortalHeader = ({ onViewChange, memberToken }) => {
         const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+        const [buscaAberta, setBuscaAberta] = useState(false);
         const premiumTopo = usePremium();
         const topoEscuro = Boolean(premiumTopo?.ativo && premiumTopo.perfil?.tema === "escuro");
         const goTo = (view) => {
@@ -16656,6 +17014,12 @@
 
       const App = () => {
         const [currentView, setCurrentView] = useState("landing");
+        const [perfilAlvo, setPerfilAlvo] = useState("");
+        useEffect(() => {
+          const abrirPerfil = (e) => { setPerfilAlvo(String(e.detail || "")); setCurrentView("perfil"); window.scrollTo({ top: 0, behavior: "smooth" }); };
+          window.addEventListener("samu:perfil", abrirPerfil);
+          return () => window.removeEventListener("samu:perfil", abrirPerfil);
+        }, []);
         // Troca de página: mostra o carregamento até a nova página receber os dados (máx. 8 s).
         const [trocandoPagina, setTrocandoPagina] = useState(false);
         const primeiraViewRef = useRef(true);
@@ -16990,10 +17354,13 @@
           <div className="relative min-h-screen bg-[#fafafa] flex flex-col font-sans">
             {telaTrocando}
             {avisoAppNode}
-            <PortalHeader onViewChange={setCurrentView} />
+            <PortalHeader onViewChange={setCurrentView} memberToken={memberToken} />
             <main className="flex-grow container mx-auto px-4 py-8">
               {currentView === "requerimentos" && (
                 <Requerimentos memberToken={memberToken} />
+              )}
+              {currentView === "perfil" && (
+                <PerfilMembro discordId={perfilAlvo} currentMember={currentMember} memberToken={memberToken} onVoltar={() => setCurrentView("landing")} />
               )}
               {currentView === "corregedoria" && (
                 <Corregedoria
