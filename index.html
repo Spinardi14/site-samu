@@ -14529,7 +14529,7 @@
                   <button key={r.tipo} type="button" disabled={souEu} onClick={() => reagir(r.tipo)}
                     title={souEu ? "Você não pode reagir ao seu próprio perfil" : (ativo ? "Remover " : "Adicionar ") + r.rotulo}
                     className={`w-full flex flex-col sm:flex-row items-center sm:items-center gap-1.5 sm:gap-3 rounded-xl border px-2 sm:px-3 py-2.5 text-center sm:text-left transition disabled:cursor-default ${ativo ? "border-amber-400 bg-amber-50 text-slate-900 ring-2 ring-amber-300/60" : escuro ? "border-white/10 bg-white/[0.04] text-slate-100 hover:bg-white/10" : "border-slate-200 bg-white text-slate-900 hover:bg-slate-50"}`}>
-                    <span className={`w-10 h-10 shrink-0 rounded-full bg-gradient-to-br ${r.cor} flex items-center justify-center text-lg shadow`}>{r.emoji}</span>
+                    <span className="w-10 h-10 shrink-0 rounded-full bg-white ring-1 ring-slate-200 flex items-center justify-center text-lg shadow-sm">{r.emoji}</span>
                     <span className="min-w-0">
                       <span className="block text-sm font-bold">{r.rotulo}</span>
                       <span className={`block text-xs ${ativo ? "text-amber-700" : muted}`}>{n} {n === 1 ? "vez" : "vezes"}{ativo ? " · você" : ""}</span>
@@ -14635,7 +14635,7 @@
             </div>
 
             <div className="mt-5 grid gap-5 lg:grid-cols-3">
-              <div className="lg:col-span-2 space-y-5">
+              <div className={`${souEu ? "lg:col-span-3" : "lg:col-span-2"} space-y-5`}>
                 <section className={`rounded-2xl border p-5 ${cardCls}`}>
                   <h3 className="text-sm font-bold mb-3">Cursos</h3>
                   {m.cursos.length
