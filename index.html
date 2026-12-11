@@ -5500,42 +5500,151 @@
         doc.save(`${processo.numero}-${String(titulo || "movimentacao").replace(/\s+/g, "-").toLowerCase()}.pdf`);
       };
 
-      const ProcessoAbrir = ({ chamar, aoVoltar }) => {
+      const PROCESSO_TIPO = "application/vnd.samu.processo+json";
+      const procLerArquivo = (file) => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+        reader.onerror = () => reject(new Error(`Não foi possível ler "${file.name}".`));
+        reader.readAsDataURL(file);
+      });
+      const procBaixar = (nome, mime, base64) => {
+        const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+        const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
+        const link = document.createElement("a");
+        link.href = url; link.download = nome; document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      };
+      const procIcone = (
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-red-600 text-white">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v18M7 21h10M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" /><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /></svg>
+        </span>
+      );
+
+      const ProcessoAbrir = ({ chamar, aoVoltar, currentMember }) => {
         const [titulo, setTitulo] = useState("");
-        const [reuId, setReuId] = useState("");
-        const [reuNome, setReuNome] = useState("");
+        const [razao, setRazao] = useState("");
         const [corpo, setCorpo] = useState("");
+        const [buscaReu, setBuscaReu] = useState("");
+        const [resultados, setResultados] = useState([]);
+        const [reu, setReu] = useState(null);
+        const [acusacao, setAcusacao] = useState(null);
+        const [provas, setProvas] = useState([]);
         const [enviando, setEnviando] = useState(false);
         const [erro, setErro] = useState("");
         const [criado, setCriado] = useState(null);
+        const acusacaoRef = useRef(null);
+        const provasRef = useRef(null);
+
+        useEffect(() => {
+          const termo = buscaReu.trim();
+          if (reu || termo.length < 2) { setResultados([]); return; }
+          const timer = setTimeout(async () => {
+            try { setResultados(await chamar(`/portal/corregedoria/usuarios?q=${encodeURIComponent(termo)}`)); }
+            catch (err) { setResultados([]); }
+          }, 350);
+          return () => clearTimeout(timer);
+        }, [buscaReu, reu]);
+
+        const escolherAcusacao = (event) => {
+          const file = event.target.files?.[0] || null;
+          event.target.value = "";
+          setErro("");
+          if (!file) return setAcusacao(null);
+          if (!(file.type === "application/pdf" || /\.pdf$/i.test(file.name)) || file.size > 8 * 1024 * 1024) {
+            setErro("A acusação deve ser um PDF de até 8 MB."); return setAcusacao(null);
+          }
+          setAcusacao(file);
+        };
+        const adicionarProvas = (event) => {
+          const novas = Array.from(event.target.files || []);
+          event.target.value = "";
+          setErro("");
+          const validas = [];
+          for (const file of novas) {
+            if (!(/^image\/(png|jpeg)$/.test(file.type) || /\.(png|jpe?g)$/i.test(file.name))) { setErro("As provas devem ser imagens JPG ou PNG."); continue; }
+            if (file.size > 5 * 1024 * 1024) { setErro(`"${file.name}" passa de 5 MB.`); continue; }
+            validas.push(file);
+          }
+          setProvas((atuais) => {
+            const lista = [...atuais, ...validas];
+            if (lista.length > 6) setErro("São aceitas no máximo 6 imagens de prova.");
+            return lista.slice(0, 6);
+          });
+        };
+
         const enviar = async (e) => {
           e.preventDefault(); setErro(""); setEnviando(true);
           try {
-            setCriado(await chamar("/portal/processos/abrir", { method: "POST", body: { titulo, corpo, reu_discord_id: reuId, reu_nome: reuNome } }));
+            const anexos = [];
+            if (acusacao) anexos.push({ nome: acusacao.name, categoria: "acusacao", base64: await procLerArquivo(acusacao) });
+            for (const img of provas) anexos.push({ nome: img.name, categoria: "prova", base64: await procLerArquivo(img) });
+            setCriado(await chamar("/portal/processos/abrir", { method: "POST", tipo: PROCESSO_TIPO,
+              body: { titulo, razao, corpo, reu_discord_id: reu?.id || "", reu_nome: reu?.nome || "", anexos } }));
           } catch (err) { setErro(err.message); } finally { setEnviando(false); }
         };
+
         if (criado) return (
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
             <p className="text-sm font-semibold text-emerald-800">Processo aberto. Guarde estes dados agora.</p>
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl bg-white p-4"><div className="text-xs text-slate-500">Número</div><div className="font-mono text-sm font-bold">{criado.numero}</div></div>
-              <div className="rounded-xl bg-white p-4"><div className="text-xs text-slate-500">Protocolo</div><div className="font-mono text-sm font-bold">{criado.protocolo}</div></div>
-              <div className="rounded-xl bg-white p-4"><div className="text-xs text-slate-500">Senha (só aparece agora)</div><div className="font-mono text-sm font-bold">{criado.senha}</div></div>
+              <div className="rounded-xl bg-white p-4"><div className="text-xs text-slate-500">Número</div><div className="font-mono text-sm font-bold text-slate-900">{criado.numero}</div></div>
+              <div className="rounded-xl bg-white p-4"><div className="text-xs text-slate-500">Protocolo</div><div className="font-mono text-sm font-bold text-slate-900">{criado.protocolo}</div></div>
+              <div className="rounded-xl bg-white p-4"><div className="text-xs text-slate-500">Senha (só aparece agora)</div><div className="font-mono text-sm font-bold text-slate-900">{criado.senha}</div></div>
             </div>
             <p className="mt-4 text-sm text-slate-600">Use o protocolo e a senha em "Acompanhar processo" para ver as movimentações.</p>
             <button type="button" onClick={aoVoltar} className={`${procBotaoSec} mt-4`}>Voltar</button>
           </div>
         );
+
         return (
-          <form onSubmit={enviar} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
+          <form onSubmit={enviar} className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6">
+            <div className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-700">Acusador: <span className="font-semibold text-slate-900">{currentMember?.nome || "—"}</span> <span className="text-slate-500">(preenchido automaticamente)</span></div>
+
             <div><label className="text-xs font-semibold text-slate-600">Título do processo</label><input className={procCampo} value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={160} required /></div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div><label className="text-xs font-semibold text-slate-600">ID do Discord do réu (opcional)</label><input className={procCampo} value={reuId} onChange={(e) => setReuId(e.target.value.replace(/\D/g, ""))} inputMode="numeric" /></div>
-              <div><label className="text-xs font-semibold text-slate-600">Nome do réu (opcional)</label><input className={procCampo} value={reuNome} onChange={(e) => setReuNome(e.target.value)} maxLength={80} /></div>
+
+            <div>
+              <label className="text-xs font-semibold text-slate-600">Réu</label>
+              {reu ? (
+                <div className="mt-1 flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm">
+                  <span><span className="font-semibold text-slate-900">{reu.nome}</span> <span className="text-slate-500">· ID {reu.idgame || "—"} · Discord {reu.id}</span></span>
+                  <button type="button" onClick={() => { setReu(null); setBuscaReu(""); }} className="text-xs font-semibold text-rose-700 hover:underline">Trocar</button>
+                </div>
+              ) : (
+                <div className="relative">
+                  <input className={procCampo} placeholder="Digite o nome, ID in-game ou ID do Discord do réu" value={buscaReu} onChange={(e) => setBuscaReu(e.target.value)} />
+                  {resultados.length > 0 && (
+                    <div className="absolute z-10 mt-1 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+                      {resultados.map((item) => (
+                        <button key={item.id} type="button" onClick={() => { setReu(item); setResultados([]); }} className="flex w-full items-center justify-between gap-3 px-4 py-2 text-left text-sm hover:bg-slate-50">
+                          <span className="font-medium text-slate-900">{item.nome}</span>
+                          <span className="text-xs text-slate-500">ID {item.idgame || "—"} · {item.cargo_atual?.nome || "sem cargo"}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
-            <div><label className="text-xs font-semibold text-slate-600">Descrição dos fatos</label><textarea className={`${procCampo} min-h-[180px]`} value={corpo} onChange={(e) => setCorpo(e.target.value)} maxLength={20000} required /></div>
+
+            <div><label className="text-xs font-semibold text-slate-600">Razão do processo</label><input className={procCampo} placeholder="Ex.: abuso de autoridade, desvio de função…" value={razao} onChange={(e) => setRazao(e.target.value)} maxLength={500} required /></div>
+
+            <div><label className="text-xs font-semibold text-slate-600">Descrição dos fatos</label><textarea className={`${procCampo} min-h-[160px]`} value={corpo} onChange={(e) => setCorpo(e.target.value)} maxLength={20000} required /></div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="text-xs font-semibold text-slate-600">Acusação em PDF (opcional, até 8 MB)</label>
+                <input ref={acusacaoRef} type="file" accept="application/pdf,.pdf" onChange={escolherAcusacao} className="mt-1 block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:font-semibold" />
+                {acusacao && <p className="mt-1 text-xs text-slate-600">{acusacao.name}</p>}
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-slate-600">Provas em imagem (até 6, JPG ou PNG, 5 MB cada)</label>
+                <input ref={provasRef} type="file" accept="image/png,image/jpeg" multiple onChange={adicionarProvas} className="mt-1 block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:font-semibold" />
+                {provas.length > 0 && <ul className="mt-1 space-y-1 text-xs text-slate-600">{provas.map((f, i) => <li key={i} className="flex justify-between gap-2"><span className="truncate">{f.name}</span><button type="button" onClick={() => setProvas(provas.filter((_, j) => j !== i))} className="text-rose-700 hover:underline">remover</button></li>)}</ul>}
+              </div>
+            </div>
+
             {erro && <p className="text-sm text-rose-700">{erro}</p>}
-            <div className="flex gap-3"><button type="submit" disabled={enviando} className={procBotao}>{enviando ? "Abrindo..." : "Abrir processo"}</button></div>
+            <div><button type="submit" disabled={enviando || !titulo.trim() || !razao.trim() || !corpo.trim()} className={procBotao}>{enviando ? "Abrindo processo..." : "Abrir processo"}</button></div>
           </form>
         );
       };
@@ -5549,7 +5658,6 @@
         const [resposta, setResposta] = useState("");
         const [titulo, setTitulo] = useState("");
         const [texto, setTexto] = useState("");
-        const [modelo, setModelo] = useState("");
         const [mostrarEditor, setMostrarEditor] = useState(false);
         const carregar = async (e) => {
           if (e) e.preventDefault();
@@ -5561,14 +5669,17 @@
         };
         const acao = async (caminho, corpo) => {
           setErro(""); setOcupado(true);
-          try {
-            await chamar(caminho, corpo);
-            await carregar();
-          } catch (err) { setErro(err.message); setOcupado(false); }
+          try { await chamar(caminho, corpo); await carregar(); }
+          catch (err) { setErro(err.message); setOcupado(false); }
         };
-        const papelUsuario = processo?.meu_papel;
-        const eCorregedor = papelUsuario === "corregedor";
-        const eParte = papelUsuario === "acusador" || papelUsuario === "reu";
+        const baixarAnexo = async (anexo) => {
+          try {
+            const dados = await chamar(`/portal/processos/${processo.id}/anexos/${anexo.id}`);
+            procBaixar(dados.nome, dados.mime, dados.conteudo_base64);
+          } catch (err) { setErro(err.message); }
+        };
+        const eCorregedor = processo?.meu_papel === "corregedor";
+        const eParte = processo?.meu_papel === "acusador" || processo?.meu_papel === "reu";
         if (!processo) return (
           <form onSubmit={carregar} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -5587,6 +5698,7 @@
                 <div>
                   <div className="font-mono text-xs text-slate-500">{processo.numero} · Protocolo {processo.protocolo}</div>
                   <h2 className="mt-1 text-xl font-bold text-slate-900">{processo.titulo}</h2>
+                  {processo.razao && <div className="mt-1 text-sm text-slate-600">Razão: {processo.razao}</div>}
                   <div className="mt-2 text-sm text-slate-600">Acusador: {processo.acusador.nome || "—"} · Réu: {processo.reu?.nome || "—"} · Corregedor: {processo.corregedor?.nome || "não distribuído"}</div>
                 </div>
                 <button type="button" onClick={() => { setProcesso(null); setSenha(""); }} className={procBotaoSec}>Sair do processo</button>
@@ -5596,6 +5708,16 @@
                 {processo.corregedor && processo.proximo === "corregedor" && <span className="font-semibold text-rose-800">Vez do corregedor.</span>}
                 {processo.corregedor && processo.proximo === "parte" && <span className="font-semibold text-amber-800">Vez da parte intimada.{ultimo?.prazo_ate ? ` Prazo até ${procFmtData(ultimo.prazo_ate)}.` : ""}</span>}
               </div>
+              {processo.anexos?.length > 0 && (
+                <div className="mt-4">
+                  <div className="text-xs font-semibold uppercase text-slate-500">Anexos</div>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {processo.anexos.map((a) => (
+                      <button key={a.id} type="button" onClick={() => baixarAnexo(a)} className={procBotaoSec}>{a.categoria === "acusacao" ? "Acusação" : "Prova"}: {a.nome}</button>
+                    ))}
+                  </div>
+                </div>
+              )}
               {!processo.corregedor && (
                 <button type="button" disabled={ocupado} onClick={() => acao(`/portal/processos/${processo.id}/distribuir`)} className={`${procBotao} mt-4`}>Distribuir para mim (corregedores)</button>
               )}
@@ -5664,6 +5786,7 @@
         const [erro, setErro] = useState("");
         const [ocupado, setOcupado] = useState(false);
         const carregar = async () => {
+          setErro("");
           try { setDados(await chamar("/portal/selecao/minha")); } catch (err) { setErro(err.message); }
         };
         useEffect(() => { carregar(); }, []);
@@ -5674,7 +5797,12 @@
         const verAnalise = async () => {
           try { setAnalise(await chamar("/portal/selecao/analise")); } catch (err) { setErro(err.message); }
         };
-        if (!dados) return <p className="text-sm text-slate-500">Carregando…</p>;
+        if (!dados) return (
+          <div className="rounded-2xl border border-slate-200 bg-white p-6">
+            {erro ? <p className="text-sm text-rose-700">{erro}</p> : <p className="text-sm text-slate-500">Carregando…</p>}
+            {erro && <button type="button" onClick={carregar} className={`${procBotaoSec} mt-4`}>Tentar de novo</button>}
+          </div>
+        );
         if (!dados.inscrito) return (
           <div className="rounded-2xl border border-slate-200 bg-white p-6">
             <p className="text-sm text-slate-600">Faça a inscrição para iniciar o processo seletivo de corregedores. As etapas são feitas em ordem.</p>
@@ -5737,39 +5865,46 @@
         const API_URL = "https://api.144.22.247.17.sslip.io";
         const [tela, setTela] = useState("menu");
         const chamar = async (caminho, opcoes = {}) => {
-          const resposta = await fetch(API_URL + caminho, {
-            method: opcoes.method || "GET",
-            headers: { "Content-Type": "application/json", Authorization: "Bearer " + memberToken },
-            body: opcoes.body ? JSON.stringify(opcoes.body) : undefined,
-          });
+          let resposta;
+          try {
+            resposta = await fetch(API_URL + caminho, {
+              method: opcoes.method || "GET",
+              headers: { "Content-Type": opcoes.tipo || "application/json", Authorization: "Bearer " + memberToken },
+              body: opcoes.body ? JSON.stringify(opcoes.body) : undefined,
+            });
+          } catch (err) { throw new Error("Sem conexão com o servidor. Tente de novo."); }
           const dados = await resposta.json().catch(() => ({}));
-          if (!resposta.ok) throw new Error(dados.erro || "Não foi possível concluir a ação.");
+          if (!resposta.ok) throw new Error(dados.erro || `Não foi possível concluir a ação (código ${resposta.status}).`);
           return dados;
         };
-        const cartoes = [
+        const opcoes = [
           { chave: "abrir", titulo: "Abrir processo", texto: "Registre uma denúncia. Você recebe número, protocolo e senha." },
           { chave: "acompanhar", titulo: "Acompanhar processo", texto: "Entre com protocolo e senha para ver a linha do tempo e responder quando liberado." },
           { chave: "seletivo", titulo: "Processo seletivo", texto: "Seleção para novos corregedores, feita em etapas." },
         ];
         return (
-          <section className="min-h-screen bg-[#fafafa] px-4 py-8 text-slate-900">
-            <div className="mx-auto max-w-5xl">
+          <section className="min-h-screen px-4 py-8 text-slate-900" style={{ background: "#fafafa" }}>
+            <div className="mx-auto max-w-3xl">
               <div className="flex items-center justify-between gap-3">
                 <button type="button" onClick={tela === "menu" ? onVoltar : () => setTela("menu")} className={procBotaoSec}>← Voltar</button>
                 <h1 className="text-xl font-bold tracking-tight text-[#7f1d2d]">Corregedoria Geral do SAMU</h1>
               </div>
               {tela === "menu" && (
-                <div className="mt-8 grid gap-4 md:grid-cols-3">
-                  {cartoes.map((c) => (
-                    <button key={c.chave} type="button" onClick={() => setTela(c.chave)} className="rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-                      <div className="text-lg font-bold text-slate-900">{c.titulo}</div>
-                      <p className="mt-2 text-sm text-slate-600">{c.texto}</p>
+                <div className="mt-8 space-y-3">
+                  {opcoes.map((o) => (
+                    <button key={o.chave} type="button" onClick={() => setTela(o.chave)} className="flex w-full items-center gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-left shadow-sm transition hover:shadow-md">
+                      {procIcone}
+                      <span className="flex-1">
+                        <span className="block font-semibold text-slate-900">{o.titulo}</span>
+                        <span className="block text-sm text-slate-500">{o.texto}</span>
+                      </span>
+                      <span className="text-slate-400">→</span>
                     </button>
                   ))}
                 </div>
               )}
               <div className="mt-8">
-                {tela === "abrir" && <ProcessoAbrir chamar={chamar} aoVoltar={() => setTela("menu")} />}
+                {tela === "abrir" && <ProcessoAbrir chamar={chamar} aoVoltar={() => setTela("menu")} currentMember={currentMember} />}
                 {tela === "acompanhar" && <ProcessoAcompanhar chamar={chamar} />}
                 {tela === "seletivo" && <ProcessoSeletivo chamar={chamar} />}
               </div>
