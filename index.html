@@ -14773,7 +14773,7 @@
         );
       };
 
-      const PortalHeader = ({ onViewChange, memberToken, estreita = false }) => {
+      const PortalHeader = ({ onViewChange, memberToken, estreita = false, mostrarBusca = true }) => {
         const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
         const premiumTopo = usePremium();
         const topoEscuro = Boolean(premiumTopo?.ativo && premiumTopo.perfil?.tema === "escuro");
@@ -14841,7 +14841,7 @@
             </nav>
           )}
         </header>
-        <BuscaMembros memberToken={memberToken} escuro={topoEscuro} estreita={estreita} />
+        {mostrarBusca && <BuscaMembros memberToken={memberToken} escuro={topoEscuro} estreita={estreita} />}
       </>
         );
       };
@@ -17588,7 +17588,7 @@
           <div className="relative min-h-screen bg-[#fafafa] flex flex-col font-sans">
             {telaTrocando}
             {avisoAppNode}
-            <PortalHeader onViewChange={setCurrentView} memberToken={memberToken} estreita={currentView === "perfil"} />
+            <PortalHeader onViewChange={setCurrentView} memberToken={memberToken} estreita={currentView === "perfil"} mostrarBusca={currentView !== "admin"} />
             <main className={`flex-grow container mx-auto px-4 ${currentView === "perfil" ? "pt-0 pb-8" : "py-8"}`}>
               {currentView === "requerimentos" && (
                 <Requerimentos memberToken={memberToken} />
