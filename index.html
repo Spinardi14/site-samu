@@ -2352,7 +2352,29 @@
         );
       };
 
-      const PortalAuthScreen = ({ onAuthenticated, maintenance = false }) => {
+      const formatarContagemManutencao = (ms) => {
+        const t = Math.max(0, Math.floor(ms / 1000));
+        const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+        const p = (n) => String(n).padStart(2, "0");
+        return h > 0 ? `${h}h ${p(m)}min ${p(s)}s` : `${p(m)}min ${p(s)}s`;
+      };
+      const ContagemManutencao = ({ ate, onFim }) => {
+        const [agora, setAgora] = useState(Date.now());
+        useEffect(() => { const i = setInterval(() => setAgora(Date.now()), 1000); return () => clearInterval(i); }, []);
+        const restante = ate ? Date.parse(ate) - agora : 0;
+        const acabou = Boolean(ate) && restante <= 0;
+        useEffect(() => { if (acabou) onFim?.(); }, [acabou]);
+        if (!ate) return null;
+        const volta = new Date(Date.parse(ate)).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+        return (
+          <div className="mt-5 rounded-xl bg-slate-50 border border-slate-200 p-4">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Previsão de retorno · {volta}</p>
+            <p className="mt-1 text-2xl font-black tabular-nums text-slate-900">{acabou ? "Voltando…" : formatarContagemManutencao(restante)}</p>
+          </div>
+        );
+      };
+
+      const PortalAuthScreen = ({ onAuthenticated, maintenance = false, maintenanceAte = null, onMaintenanceEnd }) => {
         const API_URL = "https://api.144.22.247.17.sslip.io";
         const [mode, setMode] = useState("login");
         const [maintenanceBypass, setMaintenanceBypass] = useState(false);
@@ -2708,6 +2730,7 @@
                 <p className="mt-2 text-slate-600 leading-relaxed">
                   Em caso de emergência abra um ticket.
                 </p>
+                <ContagemManutencao ate={maintenanceAte} onFim={onMaintenanceEnd} />
                 <button
                   type="button"
                   onClick={() => setMaintenanceBypass(true)}
@@ -15167,6 +15190,7 @@
           return () => { cancelled = true; clearTimeout(timer); controller.abort(); };
         }, [memberToken, tentativaAcesso]);
         const [maintenanceActive, setMaintenanceActive] = useState(false);
+        const [duracaoManutencao, setDuracaoManutencao] = useState(60);
         const [form, setForm] = useState(emptyForm);
         const [buscaId, setBuscaId] = useState("");
         const [filtroStatus, setFiltroStatus] = useState("todas");
@@ -16228,6 +16252,7 @@
               headers: authHeaders(),
               body: JSON.stringify({
                 ativo: novoStatus,
+                duracao_minutos: duracaoManutencao,
               }),
             });
             const data = await res.json();
@@ -16666,9 +16691,19 @@
                   <p className="text-sm text-gray-600">{maintenanceActive ? "Portal em manutenção: apenas o cargo Adm consegue entrar." : "Ao ativar, todos os membros são desconectados e apenas o cargo Adm consegue entrar."}</p>
                   {adminMsg && <p role="status" className="text-sm font-bold mt-1">{adminMsg}</p>}
                 </div>
-                <button type="button" disabled={loadingAdmin} onClick={() => { if (confirm(maintenanceActive ? "Retirar o portal da manutenção?" : "Colocar o portal em manutenção? Todos os membros serão desconectados.")) alternarManutencao(); }} className={`shrink-0 rounded-lg px-4 py-2 font-bold text-white disabled:opacity-50 ${maintenanceActive ? "bg-green-600" : "bg-red-600"}`}>
+                <div className="shrink-0 flex flex-col sm:flex-row sm:items-center gap-2">
+                {!maintenanceActive && (
+                  <label className="text-sm font-bold text-slate-700 flex items-center gap-2">
+                    Previsão de retorno
+                    <select value={duracaoManutencao} onChange={(e) => setDuracaoManutencao(Number(e.target.value))} className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-slate-900">
+                      {[[30, "30 minutos"], [60, "1 hora"], [300, "5 horas"], [720, "12 horas"], [1440, "24 horas"]].map(([valor, rotulo]) => <option key={valor} value={valor}>{rotulo}</option>)}
+                    </select>
+                  </label>
+                )}
+                <button type="button" disabled={loadingAdmin} onClick={() => { if (confirm(maintenanceActive ? "Retirar o portal da manutenção?" : `Colocar o portal em manutenção por ${[[30, "30 minutos"], [60, "1 hora"], [300, "5 horas"], [720, "12 horas"], [1440, "24 horas"]].find(([v]) => v === duracaoManutencao)?.[1] || "1 hora"}? Todos os membros serão desconectados.`)) alternarManutencao(); }} className={`rounded-lg px-4 py-2 font-bold text-white disabled:opacity-50 ${maintenanceActive ? "bg-green-600" : "bg-red-600"}`}>
                   {maintenanceActive ? "Retirar portal da manutenção" : "Colocar portal em manutenção"}
                 </button>
+                </div>
                 </div>
                 <div className="rounded-2xl border border-slate-200 bg-white p-5 md:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
@@ -17233,6 +17268,7 @@
         const [painelTour, setPainelTour] = useState(null); // { nivel, step } (fica no App: o tour atravessa a troca de tela)
         const painelTourChecado = useRef("");
         const [maintenanceActive, setMaintenanceActive] = useState(false);
+        const [maintenanceAte, setMaintenanceAte] = useState(null);
         const [currentMember, setCurrentMember] = useState(null);
         const [assistedTicket, setAssistedTicket] = useState(() => {
           const match = window.location.hash.match(/^#acesso-assistido=([0-9a-f]{64})$/i);
@@ -17421,10 +17457,14 @@
             );
             const data = await res.json();
             setMaintenanceActive(Boolean(data.ativo));
+            setMaintenanceAte(data.ativo && data.ate ? data.ate : null);
           } catch {
             setMaintenanceActive(false);
+            setMaintenanceAte(null);
           }
         };
+        // Quando a previsao chega, o servidor pode levar ate ~30s para liberar o cache: confere de novo depois.
+        const aoFimManutencao = () => setTimeout(carregarManutencao, 35000);
 
         useEffect(() => {
           carregarManutencao();
@@ -17488,6 +17528,8 @@
             <PortalAuthScreen
               onAuthenticated={authenticated}
               maintenance={maintenanceActive}
+              maintenanceAte={maintenanceAte}
+              onMaintenanceEnd={aoFimManutencao}
             />
           );
         }
