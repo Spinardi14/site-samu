@@ -5457,11 +5457,29 @@
       // ---------------------------------------------------------------------------
       // Corregedoria (portal): abrir processo, acompanhar processo (linha do tempo) e processo seletivo.
       // ---------------------------------------------------------------------------
+const CORR_CSS = `
+.corr-root{background:#fafafa;color:#0f172a}
+.corr-root.corr-noturno{background:#0b0d12;color:#eef1f6}
+html body .corr-root .corr-card{background:#ffffff;border-color:#e2e8f0}
+html body .corr-root .corr-sec{background:#f8fafc}
+html body .corr-root .corr-hover:hover{background:#f8fafc}
+html body .corr-root .corr-t1{color:#0f172a}
+html body .corr-root .corr-t2{color:#334155}
+html body .corr-root .corr-t3{color:#64748b}
+html body .corr-root .corr-borda{border-color:#e2e8f0}
+html body .corr-root.corr-noturno .corr-card{background:#151923;border-color:#2a3140}
+html body .corr-root.corr-noturno .corr-sec{background:#1b2130}
+html body .corr-root.corr-noturno .corr-hover:hover{background:#1b2130}
+html body .corr-root.corr-noturno .corr-t1{color:#eef1f6}
+html body .corr-root.corr-noturno .corr-t2{color:#d3d9e3}
+html body .corr-root.corr-noturno .corr-t3{color:#aab3c2}
+html body .corr-root.corr-noturno .corr-borda{border-color:#2a3140}
+`;
       const PROC_PAPEL = {
         acusador: { nome: "Acusador", borda: "border-l-sky-500", pill: "bg-sky-50 text-sky-800" },
         reu: { nome: "Réu", borda: "border-l-amber-500", pill: "bg-amber-50 text-amber-800" },
         corregedor: { nome: "Corregedor", borda: "border-l-rose-700", pill: "bg-rose-50 text-rose-900" },
-        sistema: { nome: "Sistema", borda: "border-l-slate-400", pill: "bg-slate-100 text-slate-700" },
+        sistema: { nome: "Sistema", borda: "border-l-slate-400", pill: "corr-sec corr-t2" },
       };
       const PROC_MODELOS = [
         { chave: "intimar_reu", rotulo: "Intimar o réu", detalhe: "Prazo de 12 horas, sob pena de revelia" },
@@ -5470,9 +5488,9 @@
         { chave: "versao_acusador", rotulo: "Pedir a versão do acusador", detalhe: "Prazo de 12 horas, sob pena de arquivamento" },
       ];
       const procFmtData = (valor) => valor ? new Date(valor).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }) : "";
-      const procCampo = "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#7f1d2d] focus:ring-2 focus:ring-[#7f1d2d]/15";
+      const procCampo = "w-full rounded-xl border corr-borda corr-card px-4 py-3 text-sm outline-none focus:border-[#7f1d2d] focus:ring-2 focus:ring-[#7f1d2d]/15";
       const procBotao = "h-11 px-5 rounded-xl bg-[#7f1d2d] text-white text-sm font-semibold hover:bg-[#5c1420] disabled:opacity-50 transition";
-      const procBotaoSec = "h-11 px-5 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 transition";
+      const procBotaoSec = "h-11 px-5 rounded-xl border corr-borda corr-card corr-t2 text-sm font-semibold hover:corr-sec transition";
 
       // Timbrado: texto em A4, cabecalho do SAMU em todas as paginas, rodape com paginacao e assinatura.
       const gerarTimbradoPdf = (processo, titulo, texto, corregedorNome) => {
@@ -5587,37 +5605,37 @@
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
             <p className="text-sm font-semibold text-emerald-800">Processo aberto. Guarde estes dados agora.</p>
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl bg-white p-4"><div className="text-xs text-slate-500">Número</div><div className="font-mono text-sm font-bold text-slate-900">{criado.numero}</div></div>
-              <div className="rounded-xl bg-white p-4"><div className="text-xs text-slate-500">Protocolo</div><div className="font-mono text-sm font-bold text-slate-900">{criado.protocolo}</div></div>
-              <div className="rounded-xl bg-white p-4"><div className="text-xs text-slate-500">Senha (só aparece agora)</div><div className="font-mono text-sm font-bold text-slate-900">{criado.senha}</div></div>
+              <div className="rounded-xl corr-card p-4"><div className="text-xs corr-t3">Número</div><div className="font-mono text-sm font-bold corr-t1">{criado.numero}</div></div>
+              <div className="rounded-xl corr-card p-4"><div className="text-xs corr-t3">Protocolo</div><div className="font-mono text-sm font-bold corr-t1">{criado.protocolo}</div></div>
+              <div className="rounded-xl corr-card p-4"><div className="text-xs corr-t3">Senha (só aparece agora)</div><div className="font-mono text-sm font-bold corr-t1">{criado.senha}</div></div>
             </div>
-            <p className="mt-4 text-sm text-slate-600">Use o protocolo e a senha em "Acompanhar processo" para ver as movimentações.</p>
+            <p className="mt-4 text-sm corr-t2">Use o protocolo e a senha em "Acompanhar processo" para ver as movimentações.</p>
             <button type="button" onClick={aoVoltar} className={`${procBotaoSec} mt-4`}>Voltar</button>
           </div>
         );
 
         return (
-          <form onSubmit={enviar} className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6">
-            <div className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-700">Acusador: <span className="font-semibold text-slate-900">{currentMember?.nome || "—"}</span> <span className="text-slate-500">(preenchido automaticamente)</span></div>
+          <form onSubmit={enviar} className="space-y-5 rounded-2xl border corr-borda corr-card p-6">
+            <div className="rounded-xl corr-sec px-4 py-3 text-sm corr-t2">Acusador: <span className="font-semibold corr-t1">{currentMember?.nome || "—"}</span> <span className="corr-t3">(preenchido automaticamente)</span></div>
 
-            <div><label className="text-xs font-semibold text-slate-600">Título do processo</label><input className={procCampo} value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={160} required /></div>
+            <div><label className="text-xs font-semibold corr-t2">Título do processo</label><input className={procCampo} value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={160} required /></div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-600">Réu</label>
+              <label className="text-xs font-semibold corr-t2">Réu</label>
               {reu ? (
                 <div className="mt-1 flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm">
-                  <span><span className="font-semibold text-slate-900">{reu.nome}</span> <span className="text-slate-500">· ID {reu.idgame || "—"} · Discord {reu.id}</span></span>
+                  <span><span className="font-semibold corr-t1">{reu.nome}</span> <span className="corr-t3">· ID {reu.idgame || "—"} · Discord {reu.id}</span></span>
                   <button type="button" onClick={() => { setReu(null); setBuscaReu(""); }} className="text-xs font-semibold text-rose-700 hover:underline">Trocar</button>
                 </div>
               ) : (
                 <div className="relative">
                   <input className={procCampo} placeholder="Digite o nome, ID in-game ou ID do Discord do réu" value={buscaReu} onChange={(e) => setBuscaReu(e.target.value)} />
                   {resultados.length > 0 && (
-                    <div className="absolute z-10 mt-1 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+                    <div className="absolute z-10 mt-1 w-full overflow-hidden rounded-xl border corr-borda corr-card shadow-lg">
                       {resultados.map((item) => (
-                        <button key={item.id} type="button" onClick={() => { setReu(item); setResultados([]); }} className="flex w-full items-center justify-between gap-3 px-4 py-2 text-left text-sm hover:bg-slate-50">
-                          <span className="font-medium text-slate-900">{item.nome}</span>
-                          <span className="text-xs text-slate-500">ID {item.idgame || "—"} · {item.cargo_atual?.nome || "sem cargo"}</span>
+                        <button key={item.id} type="button" onClick={() => { setReu(item); setResultados([]); }} className="flex w-full items-center justify-between gap-3 px-4 py-2 text-left text-sm hover:corr-sec">
+                          <span className="font-medium corr-t1">{item.nome}</span>
+                          <span className="text-xs corr-t3">ID {item.idgame || "—"} · {item.cargo_atual?.nome || "sem cargo"}</span>
                         </button>
                       ))}
                     </div>
@@ -5626,20 +5644,20 @@
               )}
             </div>
 
-            <div><label className="text-xs font-semibold text-slate-600">Razão do processo</label><input className={procCampo} placeholder="Ex.: abuso de autoridade, desvio de função…" value={razao} onChange={(e) => setRazao(e.target.value)} maxLength={500} required /></div>
+            <div><label className="text-xs font-semibold corr-t2">Razão do processo</label><input className={procCampo} placeholder="Ex.: abuso de autoridade, desvio de função…" value={razao} onChange={(e) => setRazao(e.target.value)} maxLength={500} required /></div>
 
-            <div><label className="text-xs font-semibold text-slate-600">Descrição dos fatos</label><textarea className={`${procCampo} min-h-[160px]`} value={corpo} onChange={(e) => setCorpo(e.target.value)} maxLength={20000} required /></div>
+            <div><label className="text-xs font-semibold corr-t2">Descrição dos fatos</label><textarea className={`${procCampo} min-h-[160px]`} value={corpo} onChange={(e) => setCorpo(e.target.value)} maxLength={20000} required /></div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="text-xs font-semibold text-slate-600">Acusação em PDF (opcional, até 8 MB)</label>
-                <input ref={acusacaoRef} type="file" accept="application/pdf,.pdf" onChange={escolherAcusacao} className="mt-1 block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:font-semibold" />
-                {acusacao && <p className="mt-1 text-xs text-slate-600">{acusacao.name}</p>}
+                <label className="text-xs font-semibold corr-t2">Acusação em PDF (opcional, até 8 MB)</label>
+                <input ref={acusacaoRef} type="file" accept="application/pdf,.pdf" onChange={escolherAcusacao} className="mt-1 block w-full text-sm corr-t2 file:mr-3 file:rounded-lg file:border-0 file:corr-sec file:px-3 file:py-2 file:font-semibold" />
+                {acusacao && <p className="mt-1 text-xs corr-t2">{acusacao.name}</p>}
               </div>
               <div>
-                <label className="text-xs font-semibold text-slate-600">Provas em imagem (até 6, JPG ou PNG, 5 MB cada)</label>
-                <input ref={provasRef} type="file" accept="image/png,image/jpeg" multiple onChange={adicionarProvas} className="mt-1 block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:font-semibold" />
-                {provas.length > 0 && <ul className="mt-1 space-y-1 text-xs text-slate-600">{provas.map((f, i) => <li key={i} className="flex justify-between gap-2"><span className="truncate">{f.name}</span><button type="button" onClick={() => setProvas(provas.filter((_, j) => j !== i))} className="text-rose-700 hover:underline">remover</button></li>)}</ul>}
+                <label className="text-xs font-semibold corr-t2">Provas em imagem (até 6, JPG ou PNG, 5 MB cada)</label>
+                <input ref={provasRef} type="file" accept="image/png,image/jpeg" multiple onChange={adicionarProvas} className="mt-1 block w-full text-sm corr-t2 file:mr-3 file:rounded-lg file:border-0 file:corr-sec file:px-3 file:py-2 file:font-semibold" />
+                {provas.length > 0 && <ul className="mt-1 space-y-1 text-xs corr-t2">{provas.map((f, i) => <li key={i} className="flex justify-between gap-2"><span className="truncate">{f.name}</span><button type="button" onClick={() => setProvas(provas.filter((_, j) => j !== i))} className="text-rose-700 hover:underline">remover</button></li>)}</ul>}
               </div>
             </div>
 
@@ -5681,10 +5699,10 @@
         const eCorregedor = processo?.meu_papel === "corregedor";
         const eParte = processo?.meu_papel === "acusador" || processo?.meu_papel === "reu";
         if (!processo) return (
-          <form onSubmit={carregar} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
+          <form onSubmit={carregar} className="space-y-4 rounded-2xl border corr-borda corr-card p-6">
             <div className="grid gap-4 sm:grid-cols-2">
-              <div><label className="text-xs font-semibold text-slate-600">Protocolo</label><input className={procCampo} value={protocolo} onChange={(e) => setProtocolo(e.target.value.toUpperCase())} required /></div>
-              <div><label className="text-xs font-semibold text-slate-600">Senha</label><input className={procCampo} value={senha} onChange={(e) => setSenha(e.target.value.toUpperCase())} required /></div>
+              <div><label className="text-xs font-semibold corr-t2">Protocolo</label><input className={procCampo} value={protocolo} onChange={(e) => setProtocolo(e.target.value.toUpperCase())} required /></div>
+              <div><label className="text-xs font-semibold corr-t2">Senha</label><input className={procCampo} value={senha} onChange={(e) => setSenha(e.target.value.toUpperCase())} required /></div>
             </div>
             {erro && <p className="text-sm text-rose-700">{erro}</p>}
             <button type="submit" disabled={ocupado} className={procBotao}>{ocupado ? "Entrando..." : "Acompanhar processo"}</button>
@@ -5693,24 +5711,24 @@
         const ultimo = processo.movimentos[processo.movimentos.length - 1];
         return (
           <div className="space-y-5">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6">
+            <div className="rounded-2xl border corr-borda corr-card p-6">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <div className="font-mono text-xs text-slate-500">{processo.numero} · Protocolo {processo.protocolo}</div>
-                  <h2 className="mt-1 text-xl font-bold text-slate-900">{processo.titulo}</h2>
-                  {processo.razao && <div className="mt-1 text-sm text-slate-600">Razão: {processo.razao}</div>}
-                  <div className="mt-2 text-sm text-slate-600">Acusador: {processo.acusador.nome || "—"} · Réu: {processo.reu?.nome || "—"} · Corregedor: {processo.corregedor?.nome || "não distribuído"}</div>
+                  <div className="font-mono text-xs corr-t3">{processo.numero} · Protocolo {processo.protocolo}</div>
+                  <h2 className="mt-1 text-xl font-bold corr-t1">{processo.titulo}</h2>
+                  {processo.razao && <div className="mt-1 text-sm corr-t2">Razão: {processo.razao}</div>}
+                  <div className="mt-2 text-sm corr-t2">Acusador: {processo.acusador.nome || "—"} · Réu: {processo.reu?.nome || "—"} · Corregedor: {processo.corregedor?.nome || "não distribuído"}</div>
                 </div>
                 <button type="button" onClick={() => { setProcesso(null); setSenha(""); }} className={procBotaoSec}>Sair do processo</button>
               </div>
               <div className="mt-3 text-sm">
-                {!processo.corregedor && <span className="text-slate-600">Aguardando distribuição a um corregedor.</span>}
+                {!processo.corregedor && <span className="corr-t2">Aguardando distribuição a um corregedor.</span>}
                 {processo.corregedor && processo.proximo === "corregedor" && <span className="font-semibold text-rose-800">Vez do corregedor.</span>}
                 {processo.corregedor && processo.proximo === "parte" && <span className="font-semibold text-amber-800">Vez da parte intimada.{ultimo?.prazo_ate ? ` Prazo até ${procFmtData(ultimo.prazo_ate)}.` : ""}</span>}
               </div>
               {processo.anexos?.length > 0 && (
                 <div className="mt-4">
-                  <div className="text-xs font-semibold uppercase text-slate-500">Anexos</div>
+                  <div className="text-xs font-semibold uppercase corr-t3">Anexos</div>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {processo.anexos.map((a) => (
                       <button key={a.id} type="button" onClick={() => baixarAnexo(a)} className={procBotaoSec}>{a.categoria === "acusacao" ? "Acusação" : "Prova"}: {a.nome}</button>
@@ -5719,40 +5737,40 @@
                 </div>
               )}
               {!processo.corregedor && (
-                <button type="button" disabled={ocupado} onClick={() => acao(`/portal/processos/${processo.id}/distribuir`)} className={`${procBotao} mt-4`}>Distribuir para mim (corregedores)</button>
+                <button type="button" disabled={ocupado} onClick={() => acao(`/portal/processos/${processo.id}/distribuir`, { method: "POST" })} className={`${procBotao} mt-4`}>Distribuir para mim (corregedores)</button>
               )}
             </div>
 
             <div className="space-y-3">
-              <h3 className="text-sm font-bold uppercase tracking-wide text-slate-500">Linha do tempo</h3>
+              <h3 className="text-sm font-bold uppercase tracking-wide corr-t3">Linha do tempo</h3>
               {processo.movimentos.map((m) => {
                 const p = PROC_PAPEL[m.papel] || PROC_PAPEL.sistema;
                 return (
-                  <div key={m.id} className={`rounded-xl border border-slate-200 border-l-4 ${p.borda} bg-white p-4 shadow-sm`}>
+                  <div key={m.id} className={`rounded-xl border corr-borda border-l-4 ${p.borda} corr-card p-4 shadow-sm`}>
                     <div className="flex flex-wrap items-center gap-2 text-xs">
                       <span className={`rounded-full px-2 py-0.5 font-semibold ${p.pill}`}>{p.nome}</span>
-                      <span className="text-slate-600">{m.autor_nome}</span>
-                      <span className="text-slate-400">{procFmtData(m.criado_em)}</span>
+                      <span className="corr-t2">{m.autor_nome}</span>
+                      <span className="corr-t3">{procFmtData(m.criado_em)}</span>
                       {m.prazo_ate && <span className="font-semibold text-rose-700">prazo até {procFmtData(m.prazo_ate)}</span>}
                     </div>
-                    <div className="mt-2 font-semibold text-slate-900">{m.titulo}</div>
-                    <div className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-700">{m.corpo}</div>
+                    <div className="mt-2 font-semibold corr-t1">{m.titulo}</div>
+                    <div className="mt-1 whitespace-pre-wrap text-sm leading-6 corr-t2">{m.corpo}</div>
                   </div>
                 );
               })}
             </div>
 
             {eParte && processo.proximo === "parte" && (
-              <div className="rounded-2xl border border-slate-200 bg-white p-6">
-                <h3 className="text-sm font-bold text-slate-900">Sua resposta</h3>
+              <div className="rounded-2xl border corr-borda corr-card p-6">
+                <h3 className="text-sm font-bold corr-t1">Sua resposta</h3>
                 <textarea className={`${procCampo} mt-3 min-h-[140px]`} value={resposta} onChange={(e) => setResposta(e.target.value)} maxLength={20000} />
                 <button type="button" disabled={ocupado || !resposta.trim()} onClick={async () => { await acao(`/portal/processos/${processo.id}/resposta`, { method: "POST", body: { corpo: resposta } }); setResposta(""); }} className={`${procBotao} mt-3`}>Enviar resposta</button>
               </div>
             )}
 
             {eCorregedor && (
-              <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
-                <h3 className="text-sm font-bold text-slate-900">Movimentação do corregedor</h3>
+              <div className="space-y-4 rounded-2xl border corr-borda corr-card p-6">
+                <h3 className="text-sm font-bold corr-t1">Movimentação do corregedor</h3>
                 <div className="flex flex-wrap gap-2">
                   {PROC_MODELOS.map((m) => (
                     <button key={m.chave} type="button" disabled={ocupado} title={m.detalhe} onClick={() => acao(`/portal/processos/${processo.id}/movimento`, { method: "POST", body: { modelo: m.chave } })} className={procBotaoSec}>{m.rotulo}</button>
@@ -5761,8 +5779,8 @@
                 </div>
                 {mostrarEditor && (
                   <div className="space-y-3">
-                    <div className="mx-auto max-w-[760px] rounded-sm border border-slate-300 bg-white p-10 shadow-md" style={{ fontFamily: "'Times New Roman', Times, serif" }}>
-                      <input className="w-full border-0 border-b border-slate-200 pb-2 text-base font-bold outline-none" placeholder="Título da movimentação" value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={160} />
+                    <div className="mx-auto max-w-[760px] rounded-sm border corr-borda corr-card p-10 shadow-md" style={{ fontFamily: "'Times New Roman', Times, serif" }}>
+                      <input className="w-full border-0 border-b corr-borda pb-2 text-base font-bold outline-none" placeholder="Título da movimentação" value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={160} />
                       <textarea className="mt-4 min-h-[360px] w-full resize-y border-0 text-[15px] leading-7 outline-none" placeholder="Escreva aqui o despacho…" value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={20000} />
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -5779,83 +5797,277 @@
         );
       };
 
+      // Apostila 1: conteúdo a ser colado aqui (lista de seções com titulo, texto, pontos, itens ou tabela).
+      const APOSTILA_1 = [];
+      const APOSTILA_2 = [
+        { titulo: "01. Organização institucional", intro: "Órgãos, posição e atribuições gerais.", itens: [
+          { tag: "Autoridade política máxima", nome: "Presidência e Vice-Presidência", texto: "Exercem a direção superior, o governo institucional e a representação do SAMU. A Presidência é composta por dois Presidentes e dois Vice-Presidentes, com participação nas deliberações do Conselho Presidencial.", pontos: ["Definição de diretrizes e prioridades institucionais.", "Edição de decretos e atos normativos.", "Nomeações e exonerações conforme as regras internas.", "Direção superior e supervisão da estrutura administrativa."] },
+          { tag: "Órgão independente", nome: "Corregedoria", texto: "Exerce fiscalização, investigação e apuração disciplinar com independência funcional. Não se subordina à Presidência no conteúdo das investigações.", pontos: ["Fiscalização de todos os órgãos e integrantes.", "Investigação de denúncias, inclusive contra a Presidência.", "Elaboração de relatórios e encaminhamento de sanções.", "Não aplica punições aos integrantes da Presidência."] },
+          { tag: "Superior à Gestão", nome: "Diretoria", texto: "Formada por Diretores e Subdiretores. Exerce autoridade hierárquica superior à Gestão, supervisionando sua atuação e podendo rever decisões administrativas.", pontos: ["Supervisão dos Coordenadores-Gerais e Coordenadores.", "Determinação de correções administrativas.", "Revisão de decisões da Gestão.", "Execução e acompanhamento das diretrizes presidenciais."] },
+          { tag: "Administração operacional", nome: "Gestão", texto: "Compreende Coordenadores-Gerais e Coordenadores. Sua atuação fica restrita à administração dos cargos subordinados, a partir de Neurologista-Chefe e demais níveis inferiores.", pontos: ["Recrutamento, formação e acompanhamento.", "Movimentações e avaliações hierárquicas.", "Organização de escalas e atividades.", "Relatórios e cumprimento das determinações superiores."] },
+          { tag: "Participação consultiva", nome: "Corpo de Membros", texto: "Podem apresentar propostas, denúncias, requerimentos e pedidos de esclarecimento. Sua participação é consultiva e não confere poder de comando, veto ou interferência direta na administração.", pontos: [] },
+        ] },
+        { titulo: "02. Hierarquia administrativa", texto: "Fluxo de autoridade: Presidência, Diretoria, Gestão e, por fim, a hierarquia operacional (Neurologistas, Cirurgiões, Médicos, Enfermeiros, Socorristas e Recrutas). A Corregedoria e o Corpo de Membros não são degraus dessa hierarquia: a Corregedoria é órgão independente que fiscaliza todos os níveis, e o Corpo de Membros tem participação consultiva." },
+        { titulo: "03. Conselho Presidencial", texto: "Composto por 2 Presidentes e 2 Vice-Presidentes, com 4 votos. As regras de aprovação são:", colunas: ["Matéria", "Regra de aprovação"], tabela: [
+          ["Decisões ordinárias", "Maioria simples, observado o quórum mínimo de três integrantes."],
+          ["Alterações estruturais", "Três votos favoráveis, no mínimo."],
+          ["Alteração constitucional", "Três votos favoráveis, no mínimo."],
+          ["Nomeação de integrantes da Corregedoria", "Aprovação mínima de 75% da Presidência: três dos quatro votos."],
+        ], texto2: "O integrante diretamente envolvido em matéria sobre a própria responsabilização não participa da deliberação correspondente. Em caso de empate, a proposta é rejeitada, preservando-se a situação anterior." },
+        { titulo: "04. Composição da Corregedoria", texto: "São 3 vagas. A indicação segue estes passos:", pontos: ["Um integrante da Presidência apresenta a indicação.", "A indicação é submetida à votação dos quatro integrantes da Presidência.", "A aprovação exige, no mínimo, três votos favoráveis.", "Em caso de rejeição, deverá ser apresentada nova indicação."] },
+        { titulo: "05. Competências e limites da Corregedoria", texto: "Independência para investigar, com limites para sancionar.", pontos: ["Pode fiscalizar e investigar qualquer integrante ou órgão do SAMU, inclusive a Presidência, sem autorização prévia.", "Recebe denúncias, instaura apurações, solicita documentos e registros e reúne elementos para um relatório fundamentado.", "Encaminha propostas de sanção à autoridade competente.", "Pode investigar a Presidência, mas não pode aplicar diretamente punições, suspensões, exonerações ou destituições a ela."], texto2: "A Presidência não pode arquivar unilateralmente procedimento instaurado contra seus próprios integrantes, nem encerrá-lo por mera discordância. O procedimento segue até conclusão fundamentada." },
+        { titulo: "06. Freios e contrapesos", colunas: ["Instituição", "Pode", "Não pode"], tabela: [
+          ["Presidência", "Dirigir o SAMU, estabelecer diretrizes, editar normas, nomear e supervisionar a administração.", "Arquivar unilateralmente investigação contra si ou eliminar a independência investigativa da Corregedoria."],
+          ["Corregedoria", "Fiscalizar e investigar todos os órgãos, inclusive a Presidência, e encaminhar propostas de sanção.", "Punir diretamente integrantes da Presidência ou assumir funções de governo e administração."],
+          ["Diretoria", "Supervisionar a Gestão, determinar correções e rever decisões administrativas.", "Contrariar a Constituição ou determinações presidenciais válidas."],
+          ["Gestão", "Administrar a hierarquia operacional subordinada, realizar avaliações e movimentações conforme as normas.", "Interferir na Presidência, na Corregedoria ou ultrapassar sua competência administrativa."],
+          ["Membros", "Apresentar propostas, denúncias, requerimentos e manifestações consultivas.", "Exercer veto ou comando administrativo fora das competências previstas."],
+        ] },
+        { titulo: "07. Garantias institucionais", pontos: ["Devido procedimento: registro, fundamento, comunicação ao interessado e oportunidade de defesa.", "Impedimento: ninguém participa de decisão sobre a própria responsabilização ou sobre matéria em que tenha conflito direto de interesses.", "Transparência: atos e decisões são registrados, respeitados os limites de sigilo de procedimentos em andamento.", "Vedação ao abuso: nenhum órgão usa sua autoridade para perseguição, retaliação ou interferência indevida."] },
+        { texto: "Nota de integração: este material apresenta somente a estrutura institucional e a distribuição de competências. Os artigos, procedimentos, prazos e regras de transição deverão ser incorporados à Constituição e aos regimentos internos do SAMU." },
+      ];
+      const SELECAO_VIDEOS_LINKS = ["https://www.youtube.com/watch?v=8dRKIJKEmIM", "https://www.youtube.com/watch?v=RU08AijE32w"];
+
+      const ApostilaConteudo = ({ secoes }) => {
+        if (!secoes.length) return <p className="text-sm corr-t3">O conteúdo desta apostila ainda não foi carregado no portal.</p>;
+        return (
+          <div className="space-y-6">
+            {secoes.map((s) => (
+              <div key={s.titulo || s.texto}>
+                {s.titulo && <h3 className="text-base font-bold corr-t1">{s.titulo}</h3>}
+                {s.intro && <p className="mt-1 text-sm italic corr-t3">{s.intro}</p>}
+                {s.texto && <p className="mt-2 text-sm leading-relaxed corr-t2">{s.texto}</p>}
+                {s.itens && (
+                  <div className="mt-3 space-y-3">
+                    {s.itens.map((it) => (
+                      <div key={it.nome} className="rounded-xl border corr-borda corr-card p-4">
+                        <div className="text-xs font-semibold uppercase text-[#7f1d2d]">{it.tag}</div>
+                        <div className="font-semibold corr-t1">{it.nome}</div>
+                        <p className="mt-1 text-sm leading-relaxed corr-t2">{it.texto}</p>
+                        {it.pontos.length > 0 && <ul className="mt-2 list-disc space-y-1 pl-5 text-sm corr-t2">{it.pontos.map((p) => <li key={p}>{p}</li>)}</ul>}
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {s.pontos && <ul className="mt-2 list-disc space-y-1 pl-5 text-sm corr-t2">{s.pontos.map((p) => <li key={p}>{p}</li>)}</ul>}
+                {s.tabela && (
+                  <div className="mt-3 overflow-x-auto">
+                    <table className="w-full text-left text-sm">
+                      {s.colunas && <thead><tr className="text-xs uppercase corr-t3">{s.colunas.map((c) => <th key={c} className="py-2 pr-3">{c}</th>)}</tr></thead>}
+                      <tbody>
+                        {s.tabela.map((linha) => (
+                          <tr key={linha[0]} className="border-t corr-borda">
+                            {linha.map((c, i) => <td key={i} className={`py-2 pr-3 align-top ${i === 0 ? "font-semibold corr-t1" : "corr-t2"}`}>{c}</td>)}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                {s.texto2 && <p className="mt-3 text-sm leading-relaxed corr-t2">{s.texto2}</p>}
+              </div>
+            ))}
+          </div>
+        );
+      };
+
+      const ProvaSeletiva = ({ ordem, chamar, aoEnviar }) => {
+        const [questoes, setQuestoes] = useState(null);
+        const [respostas, setRespostas] = useState({});
+        const [resultado, setResultado] = useState(null);
+        const [ocupado, setOcupado] = useState(false);
+        const [erro, setErro] = useState("");
+        const abrir = async () => {
+          setErro("");
+          try { const d = await chamar(`/portal/selecao/prova/${ordem}/iniciar`, { method: "POST" }); setQuestoes(d.questoes); } catch (err) { setErro(err.message); }
+        };
+        useEffect(() => { abrir(); }, [ordem]);
+        const faltando = (questoes || []).filter((q) => q.tipo === "dissertativa" ? !String(respostas[q.id] || "").trim() : respostas[q.id] == null).length;
+        const enviar = async () => {
+          setErro(""); setOcupado(true);
+          try {
+            const d = await chamar(`/portal/selecao/prova/${ordem}/enviar`, { method: "POST", body: { respostas } });
+            setResultado(d); aoEnviar();
+          } catch (err) { setErro(err.message); } finally { setOcupado(false); }
+        };
+        if (resultado) return (
+          <div className="rounded-xl border corr-borda corr-card p-5">
+            <p className="font-semibold corr-t1">Prova enviada.</p>
+            {resultado.total_objetivas > 0 && <p className="mt-1 text-sm corr-t2">Aproveitamento: {resultado.percentual}% ({resultado.acertos} de {resultado.total_objetivas} questões objetivas).</p>}
+            <p className="mt-2 text-sm corr-t3">As respostas dissertativas ficam disponíveis para a análise da corregedoria.</p>
+          </div>
+        );
+        if (!questoes) return <div className="rounded-xl border corr-borda corr-card p-5">{erro ? <><p className="text-sm text-rose-700">{erro}</p><button type="button" onClick={abrir} className={`${procBotaoSec} mt-3`}>Tentar de novo</button></> : <p className="text-sm corr-t3">Abrindo a prova…</p>}</div>;
+        return (
+          <div className="space-y-5 rounded-xl border corr-borda corr-card p-5">
+            {questoes.map((q, i) => (
+              <div key={q.id} className="space-y-2">
+                <p className="text-sm font-semibold corr-t1">{i + 1}. {q.enunciado}</p>
+                {q.tipo === "dissertativa" ? (
+                  <textarea rows={4} value={respostas[q.id] || ""} onChange={(ev) => setRespostas({ ...respostas, [q.id]: ev.target.value })} className="w-full rounded-xl border corr-borda corr-card p-3 text-sm corr-t1" placeholder="Escreva sua resposta" />
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {q.opcoes.map((op, idx) => (
+                      <button key={op} type="button" onClick={() => setRespostas({ ...respostas, [q.id]: idx })}
+                        className={`rounded-xl border px-4 py-2 text-sm transition ${respostas[q.id] === idx ? "border-[#7f1d2d] bg-[#7f1d2d] text-white" : "corr-borda corr-card corr-t1"}`}>{op}</button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <button type="button" disabled={ocupado || faltando > 0} onClick={enviar} className={procBotao}>Enviar prova</button>
+              {faltando > 0 && <span className="text-xs corr-t3">Faltam {faltando} questão(ões).</span>}
+            </div>
+            {erro && <p className="text-sm text-rose-700">{erro}</p>}
+          </div>
+        );
+      };
+
+      const ProcessoSeletivoCorregedor = ({ chamar, analise, recarregar, ocupado, setOcupado, setErro }) => {
+        const concluirProvaCall = async (discordId) => {
+          setErro(""); setOcupado(true);
+          try { await chamar(`/portal/selecao/candidatos/${discordId}/prova-call/concluir`, { method: "POST" }); await recarregar(); }
+          catch (err) { setErro(err.message); } finally { setOcupado(false); }
+        };
+        if (!analise.inscritos.length) return <p className="text-sm corr-t3">Nenhum candidato inscrito ainda.</p>;
+        return (
+          <div className="space-y-4">
+            {analise.inscritos.map((i) => (
+              <div key={i.discord_id} className="rounded-xl border corr-borda corr-card p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <div className="font-bold corr-t1">{i.nome || i.discord_id}</div>
+                    <div className="text-xs corr-t3">Fase atual: {i.fase_atual} · {i.concluidas}/{i.total} etapas · Média: {i.nota_media == null ? "—" : `${i.nota_media.toFixed(1)}%`}</div>
+                  </div>
+                  {i.pode_concluir_prova_call && <button type="button" disabled={ocupado} onClick={() => concluirProvaCall(i.discord_id)} className={procBotao}>Concluir prova em call</button>}
+                </div>
+                <ul className="mt-3 space-y-1 text-sm corr-t2">
+                  {i.etapas.map((e) => (
+                    <li key={e.ordem}>{e.concluido_em ? "✓" : "○"} {e.titulo}{e.nota != null ? ` · ${Number(e.nota).toFixed(1)}%` : ""}</li>
+                  ))}
+                </ul>
+                {i.provas.map((p) => (
+                  <details key={p.etapa_ordem} className="mt-3 rounded-xl border corr-borda p-3">
+                    <summary className="cursor-pointer text-sm font-semibold corr-t1">{p.titulo} · {p.enviado_em ? `${p.percentual == null ? "dissertativa" : `${p.percentual}%`}` : "não enviada"}</summary>
+                    <div className="mt-3 space-y-3">
+                      {p.itens.map((it, idx) => (
+                        <div key={idx} className="text-sm">
+                          <div className="font-medium corr-t1">{idx + 1}. {it.enunciado}</div>
+                          {it.tipo === "dissertativa"
+                            ? <p className="mt-1 whitespace-pre-wrap corr-t2">{it.resposta || "—"}</p>
+                            : <p className="mt-1 corr-t2">Resposta: {it.resposta || "—"} · {it.acertou ? "✓ correta" : `✗ correta: ${it.correta}`}</p>}
+                        </div>
+                      ))}
+                    </div>
+                  </details>
+                ))}
+              </div>
+            ))}
+          </div>
+        );
+      };
+
       const ProcessoSeletivo = ({ chamar }) => {
         const [dados, setDados] = useState(null);
         const [analise, setAnalise] = useState(null);
-        const [notas, setNotas] = useState({});
+        const [corregedor, setCorregedor] = useState(false);
+        const [visao, setVisao] = useState("candidato");
+        const [aberto, setAberto] = useState(null);
         const [erro, setErro] = useState("");
         const [ocupado, setOcupado] = useState(false);
         const carregar = async () => {
           setErro("");
           try { setDados(await chamar("/portal/selecao/minha")); } catch (err) { setErro(err.message); }
         };
-        useEffect(() => { carregar(); }, []);
+        const carregarAnalise = async () => {
+          try { setAnalise(await chamar("/portal/selecao/analise")); setCorregedor(true); } catch (err) { setCorregedor(false); }
+        };
+        const recarregarTudo = async () => { await carregar(); if (corregedor) await carregarAnalise(); };
+        useEffect(() => { carregar(); carregarAnalise(); }, []);
         const executar = async (caminho, corpo) => {
           setErro(""); setOcupado(true);
           try { await chamar(caminho, corpo); await carregar(); } catch (err) { setErro(err.message); } finally { setOcupado(false); }
         };
-        const verAnalise = async () => {
-          try { setAnalise(await chamar("/portal/selecao/analise")); } catch (err) { setErro(err.message); }
-        };
         if (!dados) return (
-          <div className="rounded-2xl border border-slate-200 bg-white p-6">
-            {erro ? <p className="text-sm text-rose-700">{erro}</p> : <p className="text-sm text-slate-500">Carregando…</p>}
+          <div className="rounded-2xl border corr-borda corr-card p-6">
+            {erro ? <p className="text-sm text-rose-700">{erro}</p> : <p className="text-sm corr-t3">Carregando…</p>}
             {erro && <button type="button" onClick={carregar} className={`${procBotaoSec} mt-4`}>Tentar de novo</button>}
           </div>
         );
         if (!dados.inscrito) return (
-          <div className="rounded-2xl border border-slate-200 bg-white p-6">
-            <p className="text-sm text-slate-600">Faça a inscrição para iniciar o processo seletivo de corregedores. As etapas são feitas em ordem.</p>
+          <div className="rounded-2xl border corr-borda corr-card p-6">
+            <p className="text-sm corr-t2">Faça a inscrição para iniciar o processo seletivo de corregedores. As etapas são feitas em ordem: cada uma libera a próxima.</p>
             <button type="button" disabled={ocupado} onClick={() => executar("/portal/selecao/inscrever", { method: "POST" })} className={`${procBotao} mt-4`}>Iniciar processo seletivo</button>
             {erro && <p className="mt-3 text-sm text-rose-700">{erro}</p>}
           </div>
         );
         return (
           <div className="space-y-5">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6">
-              <h2 className="text-lg font-bold text-slate-900">Processo seletivo para corregedores</h2>
-              <p className="mt-1 text-sm text-slate-600">Conclua uma etapa por vez. Cada etapa libera a próxima.</p>
-            </div>
-            <div className="space-y-3">
-              {dados.etapas.map((e) => (
-                <div key={e.ordem} className={`rounded-xl border bg-white p-4 ${e.concluido_em ? "border-emerald-200" : e.liberada ? "border-slate-300" : "border-slate-200 opacity-60"}`}>
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <div className="text-xs font-semibold uppercase text-slate-500">Etapa {e.ordem}</div>
-                      <div className="font-semibold text-slate-900">{e.titulo}</div>
-                      <div className="text-xs text-slate-500">{e.concluido_em ? `Concluída em ${procFmtData(e.concluido_em)}${e.nota != null ? ` · nota ${e.nota}` : ""}` : e.liberada ? "Disponível" : "Bloqueada: conclua a etapa anterior"}</div>
-                    </div>
-                    {e.liberada && !e.concluido_em && (
-                      <div className="flex items-center gap-2">
-                        <input className="h-10 w-24 rounded-xl border border-slate-200 px-3 text-sm" placeholder="Nota" inputMode="decimal" value={notas[e.ordem] ?? ""} onChange={(ev) => setNotas({ ...notas, [e.ordem]: ev.target.value })} />
-                        <button type="button" disabled={ocupado} onClick={() => executar(`/portal/selecao/etapas/${e.ordem}/concluir`, { method: "POST", body: { nota: notas[e.ordem] ?? "" } })} className={procBotao}>Concluir</button>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-6">
-              <button type="button" onClick={verAnalise} className={procBotaoSec}>Ver análise (corregedores)</button>
-              {analise && (
-                <div className="mt-4 overflow-x-auto">
-                  <table className="w-full text-left text-sm">
-                    <thead><tr className="text-xs uppercase text-slate-500"><th className="py-2">Nome</th><th>Fase atual</th><th>Etapas</th><th>Média</th><th>Status</th></tr></thead>
-                    <tbody>
-                      {analise.inscritos.map((i) => (
-                        <tr key={i.discord_id} className="border-t border-slate-100">
-                          <td className="py-2 font-medium">{i.nome || i.discord_id}</td>
-                          <td>{i.fase_atual}</td>
-                          <td>{i.concluidas}/{i.total}</td>
-                          <td>{i.nota_media == null ? "—" : i.nota_media.toFixed(1)}</td>
-                          <td>{i.status}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+            <div className="rounded-2xl border corr-borda corr-card p-6">
+              <h2 className="text-lg font-bold corr-t1">Processo seletivo para corregedores</h2>
+              <p className="mt-1 text-sm corr-t2">Conclua uma etapa por vez. Cada etapa libera a próxima.</p>
+              {corregedor && (
+                <div className="mt-4 flex gap-2">
+                  <button type="button" onClick={() => setVisao("candidato")} className={visao === "candidato" ? procBotao : procBotaoSec}>Minhas etapas</button>
+                  <button type="button" onClick={() => { setVisao("corregedor"); carregarAnalise(); }} className={visao === "corregedor" ? procBotao : procBotaoSec}>Acompanhamento (corregedores)</button>
                 </div>
               )}
             </div>
+            {visao === "candidato" && (
+              <div className="space-y-3">
+                {dados.etapas.map((e) => {
+                  const apostila = e.tipo === "apostila";
+                  const video = e.tipo === "video";
+                  const prova = e.tipo === "prova";
+                  const aberta = aberto === e.ordem;
+                  return (
+                    <div key={e.ordem} className={`rounded-xl border corr-card p-4 ${e.concluido_em ? "border-emerald-300" : e.liberada ? "corr-borda" : "corr-borda opacity-60"}`}>
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <div className="text-xs font-semibold uppercase corr-t3">Etapa {e.ordem}</div>
+                          <div className="font-semibold corr-t1">{e.titulo}</div>
+                          <div className="text-xs corr-t3">
+                            {e.concluido_em
+                              ? `Concluída em ${procFmtData(e.concluido_em)}${prova && e.nota != null ? ` · aproveitamento ${Number(e.nota).toFixed(1)}%` : ""}`
+                              : e.liberada ? "Disponível" : "Bloqueada: conclua a etapa anterior"}
+                          </div>
+                        </div>
+                        {e.liberada && (apostila || video || prova) && (
+                          <button type="button" onClick={() => setAberto(aberta ? null : e.ordem)} className={procBotaoSec}>{aberta ? "Fechar" : (prova && e.concluido_em) ? "Ver" : apostila ? "Abrir apostila" : video ? "Abrir vídeos" : "Abrir prova"}</button>
+                        )}
+                        {e.tipo === "prova_call" && e.liberada && !e.concluido_em && <span className="text-xs corr-t3">Aguardando a prova em call com a corregedoria.</span>}
+                      </div>
+                      {aberta && apostila && (
+                        <div className="mt-5 space-y-5 border-t corr-borda pt-5">
+                          <ApostilaConteudo secoes={e.ordem === 1 ? APOSTILA_1 : APOSTILA_2} />
+                          {!e.concluido_em && <button type="button" disabled={ocupado} onClick={() => executar(`/portal/selecao/etapas/${e.ordem}/concluir`, { method: "POST" })} className={procBotao}>Concluir apostila</button>}
+                        </div>
+                      )}
+                      {aberta && video && (
+                        <div className="mt-5 space-y-4 border-t corr-borda pt-5">
+                          <p className="text-sm corr-t2">Assista aos dois vídeos institucionais e depois conclua a etapa.</p>
+                          <div className="flex flex-wrap items-center gap-3 rounded-xl border corr-borda corr-sec p-3">
+                            {SELECAO_VIDEOS_LINKS.map((l, idx) => (
+                              <a key={l} href={l} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-[#7f1d2d] underline">Vídeo {idx + 1}</a>
+                            ))}
+                          </div>
+                          {!e.concluido_em && <button type="button" disabled={ocupado} onClick={() => executar(`/portal/selecao/etapas/${e.ordem}/concluir`, { method: "POST" })} className={procBotao}>Concluir vídeos</button>}
+                        </div>
+                      )}
+                      {aberta && prova && (
+                        <div className="mt-5 border-t corr-borda pt-5">
+                          <ProvaSeletiva ordem={e.ordem} chamar={chamar} aoEnviar={carregar} />
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {visao === "corregedor" && corregedor && analise && (
+              <ProcessoSeletivoCorregedor chamar={chamar} analise={analise} recarregar={recarregarTudo} ocupado={ocupado} setOcupado={setOcupado} setErro={setErro} />
+            )}
             {erro && <p className="text-sm text-rose-700">{erro}</p>}
           </div>
         );
@@ -5864,6 +6076,7 @@
       const CorregedoriaPortal = ({ currentMember, memberToken, onVoltar }) => {
         const API_URL = "https://api.144.22.247.17.sslip.io";
         const [tela, setTela] = useState("menu");
+        const noturno = typeof document !== "undefined" && document.documentElement.classList.contains("samu-dark");
         const chamar = async (caminho, opcoes = {}) => {
           let resposta;
           try {
@@ -5883,22 +6096,23 @@
           { chave: "seletivo", titulo: "Processo seletivo", texto: "Seleção para novos corregedores, feita em etapas." },
         ];
         return (
-          <section className="min-h-screen px-4 py-8 text-slate-900" style={{ background: "#fafafa" }}>
+          <section className={`corr-root min-h-screen px-4 py-8 ${noturno ? "corr-noturno" : ""}`}>
+          <style>{CORR_CSS}</style>
             <div className="mx-auto max-w-3xl">
               <div className="flex items-center justify-between gap-3">
                 <button type="button" onClick={tela === "menu" ? onVoltar : () => setTela("menu")} className={procBotaoSec}>← Voltar</button>
-                <h1 className="text-xl font-bold tracking-tight text-[#7f1d2d]">Corregedoria Geral do SAMU</h1>
+                <div className="flex items-center gap-3"><img src="https://i.imgur.com/eznLma4.png" alt="Corregedoria Geral do SAMU" className="h-12 w-12 object-contain" /><h1 className="text-xl font-bold tracking-tight text-[#7f1d2d]">Corregedoria Geral do SAMU</h1></div>
               </div>
               {tela === "menu" && (
                 <div className="mt-8 space-y-3">
                   {opcoes.map((o) => (
-                    <button key={o.chave} type="button" onClick={() => setTela(o.chave)} className="flex w-full items-center gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-left shadow-sm transition hover:shadow-md">
+                    <button key={o.chave} type="button" onClick={() => setTela(o.chave)} className="flex w-full items-center gap-4 rounded-2xl border corr-borda corr-card px-5 py-4 text-left shadow-sm transition hover:shadow-md">
                       {procIcone}
                       <span className="flex-1">
-                        <span className="block font-semibold text-slate-900">{o.titulo}</span>
-                        <span className="block text-sm text-slate-500">{o.texto}</span>
+                        <span className="block font-semibold corr-t1">{o.titulo}</span>
+                        <span className="block text-sm corr-t3">{o.texto}</span>
                       </span>
-                      <span className="text-slate-400">→</span>
+                      <span className="corr-t3">→</span>
                     </button>
                   ))}
                 </div>
