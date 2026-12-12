@@ -7308,8 +7308,25 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
           setErro("");
           try { setDados(await chamar("/portal/selecao/minha")); } catch (err) { setErro(err.message); }
         };
-        const carregarAnalise = async () => {
-          try { setAnalise(await chamar("/portal/selecao/analise")); setCorregedor(true); return true; } catch (err) { setCorregedor(false); return false; }
+        const [senhaAnalise, setSenhaAnalise] = useState("");
+        const [precisaSenha, setPrecisaSenha] = useState(false);
+        const [senhaDigitada, setSenhaDigitada] = useState("");
+        const [senhaErro, setSenhaErro] = useState("");
+        const carregarAnalise = async (senha = senhaAnalise) => {
+          try {
+            const dados = await chamar("/portal/selecao/analise", { headers: { "x-senha-analise": senha || "" } });
+            setAnalise(dados); setCorregedor(true); setPrecisaSenha(false); setSenhaErro(""); setSenhaAnalise(senha || "");
+            return true;
+          } catch (err) {
+            if (err.status === 401) { setCorregedor(true); setPrecisaSenha(true); setAnalise(null); setSenhaErro(senha ? "Senha incorreta. Tente de novo." : ""); return true; }
+            setCorregedor(false); return false;
+          }
+        };
+        const entrarComSenha = async (e) => {
+          e.preventDefault();
+          if (!senhaDigitada.trim()) { setSenhaErro("Digite a senha."); return; }
+          setSenhaErro("");
+          await carregarAnalise(senhaDigitada.trim());
         };
         const recarregarTudo = async () => { await carregar(); if (corregedor) await carregarAnalise(); };
         useEffect(() => { carregar(); carregarAnalise().then((ok) => { if (ok) setVisao("corregedor"); }); }, []);
@@ -7481,6 +7498,18 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         return (
           <div className="space-y-5">
             {abas}
+            {visao === "corregedor" && corregedor && precisaSenha && !analise && (
+              <form onSubmit={entrarComSenha} className="mx-auto max-w-md space-y-4 rounded-2xl border corr-borda corr-card p-6 shadow-sm">
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-widest corr-t3">Processo seletivo · acesso restrito</div>
+                  <h3 className="text-base font-bold corr-t1">Digite a senha para ver os andamentos</h3>
+                  <p className="mt-1 text-sm corr-t2">Somente corregedores acessam a análise, e a senha é obrigatória. Sem ela, os andamentos não são exibidos.</p>
+                </div>
+                <input type="password" autoComplete="off" value={senhaDigitada} onChange={(e) => setSenhaDigitada(e.target.value)} placeholder="Senha" className="w-full rounded-xl border corr-borda px-4 py-3 text-sm corr-t1" />
+                {senhaErro && <p className="rounded-xl border px-3 py-2 text-sm corr-alerta">{senhaErro}</p>}
+                <button type="submit" disabled={ocupado} className={procBotao + " w-full"}>Entrar</button>
+              </form>
+            )}
             {visao === "corregedor" && corregedor && analise
               ? <><ProcessoSeletivoCorregedor chamar={chamar} analise={analise} recarregar={recarregarTudo} ocupado={ocupado} setOcupado={setOcupado} setErro={setErro} />{erro && <p className="rounded-xl border px-4 py-3 text-sm corr-alerta">{erro}</p>}</>
               : telaCandidato}
@@ -7512,12 +7541,12 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
           try {
             resposta = await fetch(API_URL + caminho, {
               method: opcoes.method || "GET",
-              headers: { "Content-Type": opcoes.tipo || "application/json", Authorization: "Bearer " + memberToken },
+              headers: { "Content-Type": opcoes.tipo || "application/json", Authorization: "Bearer " + memberToken, ...(opcoes.headers || {}) },
               body: opcoes.body ? JSON.stringify(opcoes.body) : undefined,
             });
           } catch (err) { throw new Error("Sem conexão com o servidor. Tente de novo."); }
           const dados = await resposta.json().catch(() => ({}));
-          if (!resposta.ok) throw new Error(dados.erro || `Não foi possível concluir a ação (código ${resposta.status}).`);
+          if (!resposta.ok) { const erroHttp = new Error(dados.erro || `Não foi possível concluir a ação (código ${resposta.status}).`); erroHttp.status = resposta.status; throw erroHttp; }
           return dados;
         };
         useEffect(() => { chamar("/portal/processos/perfil").then((d) => { setECorregedor(Boolean(d.corregedor)); setPodeSeletivo(Boolean(d.seletivo || d.corregedor)); }).catch(() => {}); }, []);
