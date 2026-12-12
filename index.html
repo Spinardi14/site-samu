@@ -6673,12 +6673,11 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         "DISPOSITIVO. Julgo PROCEDENTE a acusação. Determino a advertência formal do réu, o registro do fato em seu histórico disciplinar e o encaminhamento à Presidência para ciência e providências, com a recomendação de que questões de escala sejam tratadas de forma reservada. Declaro sem efeito, por falta de procedimento, qualquer ameaça de afastamento ou desligamento proferida durante a abordagem.",
       ].join("\n\n");
       const SIM_PASSOS = [
-        { id: "recebeu", titulo: "Recebimento da denúncia", seletor: null, texto: "Você é o corregedor responsável por este processo. Antes de qualquer movimentação, confirme o recebimento da denúncia. Os andamentos aparecem na linha do tempo, logo abaixo." },
-        { id: "analisou", titulo: "Análise de documentos e provas", seletor: '[data-tut="anexo-acusacao"]', texto: "Leia a descrição dos fatos na linha do tempo e abra o documento da denúncia destacado. É a prova principal do processo: analise o que foi narrado antes de intimar qualquer parte." },
-        { id: "intimou_reu", titulo: "Intimar o réu para defesa", seletor: '[data-tut="intimar_reu"]', texto: "Clique em \"Intimar o(s) réu(s)\" e confirme. O timbrado é gerado e anexado automaticamente. O réu apresenta a defesa, que aparece na linha do tempo." },
-        { id: "intimou_acusador", titulo: "Intimar o autor para debater a defesa", seletor: '[data-tut="intimar_acusador"]', texto: "Releia a defesa do réu na linha do tempo. Depois clique em \"Intimar o autor\" para que ele debata a defesa apresentada." },
-        { id: "sentenca", titulo: "Sentença", seletor: '[data-tut="escrever"]', texto: "Antes de decidir, revise os andamentos anteriores: a denúncia, a defesa e a manifestação do autor. Depois redija a sentença seguindo o roteiro abaixo." },
-        { id: "concluir", titulo: "Enviar e concluir", seletor: null, texto: "A sentença foi enviada com o timbrado. Confira o documento na linha do tempo e conclua a simulação para registrar o seu aproveitamento." },
+        { id: "analisou", titulo: "Análise da denúncia e das provas", seletor: '[data-tut="anexo-acusacao"]', texto: "O processo chegou e foi distribuído a você (veja \"Distribuição\" na linha do tempo). Não há confirmação de recebimento: dê andamento. Comece lendo a denúncia: clique em \"Denúncia em PDF\", destacado abaixo, na área \"Provas e documentos da denúncia\". Ao abrir o documento, a análise fica registrada." },
+        { id: "intimou_reu", titulo: "Intimar o réu para defesa", seletor: '[data-tut="intimar_reu"]', texto: "Dê andamento: no quadro \"Movimentar o processo\", clique em \"Intimar o(s) réu(s)\" e confirme. O documento é gerado no timbrado da corregedoria e o réu responde na linha do tempo." },
+        { id: "intimou_acusador", titulo: "Intimar o autor para debater a defesa", seletor: '[data-tut="intimar_acusador"]', texto: "Leia a defesa do réu na linha do tempo. Depois, no quadro \"Movimentar o processo\", clique em \"Intimar o autor\" e confirme, para que ele debata a defesa. A manifestação aparece na linha do tempo." },
+        { id: "sentenca", titulo: "Sentença", seletor: '[data-tut="escrever"]', texto: "Revise os andamentos anteriores: a denúncia, a defesa e a manifestação do autor. Depois, no quadro \"Movimentar o processo\", clique em \"✍️ Escrever manualmente\" e redija a sentença seguindo o roteiro abaixo." },
+        { id: "concluir", titulo: "Enviar e concluir", seletor: null, texto: "A sentença foi enviada no timbrado da corregedoria e o processo foi encerrado. Confira o documento na linha do tempo e clique em \"Concluir simulação\" para registrar o seu aproveitamento e voltar ao processo seletivo." },
       ];
       const SIM_ROTEIRO = [
         ["Relatório", "resuma a denúncia, as partes e a data dos fatos."],
@@ -6694,10 +6693,9 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         "Volte a este painel e conclua a simulação.",
       ];
       const SIM_CRITERIOS = {
-        recebeu: ["Recebimento da denúncia", 10],
         analisou: ["Análise de documentos e provas", 15],
-        intimou_reu: ["Intimação do réu", 15],
-        intimou_acusador: ["Intimação do autor", 15],
+        intimou_reu: ["Intimação do réu", 20],
+        intimou_acusador: ["Intimação do autor", 20],
         sentenca: ["Sentença enviada na ordem certa", 25],
         texto: ["Sentença desenvolvida (400+ caracteres)", 5],
         defesa: ["Sentença menciona a defesa", 5],
@@ -6779,7 +6777,6 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
           if (anexo) {
             if (anexo[1] === "a1") {
               if (!bloqueado) {
-                if (!feito("recebeu")) recusar("analisou", "Confirme antes o recebimento da denúncia.");
                 if (!feito("analisou")) registrar("analisou", true);
               }
               return { nome: "Denuncia-simulacao.pdf", mime: "application/pdf", conteudo_base64: timbradoBase64(simMontarProcesso(sim), "Denúncia", SIM_DENUNCIA, sim.acusador.nome, "São Paulo", "corregedor") };
@@ -6796,7 +6793,6 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
             if (bloqueado) throw new Error(modoLeitura ? "Simulação concluída: somente leitura." : "Esta simulação já foi concluída.");
             if (sim.encerrado) throw new Error("Este processo já foi encerrado pela sentença.");
             if (corpo.modelo === "intimar_reu") {
-              if (!feito("recebeu")) recusar("intimou_reu", "Confirme antes o recebimento da denúncia.");
               if (!feito("analisou")) recusar("intimou_reu", "Analise a denúncia e as provas antes de intimar o réu.");
               if (feito("intimou_reu")) recusar("intimou_reu", "O réu já foi intimado nesta simulação.");
               const mov = addMov({ tipo: "intimacao", titulo: "Intimação do réu", corpo: `Fica intimado(a) o réu ${sim.reu.nome} para apresentar defesa sobre a denúncia deste processo, no prazo de 12 horas, a contar do recebimento desta intimação, sob pena de revelia.`, prazo_ate: simPrazo12() });
@@ -6888,7 +6884,6 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
           return () => { clearInterval(id); window.removeEventListener("resize", medir); };
         }, [seletor, estado?.movs?.length]);
 
-        const recebeu = () => { if (store.current && !store.current.concluida && !feito("recebeu")) registrar("recebeu", true); };
         const verAndamentos = () => { const el = document.querySelector('[data-tut="linha-tempo"]'); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); };
         const sair = async () => { const ok = await salvarAgora(); if (ok && aoSair) aoSair(); };
         const concluir = async () => {
@@ -6959,7 +6954,6 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
               </div>
             )}
             <div className="flex flex-wrap gap-2">
-              {passo.id === "recebeu" && <button type="button" onClick={recebeu} className={procBotao}>✓ Confirmar recebimento da denúncia</button>}
               {passo.id === "concluir" && <button type="button" disabled={ocupado} onClick={concluir} className={procBotao}>{corrCarregando(ocupado, "✓ Concluir simulação", "Concluindo…")}</button>}
               <button type="button" onClick={verAndamentos} className={procBotaoSec}>📜 Ver andamentos anteriores</button>
               <button type="button" disabled={ocupado} onClick={sair} className={procBotaoSec}>Sair e continuar depois</button>
