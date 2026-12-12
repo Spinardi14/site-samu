@@ -6754,6 +6754,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         const [avaliarAberto, setAvaliarAberto] = useState(true);
         const [contagem, setContagem] = useState(null);
         const [guiaPresa, setGuiaPresa] = useState(false);
+        const [barraMin, setBarraMin] = useState(false);
         const store = useRef(null);
         const timer = useRef(null);
         const autoRef = useRef(false);
@@ -6786,7 +6787,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         };
 
         // Servidor simulado: responde às mesmas rotas do processo real, sem Discord e sem gravar processo.
-        const simChamar = async (caminho, opcoes = {}) => {
+        const simChamarBase = async (caminho, opcoes = {}) => {
           const sim = store.current;
           if (!sim) throw new Error("A simulação ainda está carregando.");
           const metodo = String(opcoes.method || "GET").toUpperCase();
@@ -6861,6 +6862,13 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
           if (/\/distribuir$/.test(caminho)) throw new Error("Nesta simulação, o processo já está distribuído a você.");
           if (/\/resposta$/.test(caminho)) throw new Error("Nesta simulação, as respostas das partes são geradas automaticamente.");
           throw new Error("Ação indisponível na simulação.");
+        };
+        // Mostra no painel do passo a passo o motivo de uma recusa (ex.: sentença com menos de 400 caracteres).
+        const simChamar = async (caminho, opcoes = {}) => {
+          const mov = /\/movimento$/.test(caminho);
+          if (mov) setErro("");
+          try { return await simChamarBase(caminho, opcoes); }
+          catch (err) { if (mov) { setErro(err.message); setBarraMin(false); } throw err; }
         };
 
         useEffect(() => {
@@ -7022,7 +7030,14 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         );
         const barraGuia = emGuia && (
           <div className="fixed inset-x-0 bottom-0 z-[70] px-3 pb-3 sm:px-6">
-            <div className="mx-auto max-h-[48vh] max-w-3xl overflow-y-auto rounded-2xl border corr-borda corr-card p-4 shadow-2xl">
+            {barraMin ? (
+              <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 rounded-2xl border corr-borda corr-card px-4 py-3 shadow-2xl">
+                <span className="min-w-0 truncate text-sm font-semibold corr-t1">Passo {idxPasso + 1} de {SIM_PASSOS.length} · {passo.titulo}</span>
+                <button type="button" onClick={() => setBarraMin(false)} className={procBotaoSec}>Mostrar guia</button>
+              </div>
+            ) : (
+            <div className="mx-auto max-h-[34vh] max-w-3xl overflow-y-auto rounded-2xl border corr-borda corr-card p-4 shadow-2xl">
+              <div className="flex justify-end"><button type="button" onClick={() => setBarraMin(true)} className="text-xs font-semibold corr-t3 hover:underline">▾ Recolher guia</button></div>
               <ol className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
                 {SIM_PASSOS.map((p, i) => {
                   const ok = passoConcluido(p);
@@ -7050,6 +7065,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
               {(passo.id !== "sentenca" || alvo?.auto) && <p className="mt-2 text-xs corr-t3">Se você não clicar, o sistema clica por você, mas o passo feito assim vale menos no aproveitamento. O progresso fica salvo.</p>}
               {erro && <p className="mt-2 rounded-xl border px-3 py-2 text-sm corr-alerta">{erro}</p>}
             </div>
+            )}
           </div>
         );
 
