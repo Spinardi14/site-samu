@@ -6138,45 +6138,60 @@ html body .corr-root.corr-noturno .corr-borda{border-color:#2a3140}
       };
 
       const ProcessoSeletivoCorregedor = ({ chamar, analise, recarregar, ocupado, setOcupado, setErro }) => {
-        const concluirProvaCall = async (discordId) => {
+        const executarAcao = async (caminho, confirmacao) => {
+          if (confirmacao && !window.confirm(confirmacao)) return;
           setErro(""); setOcupado(true);
-          try { await chamar(`/portal/selecao/candidatos/${discordId}/prova-call/concluir`, { method: "POST" }); await recarregar(); }
+          try { await chamar(caminho, { method: "POST" }); await recarregar(); }
           catch (err) { setErro(err.message); } finally { setOcupado(false); }
         };
         if (!analise.inscritos.length) return <p className="text-sm corr-t3">Nenhum candidato inscrito ainda.</p>;
         return (
           <div className="space-y-4">
-            {analise.inscritos.map((i) => (
-              <div key={i.discord_id} className="rounded-xl border corr-borda corr-card p-5">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <div className="font-bold corr-t1">{i.nome || i.discord_id}</div>
-                    <div className="text-xs corr-t3">Fase atual: {i.fase_atual} · {i.concluidas}/{i.total} etapas · Média: {i.nota_media == null ? "—" : `${i.nota_media.toFixed(1)}%`}</div>
-                  </div>
-                  {i.pode_concluir_prova_call && <button type="button" disabled={ocupado} onClick={() => concluirProvaCall(i.discord_id)} className={procBotao}>Concluir prova em call</button>}
-                </div>
-                <ul className="mt-3 space-y-1 text-sm corr-t2">
-                  {i.etapas.map((e) => (
-                    <li key={e.ordem}>{e.concluido_em ? "✓" : "○"} {e.titulo}{e.nota != null ? ` · ${Number(e.nota).toFixed(1)}%` : ""}</li>
-                  ))}
-                </ul>
-                {i.provas.map((p) => (
-                  <details key={p.etapa_ordem} className="mt-3 rounded-xl border corr-borda p-3">
-                    <summary className="cursor-pointer text-sm font-semibold corr-t1">{p.titulo} · {p.enviado_em ? `${p.percentual == null ? "dissertativa" : `${p.percentual}%`}` : "não enviada"}</summary>
-                    <div className="mt-3 space-y-3">
-                      {p.itens.map((it, idx) => (
-                        <div key={idx} className="text-sm">
-                          <div className="font-medium corr-t1">{idx + 1}. {it.enunciado}</div>
-                          {it.tipo === "dissertativa"
-                            ? <p className="mt-1 whitespace-pre-wrap corr-t2">{it.resposta || "—"}</p>
-                            : <p className="mt-1 corr-t2">Resposta: {it.resposta || "—"} · {it.acertou ? "✓ correta" : `✗ correta: ${it.correta}`}</p>}
-                        </div>
-                      ))}
+            {analise.inscritos.map((i) => {
+              const provaCallOk = Boolean(i.etapas.find((e) => e.tipo === "prova_call")?.concluido_em);
+              const situacao = i.status === "aprovado" ? "Aprovado(a)" : i.status === "reprovado" ? "Reprovado(a)" : "Em andamento";
+              const cor = i.status === "aprovado" ? "text-emerald-600" : i.status === "reprovado" ? "text-rose-700" : "corr-t3";
+              return (
+                <div key={i.discord_id} className="rounded-xl border corr-borda corr-card p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <div className="font-bold corr-t1">{i.nome || i.discord_id} <span className={`ml-2 text-xs font-semibold ${cor}`}>{situacao}</span></div>
+                      <div className="text-xs corr-t3">Fase atual: {i.fase_atual} · {i.concluidas}/{i.total} etapas · Média: {i.nota_media == null ? "—" : `${i.nota_media.toFixed(1)}%`}</div>
                     </div>
-                  </details>
-                ))}
-              </div>
-            ))}
+                    <div className="flex flex-wrap gap-2">
+                      {i.pode_concluir_prova_call && <button type="button" disabled={ocupado} onClick={() => executarAcao(`/portal/selecao/candidatos/${i.discord_id}/prova-call/concluir`)} className={procBotao}>Concluir prova em call</button>}
+                      {i.status === "em_andamento" && (
+                        <>
+                          <button type="button" disabled={ocupado || !provaCallOk} title={provaCallOk ? "" : "Conclua a prova em call antes de aprovar"} onClick={() => executarAcao(`/portal/selecao/candidatos/${i.discord_id}/decisao`, `Aprovar ${i.nome || "este candidato"} na Corregedoria? Ele receberá o cargo de corregedor e o anúncio será publicado.`)} className={procBotao}>Aprovar</button>
+                          <button type="button" disabled={ocupado} onClick={() => executarAcao(`/portal/selecao/candidatos/${i.discord_id}/decisao`, `Reprovar ${i.nome || "este candidato"}?`)} className={procBotaoSec}>Reprovar</button>
+                        </>
+                      )}
+                      {i.status !== "aprovado" && <button type="button" disabled={ocupado} onClick={() => executarAcao(`/portal/selecao/candidatos/${i.discord_id}/excluir`, `Excluir a candidatura de ${i.nome || "este candidato"}? Ele poderá enviar outra.`)} className={`${procBotaoSec} text-rose-700`}>Excluir candidatura</button>}
+                    </div>
+                  </div>
+                  <ul className="mt-3 space-y-1 text-sm corr-t2">
+                    {i.etapas.map((e) => (
+                      <li key={e.ordem}>{e.concluido_em ? "✓" : "○"} {e.titulo}{e.nota != null ? ` · ${Number(e.nota).toFixed(1)}%` : ""}</li>
+                    ))}
+                  </ul>
+                  {i.provas.map((p) => (
+                    <details key={p.etapa_ordem} className="mt-3 rounded-xl border corr-borda p-3">
+                      <summary className="cursor-pointer text-sm font-semibold corr-t1">{p.titulo} · {p.enviado_em ? `${p.percentual == null ? "dissertativa" : `${p.percentual}%`}` : "não enviada"}</summary>
+                      <div className="mt-3 space-y-3">
+                        {p.itens.map((it, idx) => (
+                          <div key={idx} className="text-sm">
+                            <div className="font-medium corr-t1">{idx + 1}. {it.enunciado}</div>
+                            {it.tipo === "dissertativa"
+                              ? <p className="mt-1 whitespace-pre-wrap corr-t2">{it.resposta || "—"}</p>
+                              : <p className="mt-1 corr-t2">Resposta: {it.resposta || "—"} · {it.acertou ? "✓ correta" : `✗ correta: ${it.correta}`}</p>}
+                          </div>
+                        ))}
+                      </div>
+                    </details>
+                  ))}
+                </div>
+              );
+            })}
           </div>
         );
       };
@@ -6227,6 +6242,18 @@ html body .corr-root.corr-noturno .corr-borda{border-color:#2a3140}
                 </div>
               )}
             </div>
+            {visao === "candidato" && dados.status === "aprovado" && (
+              <div className="rounded-2xl border-2 border-emerald-500 corr-card p-5">
+                <div className="font-bold text-emerald-600">Você foi aprovado(a) na Corregedoria!</div>
+                <p className="mt-1 text-sm corr-t2">Bem-vindo(a) à equipe. Os próximos passos de integração serão passados pelos corregedores.</p>
+              </div>
+            )}
+            {visao === "candidato" && dados.status === "reprovado" && (
+              <div className="rounded-2xl border corr-borda corr-card p-5">
+                <div className="font-bold text-rose-700">Resultado: não aprovado(a) nesta seleção.</div>
+                <p className="mt-1 text-sm corr-t2">Agradecemos a sua participação.</p>
+              </div>
+            )}
             {visao === "candidato" && (
               <div className="space-y-3">
                 {dados.etapas.map((e) => {
