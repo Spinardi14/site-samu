@@ -6000,7 +6000,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
                       </div>
                       <p className={`mt-2 rounded-lg border px-3 py-2 text-xs ${opcaoManual.tipo === "sentenca" ? "corr-alerta" : "corr-info"}`}>{opcaoManual.detalhe}</p>
                     </div>
-                    <div data-tut="papel" className="corr-papel mx-auto max-w-[760px] rounded-sm border border-slate-300 bg-white p-10 text-slate-900 shadow-md" style={{ fontFamily: "'Times New Roman', Times, serif" }}>
+                    <div data-tut="papel" className="corr-papel mx-auto max-w-[760px] rounded-sm border border-slate-300 bg-white p-4 text-slate-900 shadow-md sm:p-10" style={{ fontFamily: "'Times New Roman', Times, serif" }}>
                       <div className="flex flex-wrap items-center gap-3 border-b border-slate-200 pb-3 text-sm">
                         <span>Local:</span>
                         <input className="w-40 border-0 border-b border-slate-300 text-sm outline-none" value={local} onChange={(e) => setLocal(e.target.value)} maxLength={60} />
@@ -6009,11 +6009,14 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
                         <span className="text-base font-bold">{opcaoManual.titulo}</span>
                         <input className="flex-1 border-0 text-base outline-none" placeholder="— complemento do título (opcional)" value={complemento} onChange={(e) => setComplemento(e.target.value)} maxLength={120} />
                       </div>
-                      <textarea className="mt-4 min-h-[360px] w-full resize-y border-0 text-[15px] leading-7 outline-none" placeholder="Escreva aqui o texto do documento…" value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={20000} />
+                      <textarea className="mt-4 min-h-[260px] w-full resize-y border-0 text-[15px] leading-7 outline-none sm:min-h-[360px]" placeholder="Escreva aqui o texto do documento…" value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={20000} />
                     </div>
+                    {processo.id === "simulacao" && opcaoManual.tipo === "sentenca" && (
+                      <div className={`rounded-xl border-2 px-4 py-2 text-sm font-bold ${texto.trim().length >= 400 ? "corr-ok" : "corr-pend"}`}>{texto.trim().length >= 400 ? "✓" : "⚠️"} Mínimo de 400 caracteres na sentença: {texto.trim().length} de 400</div>
+                    )}
                     <div className="flex flex-wrap gap-2">
                       <button type="button" disabled={Boolean(ocupado) || !texto.trim()} onClick={() => gerarTimbradoPdf(processo, tituloFinal, texto, processo.corregedor?.nome, local, "corregedor")} className={procBotaoSec}>Baixar prévia do timbrado (PDF)</button>
-                      <button type="button" disabled={Boolean(ocupado) || !texto.trim()} data-tut="enviar-manual" onClick={enviarManual} className={procBotao}>{corrCarregando(ocupado === "manual", opcaoManual.tipo === "sentenca" ? "Proferir sentença" : "Enviar no papel timbrado", "Enviando…")}</button>
+                      <button type="button" disabled={Boolean(ocupado) || !texto.trim() || (processo.id === "simulacao" && opcaoManual.tipo === "sentenca" && texto.trim().length < 400)} data-tut="enviar-manual" onClick={enviarManual} className={procBotao}>{corrCarregando(ocupado === "manual", opcaoManual.tipo === "sentenca" ? "Proferir sentença" : "Enviar no papel timbrado", "Enviando…")}</button>
                     </div>
                   </div>
                 )}
@@ -6663,8 +6666,36 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         "Onde? Base administrativa do SAMU, nas dependências do setor de coordenação.",
         "Quem estava presente? Diretor Robson (apontado como responsável pela conduta); Coordenador Rafael Mendes (membro diretamente atingido); Subdiretor Marcos Almeida (presente durante parte da discussão); dois integrantes da equipe operacional (testemunhas).",
       ].join("\n");
-      const SIM_DEFESA = "Nego que tenha agido com abuso de autoridade. A conversa na base tratou da escala de serviço e de uma divergência operacional, conduzida pela gestão dentro das atribuições do cargo. Reconheço que o tom ficou mais alto do que o adequado. Não houve ameaça de desligamento nem decisão de afastamento: orientei o coordenador a seguir a escala definida e a registrar eventuais discordâncias pelos meios administrativos. Peço que a acusação seja julgada improcedente ou, subsidiariamente, que se considere apenas uma advertência verbal.";
-      const SIM_MANIFESTACAO = "Reafirmo os fatos narrados na denúncia. A conversa ocorreu com outros integrantes presentes e o tom foi público e depreciativo. Ao pedir reserva, fui ignorado. Houve menção a promoções e a desligamento caso eu não cumprisse ordens sem questionar, o que não encontra respaldo em nenhum procedimento. Solicito que as testemunhas sejam ouvidas e que a conduta seja apurada à luz do Regimento.";
+      const SIM_DEFESA = [
+        "DEFESA DO REU",
+        "Processo: SIMULACAO 001/2026 - Abuso de autoridade simulado",
+        "Reu: Diretor Robson (simulacao)",
+        "",
+        "1. DOS FATOS. O reu foi intimado a se defender da denuncia de abuso de autoridade. Nega que tenha agido com abuso. No dia 10/12/2026, por volta das 20h35, houve uma conversa na base administrativa sobre a escala de servico e a distribuicao das atividades operacionais, conduzida pela gestao dentro das atribuicoes do cargo de Diretor.",
+        "",
+        "2. DO TOM DA CONVERSA. O reu reconhece que o tom de voz ficou mais alto do que o adequado, o que lamenta. Isso, porem, nao configura abuso de autoridade: foi um desentendimento operacional, sem agressao, sem xingamento e sem a intencao de humilhar o coordenador.",
+        "",
+        "3. DAS SUPOSTAS AMEACAS. O reu nega ter ameacado desligar o coordenador, impedir promocoes ou afasta-lo da funcao. Orientou apenas que a escala definida fosse cumprida e que eventuais discordancias fossem registradas pelos meios administrativos. A denuncia nao apresenta documento, mensagem ou gravacao que comprove as ameacas.",
+        "",
+        "4. DO PEDIDO. Diante do exposto, o reu pede que a acusacao seja julgada IMPROCEDENTE. Subsidiariamente, caso se entenda que houve excesso no tom, pede que seja aplicada somente advertencia verbal, por ser medida proporcional e sem antecedentes.",
+        "",
+        "Nestes termos, pede deferimento.",
+        "Diretor Robson (simulacao)",
+      ].join("\n");
+      const SIM_MANIFESTACAO = [
+        "MANIFESTACAO DO AUTOR SOBRE A DEFESA",
+        "Processo: SIMULACAO 001/2026 - Abuso de autoridade simulado",
+        "",
+        "1. O autor reafirma integralmente os fatos narrados na denuncia. A conversa ocorreu na base administrativa, na presenca de outros integrantes da equipe, e o tom foi publico e depreciativo, com expressoes que colocaram em duvida a capacidade profissional do coordenador.",
+        "",
+        "2. A propria defesa admite que o tom de voz foi inadequado. Isso confirma parte relevante da denuncia: houve constrangimento publico de um subordinado, que pediu que o assunto fosse tratado de forma reservada e foi ignorado.",
+        "",
+        "3. A defesa nega as ameacas, mas nao apresenta qualquer procedimento administrativo que justificasse a ordem para o coordenador deixar suas atividades imediatamente. As mencoes a promocoes e a desligamento caso as ordens nao fossem cumpridas sem questionamento nao encontram respaldo em nenhuma norma.",
+        "",
+        "4. O autor pede que as testemunhas presentes (o Subdiretor Marcos Almeida e dois integrantes da equipe operacional) sejam consideradas, que a defesa seja rejeitada e que a conduta seja apurada a luz do Regimento Interno, com a PROCEDENCIA da acusacao.",
+        "",
+        "Nestes termos, pede deferimento.",
+      ].join("\n");
       const SIM_SENTENCA_REFERENCIA = [
         "RELATÓRIO. Trata-se de processo instaurado para apurar possível abuso de autoridade hierárquica atribuído ao Diretor Robson (simulação), supostamente praticado em 10/12/2026, às 20h35, na base administrativa do SAMU, contra o Coordenador Rafael Mendes.",
         "ANÁLISE DAS PROVAS. A denúncia descreve a abordagem pública, o tom elevado e as ameaças de retirada de função, de impedimento de promoções e de desligamento. As testemunhas confirmam a data, o local e a exposição pública. A defesa nega ameaça de desligamento e reconhece apenas a elevação do tom. A manifestação do autor reafirma os fatos e informa que não havia procedimento administrativo que justificasse as determinações.",
@@ -6675,6 +6706,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         { id: "recebeu", curto: "Receber a denúncia", titulo: "Receber a denúncia", seletor: '[data-tut="anexo-acusacao"]', texto: "O processo foi distribuído a você, que é o corregedor responsável. Não há nada a confirmar: basta abrir e ler a denúncia. Clique em “Denúncia em PDF”, no quadro de provas e documentos." },
         { id: "intimou_reu", curto: "Intimar o réu", titulo: "Intimar o réu para a defesa", seletor: '[data-tut="intimar_reu"]', texto: "No quadro “Movimentar o processo”, clique em “Intimar o(s) réu(s)” e confirme. O timbrado é anexado automaticamente e o réu apresenta a defesa na linha do tempo." },
         { id: "intimou_acusador", curto: "Intimar o autor", titulo: "Intimar o autor para debater a defesa", seletor: '[data-tut="intimar_acusador"]', texto: "Leia a defesa do réu na linha do tempo. Depois clique em “Intimar o autor” e confirme, para que ele se manifeste sobre a defesa apresentada." },
+        { id: "analisou", curto: "Analisar o processo", titulo: "Analisar o processo por completo", seletor: '[data-tut="processo-completo"]', texto: "Antes de sentenciar, leia todas as movimentações: a denúncia, a intimação e a defesa do réu, a intimação e a manifestação do autor. Role a tela e abra os documentos (PDF) se quiser. Quando terminar a análise, clique em “Concluir análise”." },
         { id: "sentenca", curto: "Sentenciar", titulo: "Sentença", seletor: null, texto: "" },
         { id: "avaliar", curto: "Avaliar e concluir", titulo: "Avaliar o processo e concluir", seletor: null, texto: "O processo foi sentenciado e arquivado. Confira a linha do tempo, avalie o processo e conclua a simulação." },
       ];
@@ -6685,9 +6717,10 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         ["Dispositivo", "diga a decisão (procedente, improcedente ou parcialmente procedente) e as providências."],
       ];
       const SIM_CRITERIOS = {
-        recebeu: ["Recebimento da denúncia", 15],
-        intimou_reu: ["Intimação do réu", 20],
-        intimou_acusador: ["Intimação do autor", 20],
+        recebeu: ["Recebimento da denúncia", 10],
+        intimou_reu: ["Intimação do réu", 15],
+        intimou_acusador: ["Intimação do autor", 15],
+        analisou: ["Análise do processo completo", 15],
         sentenca: ["Sentença enviada na ordem certa", 25],
         texto: ["Sentença desenvolvida (400+ caracteres)", 5],
         defesa: ["Sentença menciona a defesa", 5],
@@ -6698,12 +6731,12 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
       // Em cada momento do passo "Sentença", diz o que a pessoa precisa clicar (ou escrever) agora.
       const simAlvoSentenca = () => {
         const tipo = document.querySelector('[data-tut="tipo-sentenca"]');
-        if (!tipo) return { sub: "abrir", seletor: '[data-tut="escrever"]', auto: true, dica: "Clique em “✍️ Escrever manualmente” para abrir o papel timbrado." };
-        if (!/(^|\s)bg-\[#7f1d2d\]/.test(tipo.className)) return { sub: "tipo", seletor: '[data-tut="tipo-sentenca"]', auto: true, dica: "Escolha o tipo de documento “Sentença”." };
+        if (!tipo) return { sub: "abrir", seletor: '[data-tut="escrever"]', auto: false, dica: "Clique em “✍️ Escrever manualmente” para abrir o papel timbrado." };
+        if (!/(^|\s)bg-\[#7f1d2d\]/.test(tipo.className)) return { sub: "tipo", seletor: '[data-tut="tipo-sentenca"]', auto: false, dica: "Escolha o tipo de documento “Sentença”." };
         const ta = document.querySelector('[data-tut="papel"] textarea');
         const tam = (ta?.value || "").trim().length;
-        if (tam < 400) return { sub: "escrever", seletor: '[data-tut="papel"]', auto: false, dica: `Escreva a sentença no papel, com as suas palavras (${tam} de 400 caracteres no mínimo). Use o roteiro abaixo.` };
-        return { sub: "enviar", seletor: '[data-tut="enviar-manual"]', auto: false, dica: "Clique em “Proferir sentença” e confirme. O timbrado é anexado automaticamente." };
+        if (tam < 400) return { sub: "escrever", seletor: '[data-tut="papel"]', auto: false, tam, dica: `Escreva a sentença no papel, com as suas palavras. Use o roteiro abaixo.` };
+        return { sub: "enviar", seletor: '[data-tut="enviar-manual"]', auto: false, tam, dica: "Clique em “Proferir sentença” e confirme. O timbrado é anexado automaticamente." };
       };
       const simMovimentosIniciais = (corregedor) => {
         const agora = Date.now();
@@ -6736,6 +6769,19 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
       });
       const simSnapshot = (sim) => ({ acusador: sim.acusador, reu: sim.reu, corregedor: sim.corregedor, encerrado: sim.encerrado, movs: sim.movs, avaliacao: sim.avaliacao || null });
       const simPrazo12 = () => new Date(Date.now() + 12 * 3600 * 1000).toISOString();
+      // PDF em branco (sem timbrado), como um documento que a parte anexaria.
+      const simPdfBranco = (texto) => {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: "mm", format: "a4" });
+        doc.setFont("times", "normal"); doc.setFontSize(12);
+        let y = 25;
+        String(texto).split("\n").forEach((par, idx) => {
+          const linhas = par ? doc.splitTextToSize(par, 170) : [""];
+          linhas.forEach((l) => { if (y > 275) { doc.addPage(); y = 25; } if (idx === 0) doc.setFont("times", "bold"); else doc.setFont("times", "normal"); doc.text(l, 20, y); y += 7; });
+        });
+        return doc.output("datauristring").split(",")[1];
+      };
+      const simAnexoResposta = (mov, nome) => ({ id: `r${mov.id}`, categoria: "resposta", nome, mime: "application/pdf" });
       const simAnexoTimbrado = (mov) => ({ id: `t${mov.id}`, categoria: "timbrado", nome: `${mov.titulo}.pdf`, mime: "application/pdf" });
       // Avisa a página do portal (outra guia) que a simulação mudou, para ela se atualizar.
       const simAvisarPortal = () => { try { localStorage.setItem("samu_simproc_evento", String(Date.now())); } catch {} };
@@ -6755,6 +6801,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         const [contagem, setContagem] = useState(null);
         const [guiaPresa, setGuiaPresa] = useState(false);
         const [barraMin, setBarraMin] = useState(false);
+        const [revisando, setRevisando] = useState(false);
         const store = useRef(null);
         const timer = useRef(null);
         const autoRef = useRef(false);
@@ -6801,9 +6848,10 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
               if (!bloqueado && !feito("recebeu")) registrar("recebeu", true);
               return { nome: "Denuncia-simulacao.pdf", mime: "application/pdf", conteudo_base64: timbradoBase64(simMontarProcesso(sim), "Denúncia", SIM_DENUNCIA, sim.acusador.nome, "São Paulo", "corregedor") };
             }
-            const mid = Number(anexo[1].replace(/^t/, ""));
+            const mid = Number(anexo[1].replace(/^[tr]/, ""));
             const mov = sim.movs.find((m) => m.id === mid);
             if (!mov) throw new Error("Documento não encontrado.");
+            if (/^r/.test(anexo[1])) return { nome: mov.anexos?.[0]?.nome || "Documento.pdf", mime: "application/pdf", conteudo_base64: simPdfBranco(mov.pdfTexto || (mov.papel === "reu" ? SIM_DEFESA : SIM_MANIFESTACAO)) };
             const papelDoc = mov.papel === "reu" || mov.papel === "acusador" ? mov.papel : "corregedor";
             const assinanteDoc = papelDoc === "corregedor" ? sim.corregedor.nome : (mov.autor_nome || sim.reu.nome);
             const pdf = sim.pdfs[mid] || timbradoBase64(simMontarProcesso(sim), mov.titulo, mov.corpo, assinanteDoc, "São Paulo", papelDoc);
@@ -6817,8 +6865,9 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
               if (feito("intimou_reu")) recusar("intimou_reu", "O réu já foi intimado nesta simulação.");
               const mov = addMov({ tipo: "intimacao", titulo: "Intimação do réu", corpo: `Fica intimado(a) o réu ${sim.reu.nome} para apresentar defesa sobre a denúncia deste processo, no prazo de 12 horas, a contar do recebimento desta intimação, sob pena de revelia.`, prazo_ate: simPrazo12() });
               mov.anexos = [simAnexoTimbrado(mov)];
-              const defesa = addMov({ tipo: "peticao", papel: "reu", autor_nome: sim.reu.nome, titulo: "Resposta do réu (simulação)", corpo: SIM_DEFESA });
-              defesa.anexos = [simAnexoTimbrado(defesa)];
+              const defesa = addMov({ tipo: "peticao", papel: "reu", autor_nome: sim.reu.nome, titulo: "Resposta do réu (simulação)", corpo: "O réu apresentou a defesa em documento PDF, anexo a esta movimentação (Defesa-do-reu.pdf)." });
+              defesa.pdfTexto = SIM_DEFESA;
+              defesa.anexos = [simAnexoResposta(defesa, "Defesa-do-reu.pdf")];
               registrar("intimou_reu", true);
               return { sucesso: true, movimento: mov, encerrado: false };
             }
@@ -6827,14 +6876,16 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
               if (feito("intimou_acusador")) recusar("intimou_acusador", "O autor já foi intimado nesta simulação.");
               const mov = addMov({ tipo: "intimacao", titulo: "Intimação do autor", corpo: `Fica intimado(a) o autor ${sim.acusador.nome} para manifestar-se sobre a defesa apresentada pelo réu, no prazo de 12 horas, a contar do recebimento desta intimação, sob pena de arquivamento.`, prazo_ate: simPrazo12() });
               mov.anexos = [simAnexoTimbrado(mov)];
-              const manifestacao = addMov({ tipo: "peticao", papel: "acusador", autor_nome: sim.acusador.nome, titulo: "Manifestação do autor (simulação)", corpo: SIM_MANIFESTACAO });
-              manifestacao.anexos = [simAnexoTimbrado(manifestacao)];
+              const manifestacao = addMov({ tipo: "peticao", papel: "acusador", autor_nome: sim.acusador.nome, titulo: "Manifestação do autor (simulação)", corpo: "O autor apresentou a manifestação sobre a defesa em documento PDF, anexo a esta movimentação (Manifestacao-do-autor.pdf)." });
+              manifestacao.pdfTexto = SIM_MANIFESTACAO;
+              manifestacao.anexos = [simAnexoResposta(manifestacao, "Manifestacao-do-autor.pdf")];
               registrar("intimou_acusador", true);
               return { sucesso: true, movimento: mov, encerrado: false };
             }
             if (corpo.modelo) throw new Error("Nesta simulação, use as intimações indicadas no passo a passo.");
             if (corpo.tipo === "sentenca") {
               if (!feito("intimou_acusador")) recusar("sentenca", "Antes da sentença, intime o autor para debater a defesa.");
+              if (!feito("analisou")) recusar("sentenca", "Antes da sentença, analise o processo por completo e clique em “Concluir análise” no guia.");
               const texto = String(corpo.corpo || "").trim();
               if (texto.length < 400) throw new Error("A sentença precisa ter pelo menos 400 caracteres.");
               const titulo = /^senten/i.test(corpo.titulo || "") ? corpo.titulo : "Sentença";
@@ -6903,11 +6954,11 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
           if (!emGuia) { setAlvo(null); setRect(null); return undefined; }
           let ultimo = "";
           const medir = () => {
-            const a = passo.id === "sentenca" ? simAlvoSentenca() : { sub: passo.id, seletor: passo.seletor, auto: true, dica: passo.texto };
+            const a = revisando ? { sub: "revisao", seletor: '[data-tut="processo-completo"]', auto: false, dica: "Você está revendo o processo completo. Leia à vontade e, quando terminar, volte para a sentença." } : passo.id === "sentenca" ? simAlvoSentenca() : { sub: passo.id, seletor: passo.seletor, auto: true, dica: passo.texto };
             setAlvo((p) => (p && p.sub === a.sub && p.dica === a.dica && p.seletor === a.seletor ? p : a));
             const el = a.seletor ? document.querySelector(a.seletor) : null;
             if (!el) { setRect(null); return; }
-            if (ultimo !== a.sub) { ultimo = a.sub; setFoco(true); el.scrollIntoView({ behavior: "smooth", block: "center" }); }
+            if (ultimo !== a.sub) { ultimo = a.sub; setFoco(true); el.scrollIntoView({ behavior: "smooth", block: a.sub === "analisou" || a.sub === "revisao" ? "start" : "center" }); }
             const r = el.getBoundingClientRect();
             setRect((p) => (p && Math.abs(p.top - r.top) < 0.5 && Math.abs(p.left - r.left) < 0.5 && Math.abs(p.width - r.width) < 0.5 && Math.abs(p.height - r.height) < 0.5 ? p : { top: r.top, left: r.left, width: r.width, height: r.height }));
           };
@@ -6916,8 +6967,14 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
           window.addEventListener("resize", medir);
           window.addEventListener("scroll", medir, true);
           return () => { clearInterval(id); window.removeEventListener("resize", medir); window.removeEventListener("scroll", medir, true); };
-        }, [passo?.id, emGuia, versao]);
+        }, [passo?.id, emGuia, versao, revisando]);
 
+        // No celular, o teclado ocupa a tela: ao digitar a sentença, o guia se recolhe sozinho.
+        useEffect(() => {
+          const aoFocar = (ev) => { if (window.innerWidth < 640 && ev.target?.matches?.('[data-tut="papel"] textarea')) setBarraMin(true); };
+          document.addEventListener("focusin", aoFocar);
+          return () => document.removeEventListener("focusin", aoFocar);
+        }, []);
         const fecharGuia = () => {
           simAvisarPortal();
           try { window.close(); } catch {}
@@ -6964,6 +7021,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
           }
           if (passo.id === "sentenca" && alvo?.auto && alvo.seletor) { const el = document.querySelector(alvo.seletor); if (el) el.click(); }
         };
+        const concluirAnalise = () => { if (store.current && !feito("analisou")) { setErro(""); registrar("analisou", true); } };
         const concluir = async () => {
           if (!store.current) return;
           if (!nota) { setErro("Dê uma nota de 1 a 5 estrelas ao processo antes de concluir."); return; }
@@ -7012,9 +7070,9 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
                   <a href={`${window.location.pathname}#inicio`} className={procBotao}>Ir para o portal</a>
                 </div>
               ) : (
-                <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                   <p className="text-sm corr-t2">{contagem !== null ? `Esta guia fecha sozinha em ${contagem}s. A página do portal já foi atualizada.` : "Simulação registrada."}</p>
-                  <button type="button" onClick={fecharGuia} className={procBotao}>Fechar esta guia agora</button>
+                  <button type="button" onClick={fecharGuia} className={`${procBotao} w-full sm:w-auto`}>Fechar esta guia agora</button>
                 </div>
               )
             ) : (aoConcluir && <button type="button" onClick={aoConcluir} className={procBotao}>Voltar à linha do tempo do processo seletivo</button>)}
@@ -7029,40 +7087,49 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
           </details>
         );
         const barraGuia = emGuia && (
-          <div className="fixed inset-x-0 bottom-0 z-[70] px-3 pb-3 sm:px-6">
+          <div className="fixed inset-x-0 bottom-0 z-[70] px-3 sm:px-6" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
             {barraMin ? (
               <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 rounded-2xl border corr-borda corr-card px-4 py-3 shadow-2xl">
-                <span className="min-w-0 truncate text-sm font-semibold corr-t1">Passo {idxPasso + 1} de {SIM_PASSOS.length} · {passo.titulo}</span>
-                <button type="button" onClick={() => setBarraMin(false)} className={procBotaoSec}>Mostrar guia</button>
+                <span className="min-w-0 truncate text-sm font-semibold corr-t1">Passo {idxPasso + 1}/{SIM_PASSOS.length} · {passo.titulo}{passo.id === "sentenca" && !revisando && alvo?.tam != null ? ` · ${alvo.tam}/400` : ""}</span>
+                <button type="button" onClick={() => setBarraMin(false)} className={`${procBotaoSec} shrink-0`}>Mostrar guia</button>
               </div>
             ) : (
-            <div className="mx-auto max-h-[34vh] max-w-3xl overflow-y-auto rounded-2xl border corr-borda corr-card p-4 shadow-2xl">
+            <div className="mx-auto max-h-[40vh] max-w-3xl overflow-y-auto rounded-2xl border corr-borda corr-card p-3 shadow-2xl sm:max-h-[34vh] sm:p-4" style={{ maxHeight: "min(40dvh, 380px)" }}>
               <div className="flex justify-end"><button type="button" onClick={() => setBarraMin(true)} className="text-xs font-semibold corr-t3 hover:underline">▾ Recolher guia</button></div>
-              <ol className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+              <ol className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 text-[11px] font-semibold sm:flex-wrap sm:overflow-visible">
                 {SIM_PASSOS.map((p, i) => {
                   const ok = passoConcluido(p);
                   const atual = p === passo;
                   return (
-                    <li key={p.id} className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 ${ok ? "corr-ok" : atual ? "border-[#7f1d2d] bg-[#7f1d2d] text-white" : "corr-borda corr-t3"}`}>
+                    <li key={p.id} className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 ${ok ? "corr-ok" : atual ? "border-[#7f1d2d] bg-[#7f1d2d] text-white" : "corr-borda corr-t3"}`}>
                       <span>{ok ? "✓" : i + 1}</span><span>{p.curto}</span>
                     </li>
                   );
                 })}
               </ol>
               <div className="mt-3 text-[11px] font-bold uppercase tracking-widest corr-t3">Passo {idxPasso + 1} de {SIM_PASSOS.length}</div>
-              <h3 className="text-base font-bold corr-t1">{passo.titulo}</h3>
+              <h3 className="text-base font-bold corr-t1">{revisando ? "Revendo o processo completo" : passo.titulo}</h3>
               <p className="mt-1 text-sm corr-t2">{alvo?.dica || passo.texto}</p>
-              {painelSentenca}
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                {(passo.id !== "sentenca" || alvo?.auto) && (
-                  <button type="button" disabled={ocupado} onClick={fazerPorMim} className={procBotao}>{corrCarregando(ocupado, passo.id === "sentenca" ? "Fazer este clique por mim" : "Ir para o próximo passo (fazer por mim)", "Fazendo…")}</button>
+              {passo.id === "sentenca" && !revisando && (
+                <div className="mt-2 rounded-xl border-2 border-amber-500 px-3 py-2 corr-pend">
+                  <div className="text-sm font-bold">⚠️ A sentença precisa ter no mínimo 400 caracteres{alvo?.tam != null ? `: ${alvo.tam} de 400` : "."}</div>
+                  {alvo?.tam != null && <div className="mt-1.5"><CorrBarra valor={Math.min(alvo.tam, 400)} total={400} /></div>}
+                </div>
+              )}
+              {!revisando && painelSentenca}
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+                {revisando && <button type="button" onClick={() => setRevisando(false)} className={`${procBotao} w-full sm:w-auto`}>← Voltar à sentença</button>}
+                {!revisando && passo.id === "analisou" && <button type="button" disabled={ocupado} onClick={concluirAnalise} className={`${procBotao} w-full sm:w-auto`}>✓ Concluir análise</button>}
+                {!revisando && passo.id === "sentenca" && <button type="button" onClick={() => setRevisando(true)} className={`${procBotaoSec} w-full sm:w-auto`}>🔎 Voltar à análise do processo</button>}
+                {!revisando && passo.id !== "analisou" && (passo.id !== "sentenca" || alvo?.auto) && (
+                  <button type="button" disabled={ocupado} onClick={fazerPorMim} className={`${procBotao} w-full sm:w-auto`}>{corrCarregando(ocupado, passo.id === "sentenca" ? "Fazer este clique por mim" : "Ir para o próximo passo (fazer por mim)", "Fazendo…")}</button>
                 )}
                 {foco
-                  ? <button type="button" onClick={verAndamentos} className={procBotaoSec}>📜 Ver andamentos</button>
-                  : <button type="button" onClick={voltarAoPasso} className={procBotaoSec}>🎯 Voltar ao passo</button>}
-                <button type="button" disabled={ocupado} onClick={sair} className={procBotaoSec}>Sair e continuar depois</button>
+                  ? <button type="button" onClick={verAndamentos} className={`${procBotaoSec} w-full sm:w-auto`}>📜 Ver andamentos</button>
+                  : <button type="button" onClick={voltarAoPasso} className={`${procBotaoSec} w-full sm:w-auto`}>🎯 Voltar ao passo</button>}
+                <button type="button" disabled={ocupado} onClick={sair} className={`${procBotaoSec} w-full sm:w-auto`}>Sair e continuar depois</button>
               </div>
-              {(passo.id !== "sentenca" || alvo?.auto) && <p className="mt-2 text-xs corr-t3">Se você não clicar, o sistema clica por você, mas o passo feito assim vale menos no aproveitamento. O progresso fica salvo.</p>}
+              {!revisando && passo.id !== "analisou" && (passo.id !== "sentenca" || alvo?.auto) && <p className="mt-2 text-xs corr-t3">Se você não clicar, o sistema clica por você, mas o passo feito assim vale menos no aproveitamento. O progresso fica salvo.</p>}
               {erro && <p className="mt-2 rounded-xl border px-3 py-2 text-sm corr-alerta">{erro}</p>}
             </div>
             )}
@@ -7070,10 +7137,10 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         );
 
         const modalAvaliar = !modoLeitura && !resultado && passo?.id === "avaliar" && (avaliarAberto ? (
-          <div className="fixed inset-0 z-[80] flex items-end justify-center bg-slate-900/60 p-3 sm:items-center">
-            <div className="max-h-[92vh] w-full max-w-xl space-y-4 overflow-y-auto rounded-2xl border corr-borda corr-card p-5 shadow-2xl sm:p-6">
+          <div className="fixed inset-0 z-[80] flex items-end justify-center bg-slate-900/60 p-2 sm:items-center sm:p-3">
+            <div className="max-h-[92vh] w-full max-w-xl space-y-4 overflow-y-auto rounded-2xl border corr-borda corr-card p-4 shadow-2xl sm:p-6" style={{ maxHeight: "92dvh" }}>
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-widest corr-t3">Passo 5 de 5</div>
+                <div className="text-[11px] font-bold uppercase tracking-widest corr-t3">Passo {SIM_PASSOS.length} de {SIM_PASSOS.length}</div>
                 <h3 className="text-lg font-bold corr-t1">Avalie o processo e conclua</h3>
                 <p className="mt-1 text-sm corr-t2">O processo foi sentenciado e arquivado. Veja o que você fez e avalie o processo.</p>
               </div>
@@ -7097,17 +7164,17 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
                 <p className="mt-3 whitespace-pre-wrap text-sm leading-6 corr-t2">{SIM_SENTENCA_REFERENCIA}</p>
               </details>
               {erro && <p className="rounded-xl border px-3 py-2 text-sm corr-alerta">{erro}</p>}
-              <div className="flex flex-wrap gap-2">
-                <button type="button" disabled={ocupado} onClick={() => setAvaliarAberto(false)} className={procBotaoSec}>Rever o processo</button>
-                <button type="button" disabled={ocupado} onClick={concluir} className={procBotao}>{corrCarregando(ocupado, "✓ Concluir simulação", "Concluindo…")}</button>
+              <div className="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap">
+                <button type="button" disabled={ocupado} onClick={() => setAvaliarAberto(false)} className={`${procBotaoSec} w-full sm:w-auto`}>Rever o processo</button>
+                <button type="button" disabled={ocupado} onClick={concluir} className={`${procBotao} w-full sm:w-auto`}>{corrCarregando(ocupado, "✓ Concluir simulação", "Concluindo…")}</button>
               </div>
             </div>
           </div>
         ) : (
-          <div className="fixed inset-x-0 bottom-0 z-[70] px-3 pb-3 sm:px-6">
-            <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 rounded-2xl border corr-borda corr-card p-4 shadow-2xl">
+          <div className="fixed inset-x-0 bottom-0 z-[70] px-3 sm:px-6" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
+            <div className="mx-auto flex max-w-3xl flex-col gap-3 rounded-2xl border corr-borda corr-card p-4 shadow-2xl sm:flex-row sm:items-center sm:justify-between">
               <span className="text-sm corr-t2">Revise a linha do tempo com calma. Quando quiser, avalie o processo.</span>
-              <button type="button" onClick={() => setAvaliarAberto(true)} className={procBotao}>Avaliar e concluir</button>
+              <button type="button" onClick={() => setAvaliarAberto(true)} className={`${procBotao} w-full sm:w-auto`}>Avaliar e concluir</button>
             </div>
           </div>
         ));
@@ -7123,12 +7190,12 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
             {modoLeitura && <p className="rounded-xl border corr-borda px-4 py-3 text-sm corr-t2">Visualização somente leitura da simulação concluída, como ficou o processo ao final.</p>}
             {!resultado && !modoLeitura && erro && !emGuia && passo?.id !== "avaliar" && <p className="rounded-xl border px-3 py-2 text-sm corr-alerta">{erro}</p>}
             {emGuia && foco && rect && (
-              <div aria-hidden="true" className="pointer-events-none fixed z-[60] animate-pulse rounded-xl ring-4 ring-amber-400" style={{ top: rect.top - 6, left: rect.left - 6, width: rect.width + 12, height: rect.height + 12, boxShadow: "0 0 0 9999px rgba(15,23,42,0.72)" }} />
+              <div aria-hidden="true" className="pointer-events-none fixed z-[60] animate-pulse rounded-xl ring-4 ring-amber-400" style={{ top: rect.top - 6, left: rect.left - 6, width: rect.width + 12, height: rect.height + 12, boxShadow: "0 0 0 4px #fbbf24, 0 0 22px 6px rgba(251,191,36,0.55), 0 0 0 9999px rgba(2,6,23,0.74)" }} />
             )}
-            <ProcessoAcompanhar key={`sim-${versao}`} chamar={simChamar} processoId="simulacao" aoVoltarLista={standalone ? sair : aoSair} rotuloVoltar={standalone ? "Sair da simulação" : undefined} currentMember={currentMember} />
+            <div data-tut="processo-completo" className="space-y-4"><ProcessoAcompanhar key={`sim-${versao}`} chamar={simChamar} processoId="simulacao" aoVoltarLista={standalone ? sair : aoSair} rotuloVoltar={standalone ? "Sair da simulação" : undefined} currentMember={currentMember} /></div>
             {barraGuia}
             {modalAvaliar}
-            {resultado && <div className="fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto bg-slate-900/60 p-3"><div className="w-full max-w-2xl">{cartaoResultado}</div></div>}
+            {resultado && <div className="fixed inset-0 z-[90] overflow-y-auto bg-slate-900/60 p-2 sm:p-3"><div className="flex min-h-full items-center justify-center"><div className="w-full max-w-2xl">{cartaoResultado}</div></div></div>}
           </div>
         );
       };
@@ -7138,6 +7205,13 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         const API_URL = "https://api.144.22.247.17.sslip.io";
         const token = (() => { try { return sessionStorage.getItem("samu_assisted_token") || localStorage.getItem("samu_portal_token") || ""; } catch { return ""; } })();
         const [membro, setMembro] = useState(null);
+        const lerNoturno = () => document.documentElement.classList.contains("samu-dark");
+        const [noturno, setNoturno] = useState(lerNoturno);
+        useEffect(() => {
+          const obs = new MutationObserver(() => setNoturno(lerNoturno()));
+          obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+          return () => obs.disconnect();
+        }, []);
         const [erro, setErro] = useState(token ? "" : "Entre no portal do SAMU neste navegador e abra a simulação de novo, pela etapa “Simulação de processo”.");
         const chamar = async (caminho, opcoes = {}) => {
           let resposta;
@@ -7155,17 +7229,17 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         useEffect(() => {
           document.title = "Simulação de processo · Corregedoria do SAMU";
           if (!token) return;
-          chamar("/portal/me").then((d) => { if (d?.membro) setMembro(d.membro); else setErro("Não foi possível identificar o seu perfil. Entre no portal e tente de novo."); }).catch((err) => setErro(err.message));
+          chamar("/portal/me").then((d) => { if (d?.membro) { premiumStore.token = token; premiumStore.logado = !d.membro.visualizador; premiumStore.set(d.membro.premium || null); setMembro(d.membro); } else setErro("Não foi possível identificar o seu perfil. Entre no portal e tente de novo."); }).catch((err) => setErro(err.message));
         }, []);
         return (
-          <section className="corr-root min-h-screen px-4 pb-72 pt-6">
+          <section className={`corr-root min-h-screen px-3 pb-72 pt-4 sm:px-4 sm:pt-6 ${noturno ? "corr-noturno" : ""}`}>
             <style>{CORR_CSS}</style>
             <div className="mx-auto max-w-4xl space-y-5">
-              <header className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#7f1d2d] via-[#6b1726] to-[#3d0b14] px-6 py-5 text-white shadow-lg sm:px-8">
+              <header className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#7f1d2d] via-[#6b1726] to-[#3d0b14] px-4 py-4 text-white shadow-lg sm:px-8 sm:py-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/60">SAMU 192 · Corregedoria Geral</div>
-                    <h1 className="text-2xl font-bold tracking-tight">Simulação de processo</h1>
+                    <h1 className="text-xl font-bold tracking-tight sm:text-2xl">Simulação de processo</h1>
                     <div className="text-sm text-white/75">Você é o corregedor responsável. Esta é a tela de um processo real, com um caso fictício.</div>
                   </div>
                   <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider">Simulação · nada é enviado a ninguém</span>
