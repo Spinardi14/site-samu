@@ -5691,7 +5691,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
       // Cópia do processo para imagens públicas (sem o protocolo, que dá acesso com a senha).
       const procPublico = (p) => ({ ...p, protocolo: "—" });
 
-      const ProcessoAcompanhar = ({ chamar, processoId, aoVoltarLista, currentMember }) => {
+      const ProcessoAcompanhar = ({ chamar, processoId, aoVoltarLista, currentMember, rotuloVoltar }) => {
         const [fonte, setFonte] = useState(processoId ? { id: processoId } : null);
         const [protocolo, setProtocolo] = useState("");
         const [senha, setSenha] = useState("");
@@ -5888,7 +5888,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
                     <h2 className="mt-1 text-xl font-bold corr-t1">{processo.titulo}</h2>
                     {processo.razao && <div className="mt-2"><CorrSelo>{processo.razao}</CorrSelo></div>}
                   </div>
-                  <button type="button" onClick={() => { if (aoVoltarLista) aoVoltarLista(); else { setProcesso(null); setFonte(null); setSenha(""); setEditor(false); } }} className={procBotaoSec}>{aoVoltarLista ? "← Lista" : "Sair do processo"}</button>
+                  <button type="button" onClick={() => { if (aoVoltarLista) aoVoltarLista(); else { setProcesso(null); setFonte(null); setSenha(""); setEditor(false); } }} className={procBotaoSec}>{aoVoltarLista ? (rotuloVoltar || "← Lista") : "Sair do processo"}</button>
                 </div>
 
                 <div className={`mt-5 flex items-center gap-4 rounded-2xl border p-4 corr-${situacao.tipo}`}>
@@ -6000,7 +6000,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
                       </div>
                       <p className={`mt-2 rounded-lg border px-3 py-2 text-xs ${opcaoManual.tipo === "sentenca" ? "corr-alerta" : "corr-info"}`}>{opcaoManual.detalhe}</p>
                     </div>
-                    <div className="corr-papel mx-auto max-w-[760px] rounded-sm border border-slate-300 bg-white p-10 text-slate-900 shadow-md" style={{ fontFamily: "'Times New Roman', Times, serif" }}>
+                    <div data-tut="papel" className="corr-papel mx-auto max-w-[760px] rounded-sm border border-slate-300 bg-white p-10 text-slate-900 shadow-md" style={{ fontFamily: "'Times New Roman', Times, serif" }}>
                       <div className="flex flex-wrap items-center gap-3 border-b border-slate-200 pb-3 text-sm">
                         <span>Local:</span>
                         <input className="w-40 border-0 border-b border-slate-300 text-sm outline-none" value={local} onChange={(e) => setLocal(e.target.value)} maxLength={60} />
@@ -6385,7 +6385,6 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         if (!secoes.length) return <p className="text-sm corr-t3">O conteúdo desta apostila ainda não foi carregado no portal.</p>;
         return (
           <div className="space-y-6 select-none" {...CORR_PROTEGIDO}>
-            <div className="rounded-xl border px-4 py-2 text-xs corr-neutro">🔒 Conteúdo protegido: a cópia do texto está desativada.</div>
             {secoes.map((s) => (
               <div key={s.titulo || s.texto}>
                 {s.titulo && <h3 className="text-base font-bold corr-t1">{s.titulo}</h3>}
@@ -6611,7 +6610,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
                         <button type="button" disabled={ocupado} onClick={() => executarAcao(`/portal/selecao/candidatos/${i.discord_id}/decisao`, `Reprovar ${i.nome || "este candidato"}? Ele será avisado no privado.`, { decisao: "reprovar" })} className={procBotaoSec}>{corrCarregando(girando(`/portal/selecao/candidatos/${i.discord_id}/decisao`, { decisao: "reprovar" }), "Reprovar", "Reprovando…")}</button>
                       </>
                     )}
-                    {i.status !== "aprovado" && <button type="button" disabled={ocupado} onClick={() => executarAcao(`/portal/selecao/candidatos/${i.discord_id}/excluir`, `Excluir a candidatura de ${i.nome || "este candidato"}? O progresso será apagado e ele poderá se inscrever de novo.`)} className={`${procBotaoSec} text-rose-600`}>{corrCarregando(girando(`/portal/selecao/candidatos/${i.discord_id}/excluir`), "Excluir candidatura", "Excluindo…")}</button>}
+                    <button type="button" disabled={ocupado} onClick={() => executarAcao(`/portal/selecao/candidatos/${i.discord_id}/excluir`, i.status === "aprovado" ? `Excluir o processo seletivo de ${i.nome || "este candidato"}, que já foi APROVADO? Todo o progresso, as provas e a simulação serão apagados e ele poderá se inscrever de novo. Esta ação não pode ser desfeita.` : `Excluir a candidatura de ${i.nome || "este candidato"}? O progresso será apagado e ele poderá se inscrever de novo.`)} className={`${procBotaoSec} text-rose-600`}>{corrCarregando(girando(`/portal/selecao/candidatos/${i.discord_id}/excluir`), i.status === "aprovado" ? "Excluir processo seletivo" : "Excluir candidatura", "Excluindo…")}</button>
                   </div>
 
                   {i.simulacao && <SimulacaoAnalise chamar={chamar} simulacao={i.simulacao} />}
@@ -6673,11 +6672,11 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         "DISPOSITIVO. Julgo PROCEDENTE a acusação. Determino a advertência formal do réu, o registro do fato em seu histórico disciplinar e o encaminhamento à Presidência para ciência e providências, com a recomendação de que questões de escala sejam tratadas de forma reservada. Declaro sem efeito, por falta de procedimento, qualquer ameaça de afastamento ou desligamento proferida durante a abordagem.",
       ].join("\n\n");
       const SIM_PASSOS = [
-        { id: "analisou", titulo: "Análise da denúncia e das provas", seletor: '[data-tut="anexo-acusacao"]', texto: "O processo chegou e foi distribuído a você (veja \"Distribuição\" na linha do tempo). Não há confirmação de recebimento: dê andamento. Comece lendo a denúncia: clique em \"Denúncia em PDF\", destacado abaixo, na área \"Provas e documentos da denúncia\". Ao abrir o documento, a análise fica registrada." },
-        { id: "intimou_reu", titulo: "Intimar o réu para defesa", seletor: '[data-tut="intimar_reu"]', texto: "Dê andamento: no quadro \"Movimentar o processo\", clique em \"Intimar o(s) réu(s)\" e confirme. O documento é gerado no timbrado da corregedoria e o réu responde na linha do tempo." },
-        { id: "intimou_acusador", titulo: "Intimar o autor para debater a defesa", seletor: '[data-tut="intimar_acusador"]', texto: "Leia a defesa do réu na linha do tempo. Depois, no quadro \"Movimentar o processo\", clique em \"Intimar o autor\" e confirme, para que ele debata a defesa. A manifestação aparece na linha do tempo." },
-        { id: "sentenca", titulo: "Sentença", seletor: '[data-tut="escrever"]', texto: "Revise os andamentos anteriores: a denúncia, a defesa e a manifestação do autor. Depois, no quadro \"Movimentar o processo\", clique em \"✍️ Escrever manualmente\" e redija a sentença seguindo o roteiro abaixo." },
-        { id: "concluir", titulo: "Enviar e concluir", seletor: null, texto: "A sentença foi enviada no timbrado da corregedoria e o processo foi encerrado. Confira o documento na linha do tempo e clique em \"Concluir simulação\" para registrar o seu aproveitamento e voltar ao processo seletivo." },
+        { id: "recebeu", curto: "Receber a denúncia", titulo: "Receber a denúncia", seletor: '[data-tut="anexo-acusacao"]', texto: "O processo foi distribuído a você, que é o corregedor responsável. Não há nada a confirmar: basta abrir e ler a denúncia. Clique em “Denúncia em PDF”, no quadro de provas e documentos." },
+        { id: "intimou_reu", curto: "Intimar o réu", titulo: "Intimar o réu para a defesa", seletor: '[data-tut="intimar_reu"]', texto: "No quadro “Movimentar o processo”, clique em “Intimar o(s) réu(s)” e confirme. O timbrado é anexado automaticamente e o réu apresenta a defesa na linha do tempo." },
+        { id: "intimou_acusador", curto: "Intimar o autor", titulo: "Intimar o autor para debater a defesa", seletor: '[data-tut="intimar_acusador"]', texto: "Leia a defesa do réu na linha do tempo. Depois clique em “Intimar o autor” e confirme, para que ele se manifeste sobre a defesa apresentada." },
+        { id: "sentenca", curto: "Sentenciar", titulo: "Sentença", seletor: null, texto: "" },
+        { id: "avaliar", curto: "Avaliar e concluir", titulo: "Avaliar o processo e concluir", seletor: null, texto: "O processo foi sentenciado e arquivado. Confira a linha do tempo, avalie o processo e conclua a simulação." },
       ];
       const SIM_ROTEIRO = [
         ["Relatório", "resuma a denúncia, as partes e a data dos fatos."],
@@ -6685,15 +6684,8 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         ["Fundamentação", "explique a regra aplicada: conduta do gestor, respeito, Regimento e hierarquia."],
         ["Dispositivo", "diga a decisão (procedente, improcedente ou parcialmente procedente) e as providências."],
       ];
-      const SIM_COMO = [
-        "Clique em \"✍️ Escrever manualmente\".",
-        "Escolha o tipo \"Sentença\".",
-        "Escreva a sentença no papel (mínimo de 400 caracteres).",
-        "Clique em \"Enviar sentença\" e confirme. O timbrado é anexado automaticamente.",
-        "Volte a este painel e conclua a simulação.",
-      ];
       const SIM_CRITERIOS = {
-        analisou: ["Análise de documentos e provas", 15],
+        recebeu: ["Recebimento da denúncia", 15],
         intimou_reu: ["Intimação do réu", 20],
         intimou_acusador: ["Intimação do autor", 20],
         sentenca: ["Sentença enviada na ordem certa", 25],
@@ -6701,6 +6693,17 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         defesa: ["Sentença menciona a defesa", 5],
         provas: ["Sentença menciona as provas", 5],
         acusacao: ["Sentença menciona a acusação", 5],
+      };
+      const SIM_ROTULO_ACAO = { recebeu: "Receber a denúncia", analisou: "Abrir a denúncia", intimou_reu: "Intimar o réu", intimou_acusador: "Intimar o autor", sentenca: "Sentença" };
+      // Em cada momento do passo "Sentença", diz o que a pessoa precisa clicar (ou escrever) agora.
+      const simAlvoSentenca = () => {
+        const tipo = document.querySelector('[data-tut="tipo-sentenca"]');
+        if (!tipo) return { sub: "abrir", seletor: '[data-tut="escrever"]', auto: true, dica: "Clique em “✍️ Escrever manualmente” para abrir o papel timbrado." };
+        if (!/(^|\s)bg-\[#7f1d2d\]/.test(tipo.className)) return { sub: "tipo", seletor: '[data-tut="tipo-sentenca"]', auto: true, dica: "Escolha o tipo de documento “Sentença”." };
+        const ta = document.querySelector('[data-tut="papel"] textarea');
+        const tam = (ta?.value || "").trim().length;
+        if (tam < 400) return { sub: "escrever", seletor: '[data-tut="papel"]', auto: false, dica: `Escreva a sentença no papel, com as suas palavras (${tam} de 400 caracteres no mínimo). Use o roteiro abaixo.` };
+        return { sub: "enviar", seletor: '[data-tut="enviar-manual"]', auto: false, dica: "Clique em “Proferir sentença” e confirme. O timbrado é anexado automaticamente." };
       };
       const simMovimentosIniciais = (corregedor) => {
         const agora = Date.now();
@@ -6717,6 +6720,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         acoes: base?.acoes || [],
         encerrado: Boolean(base?.encerrado),
         sentenca: base?.sentenca || "",
+        avaliacao: base?.avaliacao || null,
         concluida: false,
         pdfs: {},
       });
@@ -6730,17 +6734,29 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         proximo: sim.encerrado ? "encerrado" : null,
         anexos: [{ id: "a1", categoria: "acusacao", nome: "Denuncia-simulacao.pdf", mime: "application/pdf", tamanho: 48000 }],
       });
-      const simSnapshot = (sim) => ({ acusador: sim.acusador, reu: sim.reu, corregedor: sim.corregedor, encerrado: sim.encerrado, movs: sim.movs });
+      const simSnapshot = (sim) => ({ acusador: sim.acusador, reu: sim.reu, corregedor: sim.corregedor, encerrado: sim.encerrado, movs: sim.movs, avaliacao: sim.avaliacao || null });
       const simPrazo12 = () => new Date(Date.now() + 12 * 3600 * 1000).toISOString();
+      const simAnexoTimbrado = (mov) => ({ id: `t${mov.id}`, categoria: "timbrado", nome: `${mov.titulo}.pdf`, mime: "application/pdf" });
+      // Avisa a página do portal (outra guia) que a simulação mudou, para ela se atualizar.
+      const simAvisarPortal = () => { try { localStorage.setItem("samu_simproc_evento", String(Date.now())); } catch {} };
 
-      const SimulacaoProcesso = ({ chamar, currentMember, aoConcluir, aoSair, modoLeitura = false, snapshot = null }) => {
+      const SimulacaoProcesso = ({ chamar, currentMember, aoConcluir, aoSair, modoLeitura = false, snapshot = null, standalone = false }) => {
         const [estado, setEstado] = useState(null);
         const [resultado, setResultado] = useState(null);
         const [erro, setErro] = useState("");
         const [ocupado, setOcupado] = useState(false);
         const [rect, setRect] = useState(null);
+        const [alvo, setAlvo] = useState(null);
+        const [versao, setVersao] = useState(0);
+        const [foco, setFoco] = useState(true);
+        const [nota, setNota] = useState(0);
+        const [comentario, setComentario] = useState("");
+        const [avaliarAberto, setAvaliarAberto] = useState(true);
+        const [contagem, setContagem] = useState(null);
+        const [guiaPresa, setGuiaPresa] = useState(false);
         const store = useRef(null);
         const timer = useRef(null);
+        const autoRef = useRef(false);
 
         const atualizar = () => { const sim = store.current; if (sim) setEstado({ acoes: [...sim.acoes], encerrado: sim.encerrado, movs: [...sim.movs] }); };
         // Salva o andamento no servidor: a pessoa pode sair e voltar a qualquer momento.
@@ -6755,7 +6771,11 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         };
         const salvarDepois = () => { clearTimeout(timer.current); timer.current = setTimeout(() => { salvarAgora(); }, 700); };
         const feito = (acao) => Boolean(store.current) && store.current.acoes.some((a) => a.ok && a.acao === acao);
-        const registrar = (acao, ok, msg = "") => { store.current.acoes.push({ acao, ok, t: new Date().toISOString(), msg }); atualizar(); salvarDepois(); };
+        const registrar = (acao, ok, msg = "") => {
+          const reg = { acao, ok, t: new Date().toISOString(), msg };
+          if (autoRef.current && ok) reg.auto = true;
+          store.current.acoes.push(reg); atualizar(); salvarDepois();
+        };
         const recusar = (acao, msg) => { registrar(acao, false, msg); throw new Error(msg); };
         const addMov = (dados) => {
           const sim = store.current;
@@ -6776,9 +6796,8 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
           const anexo = caminho.match(/\/anexos\/([^/]+)$/);
           if (anexo) {
             if (anexo[1] === "a1") {
-              if (!bloqueado) {
-                if (!feito("analisou")) registrar("analisou", true);
-              }
+              // Abrir a denúncia é o recebimento do processo: o corregedor não precisa confirmar nada.
+              if (!bloqueado && !feito("recebeu")) registrar("recebeu", true);
               return { nome: "Denuncia-simulacao.pdf", mime: "application/pdf", conteudo_base64: timbradoBase64(simMontarProcesso(sim), "Denúncia", SIM_DENUNCIA, sim.acusador.nome, "São Paulo", "corregedor") };
             }
             const mid = Number(anexo[1].replace(/^t/, ""));
@@ -6793,11 +6812,12 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
             if (bloqueado) throw new Error(modoLeitura ? "Simulação concluída: somente leitura." : "Esta simulação já foi concluída.");
             if (sim.encerrado) throw new Error("Este processo já foi encerrado pela sentença.");
             if (corpo.modelo === "intimar_reu") {
-              if (!feito("analisou")) recusar("intimou_reu", "Analise a denúncia e as provas antes de intimar o réu.");
+              if (!feito("recebeu")) recusar("intimou_reu", "Abra antes a denúncia para receber o processo.");
               if (feito("intimou_reu")) recusar("intimou_reu", "O réu já foi intimado nesta simulação.");
               const mov = addMov({ tipo: "intimacao", titulo: "Intimação do réu", corpo: `Fica intimado(a) o réu ${sim.reu.nome} para apresentar defesa sobre a denúncia deste processo, no prazo de 12 horas, a contar do recebimento desta intimação, sob pena de revelia.`, prazo_ate: simPrazo12() });
+              mov.anexos = [simAnexoTimbrado(mov)];
               const defesa = addMov({ tipo: "peticao", papel: "reu", autor_nome: sim.reu.nome, titulo: "Resposta do réu (simulação)", corpo: SIM_DEFESA });
-              defesa.anexos = [{ id: `t${defesa.id}`, categoria: "timbrado", nome: `${defesa.titulo}.pdf`, mime: "application/pdf" }];
+              defesa.anexos = [simAnexoTimbrado(defesa)];
               registrar("intimou_reu", true);
               return { sucesso: true, movimento: mov, encerrado: false };
             }
@@ -6805,8 +6825,9 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
               if (!feito("intimou_reu")) recusar("intimou_acusador", "Intime primeiro o réu para que apresente a defesa.");
               if (feito("intimou_acusador")) recusar("intimou_acusador", "O autor já foi intimado nesta simulação.");
               const mov = addMov({ tipo: "intimacao", titulo: "Intimação do autor", corpo: `Fica intimado(a) o autor ${sim.acusador.nome} para manifestar-se sobre a defesa apresentada pelo réu, no prazo de 12 horas, a contar do recebimento desta intimação, sob pena de arquivamento.`, prazo_ate: simPrazo12() });
+              mov.anexos = [simAnexoTimbrado(mov)];
               const manifestacao = addMov({ tipo: "peticao", papel: "acusador", autor_nome: sim.acusador.nome, titulo: "Manifestação do autor (simulação)", corpo: SIM_MANIFESTACAO });
-              manifestacao.anexos = [{ id: `t${manifestacao.id}`, categoria: "timbrado", nome: `${manifestacao.titulo}.pdf`, mime: "application/pdf" }];
+              manifestacao.anexos = [simAnexoTimbrado(manifestacao)];
               registrar("intimou_acusador", true);
               return { sucesso: true, movimento: mov, encerrado: false };
             }
@@ -6834,7 +6855,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
             const mov = sim.movs.find((m) => m.id === mid);
             if (!mov) throw new Error("Movimentação não encontrada.");
             sim.pdfs[mid] = corpo.conteudo_base64 || "";
-            mov.anexos = [...(mov.anexos || []), { id: `t${mid}`, categoria: "timbrado", nome: `${mov.titulo}.pdf`, mime: "application/pdf" }];
+            if (!(mov.anexos || []).some((a) => a.categoria === "timbrado")) mov.anexos = [...(mov.anexos || []), simAnexoTimbrado(mov)];
             return { sucesso: true };
           }
           if (/\/distribuir$/.test(caminho)) throw new Error("Nesta simulação, o processo já está distribuído a você.");
@@ -6852,7 +6873,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
               } else {
                 const dados = await chamar("/portal/selecao/simulacao/minha");
                 if (!vivo) return;
-                if (dados.concluida) { setResultado({ percentual: dados.percentual, erros: dados.erros, criterios: dados.criterios }); return; }
+                if (dados.concluida) { setResultado({ percentual: dados.percentual, erros: dados.erros, criterios: dados.criterios }); if (standalone) setContagem(8); return; }
                 if (!dados.liberada) { setErro("Conclua a etapa anterior para liberar a simulação."); return; }
                 const base = dados.rascunho ? { ...dados.rascunho.snapshot, acoes: dados.rascunho.acoes, sentenca: dados.rascunho.sentenca } : null;
                 store.current = simNovoEstado(currentMember, base);
@@ -6864,50 +6885,105 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         }, []);
 
         const feitos = new Set((estado?.acoes || []).filter((a) => a.ok).map((a) => a.acao));
-        const passoConcluido = (p) => (p.id === "concluir" ? Boolean(resultado) : feitos.has(p.id));
+        const passoConcluido = (p) => (p.id === "avaliar" ? Boolean(resultado) : feitos.has(p.id));
         const passo = SIM_PASSOS.find((p) => !passoConcluido(p)) || null;
-        const seletor = passo?.seletor || null;
-        // Ilumina o próximo botão: escurece a tela em volta dele (não bloqueia os cliques).
+        const idxPasso = passo ? SIM_PASSOS.indexOf(passo) : SIM_PASSOS.length;
+        const emGuia = !modoLeitura && !resultado && Boolean(passo) && passo.id !== "avaliar";
+
+        // Ilumina o que a pessoa precisa clicar agora: escurece a tela em volta (não bloqueia os cliques).
         useEffect(() => {
-          if (!seletor) { setRect(null); return undefined; }
+          if (!emGuia) { setAlvo(null); setRect(null); return undefined; }
+          let ultimo = "";
           const medir = () => {
-            const el = document.querySelector(seletor);
+            const a = passo.id === "sentenca" ? simAlvoSentenca() : { sub: passo.id, seletor: passo.seletor, auto: true, dica: passo.texto };
+            setAlvo((p) => (p && p.sub === a.sub && p.dica === a.dica && p.seletor === a.seletor ? p : a));
+            const el = a.seletor ? document.querySelector(a.seletor) : null;
             if (!el) { setRect(null); return; }
+            if (ultimo !== a.sub) { ultimo = a.sub; setFoco(true); el.scrollIntoView({ behavior: "smooth", block: "center" }); }
             const r = el.getBoundingClientRect();
-            setRect({ top: r.top, left: r.left, width: r.width, height: r.height });
+            setRect((p) => (p && Math.abs(p.top - r.top) < 0.5 && Math.abs(p.left - r.left) < 0.5 && Math.abs(p.width - r.width) < 0.5 && Math.abs(p.height - r.height) < 0.5 ? p : { top: r.top, left: r.left, width: r.width, height: r.height }));
           };
-          const primeiro = document.querySelector(seletor);
-          if (primeiro) primeiro.scrollIntoView({ behavior: "smooth", block: "center" });
           medir();
           const id = setInterval(medir, 350);
           window.addEventListener("resize", medir);
-          return () => { clearInterval(id); window.removeEventListener("resize", medir); };
-        }, [seletor, estado?.movs?.length]);
+          window.addEventListener("scroll", medir, true);
+          return () => { clearInterval(id); window.removeEventListener("resize", medir); window.removeEventListener("scroll", medir, true); };
+        }, [passo?.id, emGuia, versao]);
 
-        const verAndamentos = () => { const el = document.querySelector('[data-tut="linha-tempo"]'); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); };
-        const sair = async () => { const ok = await salvarAgora(); if (ok && aoSair) aoSair(); };
+        const fecharGuia = () => {
+          simAvisarPortal();
+          try { window.close(); } catch {}
+          setTimeout(() => setGuiaPresa(true), 500);
+        };
+        useEffect(() => {
+          if (contagem === null) return undefined;
+          if (contagem <= 0) { fecharGuia(); return undefined; }
+          const t = setTimeout(() => setContagem((c) => (c === null ? null : c - 1)), 1000);
+          return () => clearTimeout(t);
+        }, [contagem]);
+
+        const sair = async () => {
+          const ok = await salvarAgora();
+          if (!ok) return;
+          if (standalone) fecharGuia(); else if (aoSair) aoSair();
+        };
+        const verAndamentos = () => {
+          setFoco(false);
+          const el = document.querySelector('[data-tut="linha-tempo"]');
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        };
+        const voltarAoPasso = () => {
+          setFoco(true);
+          const el = alvo?.seletor ? document.querySelector(alvo.seletor) : null;
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+        };
+        // "Se a pessoa não clicar, eu clico": faz o passo atual no lugar dela (vale menos no aproveitamento).
+        const fazerPorMim = async () => {
+          if (!passo || ocupado || !store.current) return;
+          setErro("");
+          if (passo.id === "recebeu") {
+            autoRef.current = true;
+            try { if (!feito("recebeu")) registrar("recebeu", true); } finally { autoRef.current = false; }
+            return;
+          }
+          if (passo.id === "intimou_reu" || passo.id === "intimou_acusador") {
+            setOcupado(true); autoRef.current = true;
+            try {
+              await simChamar("/portal/processos/simulacao/movimento", { method: "POST", body: { modelo: passo.id === "intimou_reu" ? "intimar_reu" : "intimar_acusador" } });
+              setVersao((v) => v + 1);
+            } catch (err) { setErro(err.message); } finally { autoRef.current = false; setOcupado(false); }
+            return;
+          }
+          if (passo.id === "sentenca" && alvo?.auto && alvo.seletor) { const el = document.querySelector(alvo.seletor); if (el) el.click(); }
+        };
         const concluir = async () => {
           if (!store.current) return;
+          if (!nota) { setErro("Dê uma nota de 1 a 5 estrelas ao processo antes de concluir."); return; }
           setErro(""); setOcupado(true);
           try {
+            store.current.avaliacao = { nota, comentario: comentario.trim().slice(0, 600) };
             const ok = await salvarAgora();
             if (!ok) return;
             const r = await chamar("/portal/selecao/simulacao/concluir", { method: "POST", body: { acoes: store.current.acoes, snapshot: simSnapshot(store.current), sentenca: store.current.sentenca } });
             store.current.concluida = true;
             setResultado(r);
+            simAvisarPortal();
+            if (standalone) setContagem(8);
           } catch (err) { setErro(err.message); } finally { setOcupado(false); }
         };
 
-        const totalPassos = SIM_PASSOS.length;
-        const concluidos = SIM_PASSOS.filter(passoConcluido).length;
+        const auxilios = (estado?.acoes || []).filter((a) => a.ok && a.auto).length;
         const cartaoResultado = resultado && (
-          <div className="space-y-4 rounded-2xl border-2 border-emerald-500 corr-card p-5 sm:p-6">
+          <div className="space-y-4 rounded-2xl border-2 border-emerald-500 corr-card p-5 shadow-2xl sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="text-xs font-bold uppercase tracking-widest corr-t3">Simulação concluída</div>
                 <h3 className="text-lg font-bold corr-t1">Aproveitamento: {Number(resultado.percentual).toFixed(1)}%</h3>
               </div>
-              <CorrSelo tipo={resultado.erros ? "alerta" : "ok"}>{resultado.erros} clique(s) fora da ordem</CorrSelo>
+              <div className="flex flex-wrap gap-2">
+                <CorrSelo tipo={resultado.erros ? "alerta" : "ok"}>{resultado.erros} clique(s) fora da ordem</CorrSelo>
+                {(resultado.auxilios || auxilios) > 0 && <CorrSelo tipo="pend">{resultado.auxilios || auxilios} passo(s) feito(s) pelo sistema</CorrSelo>}
+              </div>
             </div>
             <div className="grid gap-2 sm:grid-cols-2">
               {Object.entries(SIM_CRITERIOS).map(([chave, [rotulo, maximo]]) => (
@@ -6921,50 +6997,107 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
                 <span className="font-semibold text-rose-600">{resultado.criterios?.penalidade ?? 0}</span>
               </div>
             </div>
-            {aoConcluir && <button type="button" onClick={aoConcluir} className={procBotao}>Voltar à linha do tempo do processo seletivo</button>}
-          </div>
-        );
-        const referencia = feitos.has("sentenca") && (
-          <details className="rounded-xl border corr-borda corr-card p-4">
-            <summary className="cursor-pointer text-sm font-semibold corr-t1">📑 Comparar com o modelo de referência do caso</summary>
-            <p className="mt-3 whitespace-pre-wrap text-sm leading-6 corr-t2">{SIM_SENTENCA_REFERENCIA}</p>
-          </details>
-        );
-        const cartaoTutorial = !modoLeitura && !resultado && passo && (
-          <div className="sticky top-3 z-[70] space-y-4 rounded-2xl border corr-borda corr-card p-5 shadow-xl">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div className="text-xs font-bold uppercase tracking-widest corr-t3">Simulação de processo · passo {SIM_PASSOS.indexOf(passo) + 1} de {totalPassos}</div>
-                <h3 className="text-base font-bold corr-t1">{passo.titulo}</h3>
-              </div>
-              <CorrSelo tipo="info">{concluidos} de {totalPassos} concluídos</CorrSelo>
-            </div>
-            <CorrBarra valor={concluidos} total={totalPassos} />
-            <p className="text-sm corr-t2">{passo.texto}</p>
-            {passo.id === "sentenca" && (
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2 rounded-xl border corr-borda p-4">
-                  <div className="text-sm font-semibold corr-t1">O que a sentença deve conter</div>
-                  <ul className="space-y-1.5 text-sm corr-t2">{SIM_ROTEIRO.map(([titulo, texto]) => <li key={titulo}><b>{titulo}:</b> {texto}</li>)}</ul>
+            {standalone ? (
+              guiaPresa ? (
+                <div className="space-y-3">
+                  <p className="rounded-xl border px-4 py-3 text-sm corr-ok">✓ Simulação registrada. Seu navegador não deixou fechar esta guia sozinho: pode fechá-la agora.</p>
+                  <a href={`${window.location.pathname}#inicio`} className={procBotao}>Ir para o portal</a>
                 </div>
-                <div className="space-y-2 rounded-xl border corr-borda p-4">
-                  <div className="text-sm font-semibold corr-t1">Como enviar</div>
-                  <ol className="list-decimal space-y-1.5 pl-5 text-sm corr-t2">{SIM_COMO.map((linha) => <li key={linha}>{linha}</li>)}</ol>
+              ) : (
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-sm corr-t2">{contagem !== null ? `Esta guia fecha sozinha em ${contagem}s. A página do portal já foi atualizada.` : "Simulação registrada."}</p>
+                  <button type="button" onClick={fecharGuia} className={procBotao}>Fechar esta guia agora</button>
                 </div>
-              </div>
-            )}
-            <div className="flex flex-wrap gap-2">
-              {passo.id === "concluir" && <button type="button" disabled={ocupado} onClick={concluir} className={procBotao}>{corrCarregando(ocupado, "✓ Concluir simulação", "Concluindo…")}</button>}
-              <button type="button" onClick={verAndamentos} className={procBotaoSec}>📜 Ver andamentos anteriores</button>
-              <button type="button" disabled={ocupado} onClick={sair} className={procBotaoSec}>Sair e continuar depois</button>
-            </div>
-            <p className="text-xs corr-t3">Você pode rever os andamentos anteriores quantas vezes quiser, inclusive antes de decidir. O progresso fica salvo: ao voltar, a simulação continua de onde parou.</p>
-            {erro && <p className="rounded-xl border px-3 py-2 text-sm corr-alerta">{erro}</p>}
+              )
+            ) : (aoConcluir && <button type="button" onClick={aoConcluir} className={procBotao}>Voltar à linha do tempo do processo seletivo</button>)}
           </div>
         );
 
+        const painelSentenca = passo?.id === "sentenca" && (
+          <details className="mt-3 rounded-xl border corr-borda p-3">
+            <summary className="cursor-pointer text-sm font-semibold corr-t1">📝 O que a sentença deve conter</summary>
+            <ul className="mt-2 space-y-1 text-sm corr-t2">{SIM_ROTEIRO.map(([t, x]) => <li key={t}><b>{t}:</b> {x}</li>)}</ul>
+            <p className="mt-2 text-xs corr-t3">A sentença é sua: escreva com as suas palavras, com base na denúncia, na defesa e na manifestação do autor. Esta parte o sistema não faz por você.</p>
+          </details>
+        );
+        const barraGuia = emGuia && (
+          <div className="fixed inset-x-0 bottom-0 z-[70] px-3 pb-3 sm:px-6">
+            <div className="mx-auto max-h-[48vh] max-w-3xl overflow-y-auto rounded-2xl border corr-borda corr-card p-4 shadow-2xl">
+              <ol className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+                {SIM_PASSOS.map((p, i) => {
+                  const ok = passoConcluido(p);
+                  const atual = p === passo;
+                  return (
+                    <li key={p.id} className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 ${ok ? "corr-ok" : atual ? "border-[#7f1d2d] bg-[#7f1d2d] text-white" : "corr-borda corr-t3"}`}>
+                      <span>{ok ? "✓" : i + 1}</span><span>{p.curto}</span>
+                    </li>
+                  );
+                })}
+              </ol>
+              <div className="mt-3 text-[11px] font-bold uppercase tracking-widest corr-t3">Passo {idxPasso + 1} de {SIM_PASSOS.length}</div>
+              <h3 className="text-base font-bold corr-t1">{passo.titulo}</h3>
+              <p className="mt-1 text-sm corr-t2">{alvo?.dica || passo.texto}</p>
+              {painelSentenca}
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                {(passo.id !== "sentenca" || alvo?.auto) && (
+                  <button type="button" disabled={ocupado} onClick={fazerPorMim} className={procBotao}>{corrCarregando(ocupado, passo.id === "sentenca" ? "Fazer este clique por mim" : "Ir para o próximo passo (fazer por mim)", "Fazendo…")}</button>
+                )}
+                {foco
+                  ? <button type="button" onClick={verAndamentos} className={procBotaoSec}>📜 Ver andamentos</button>
+                  : <button type="button" onClick={voltarAoPasso} className={procBotaoSec}>🎯 Voltar ao passo</button>}
+                <button type="button" disabled={ocupado} onClick={sair} className={procBotaoSec}>Sair e continuar depois</button>
+              </div>
+              {(passo.id !== "sentenca" || alvo?.auto) && <p className="mt-2 text-xs corr-t3">Se você não clicar, o sistema clica por você, mas o passo feito assim vale menos no aproveitamento. O progresso fica salvo.</p>}
+              {erro && <p className="mt-2 rounded-xl border px-3 py-2 text-sm corr-alerta">{erro}</p>}
+            </div>
+          </div>
+        );
+
+        const modalAvaliar = !modoLeitura && !resultado && passo?.id === "avaliar" && (avaliarAberto ? (
+          <div className="fixed inset-0 z-[80] flex items-end justify-center bg-slate-900/60 p-3 sm:items-center">
+            <div className="max-h-[92vh] w-full max-w-xl space-y-4 overflow-y-auto rounded-2xl border corr-borda corr-card p-5 shadow-2xl sm:p-6">
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-widest corr-t3">Passo 5 de 5</div>
+                <h3 className="text-lg font-bold corr-t1">Avalie o processo e conclua</h3>
+                <p className="mt-1 text-sm corr-t2">O processo foi sentenciado e arquivado. Veja o que você fez e avalie o processo.</p>
+              </div>
+              <ul className="space-y-1.5 text-sm">
+                {SIM_PASSOS.filter((p) => p.id !== "avaliar").map((p) => {
+                  const reg = (estado?.acoes || []).find((a) => a.ok && a.acao === p.id);
+                  return <li key={p.id} className="flex items-center justify-between gap-2 rounded-lg border corr-borda px-3 py-2"><span className="corr-t1">✓ {p.curto}</span><span className="text-xs corr-t3">{reg?.auto ? "feito pelo sistema" : "feito por você"}</span></li>;
+                })}
+              </ul>
+              <div>
+                <div className="text-sm font-semibold corr-t1">Qual nota você dá ao processo?</div>
+                <div className="mt-2 flex gap-1" role="radiogroup" aria-label="Nota de 1 a 5">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <button key={n} type="button" role="radio" aria-checked={nota === n} onClick={() => setNota(n)} className={`h-11 w-11 rounded-xl border text-xl transition ${n <= nota ? "border-amber-400 bg-amber-400/15 text-amber-500" : "corr-borda corr-t3"}`}>★</button>
+                  ))}
+                </div>
+                <textarea className={`${procCampo} mt-3 min-h-[90px]`} placeholder="Comentário sobre o processo e sobre o passo a passo (opcional)" value={comentario} onChange={(e) => setComentario(e.target.value)} maxLength={600} />
+              </div>
+              <details className="rounded-xl border corr-borda p-3">
+                <summary className="cursor-pointer text-sm font-semibold corr-t1">📑 Comparar com o modelo de referência do caso</summary>
+                <p className="mt-3 whitespace-pre-wrap text-sm leading-6 corr-t2">{SIM_SENTENCA_REFERENCIA}</p>
+              </details>
+              {erro && <p className="rounded-xl border px-3 py-2 text-sm corr-alerta">{erro}</p>}
+              <div className="flex flex-wrap gap-2">
+                <button type="button" disabled={ocupado} onClick={() => setAvaliarAberto(false)} className={procBotaoSec}>Rever o processo</button>
+                <button type="button" disabled={ocupado} onClick={concluir} className={procBotao}>{corrCarregando(ocupado, "✓ Concluir simulação", "Concluindo…")}</button>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="fixed inset-x-0 bottom-0 z-[70] px-3 pb-3 sm:px-6">
+            <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 rounded-2xl border corr-borda corr-card p-4 shadow-2xl">
+              <span className="text-sm corr-t2">Revise a linha do tempo com calma. Quando quiser, avalie o processo.</span>
+              <button type="button" onClick={() => setAvaliarAberto(true)} className={procBotao}>Avaliar e concluir</button>
+            </div>
+          </div>
+        ));
+
         if (!estado) {
-          if (resultado) return <div className="space-y-4">{cartaoResultado}</div>;
+          if (resultado) return <div className="mx-auto max-w-2xl space-y-4">{cartaoResultado}</div>;
           return erro
             ? <div className="rounded-2xl border corr-borda corr-card p-6"><p className="text-sm text-rose-600">{erro}</p></div>
             : <div className="flex items-center gap-2 rounded-2xl border corr-borda corr-card p-6 text-sm corr-t3"><CorrSpin /> Preparando a simulação…</div>;
@@ -6972,15 +7105,63 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         return (
           <div className="space-y-4">
             {modoLeitura && <p className="rounded-xl border corr-borda px-4 py-3 text-sm corr-t2">Visualização somente leitura da simulação concluída, como ficou o processo ao final.</p>}
-            {cartaoResultado}
-            {cartaoTutorial}
-            {referencia}
-            {!resultado && !modoLeitura && erro && !cartaoTutorial && <p className="rounded-xl border px-3 py-2 text-sm corr-alerta">{erro}</p>}
-            {!resultado && rect && seletor && (
-              <div aria-hidden="true" className="pointer-events-none fixed z-[60] rounded-xl ring-4 ring-amber-400 animate-pulse" style={{ top: rect.top - 6, left: rect.left - 6, width: rect.width + 12, height: rect.height + 12, boxShadow: "0 0 0 9999px rgba(15,23,42,0.72)" }} />
+            {!resultado && !modoLeitura && erro && !emGuia && passo?.id !== "avaliar" && <p className="rounded-xl border px-3 py-2 text-sm corr-alerta">{erro}</p>}
+            {emGuia && foco && rect && (
+              <div aria-hidden="true" className="pointer-events-none fixed z-[60] animate-pulse rounded-xl ring-4 ring-amber-400" style={{ top: rect.top - 6, left: rect.left - 6, width: rect.width + 12, height: rect.height + 12, boxShadow: "0 0 0 9999px rgba(15,23,42,0.72)" }} />
             )}
-            <ProcessoAcompanhar key="simulacao" chamar={simChamar} processoId="simulacao" aoVoltarLista={aoSair} currentMember={currentMember} />
+            <ProcessoAcompanhar key={`sim-${versao}`} chamar={simChamar} processoId="simulacao" aoVoltarLista={standalone ? sair : aoSair} rotuloVoltar={standalone ? "Sair da simulação" : undefined} currentMember={currentMember} />
+            {barraGuia}
+            {modalAvaliar}
+            {resultado && <div className="fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto bg-slate-900/60 p-3"><div className="w-full max-w-2xl">{cartaoResultado}</div></div>}
           </div>
+        );
+      };
+
+      // Página própria da simulação: abre em uma nova guia (?simular_processo=1), fora do portal, com a tela de um processo real.
+      const PaginaSimulacaoProcesso = () => {
+        const API_URL = "https://api.144.22.247.17.sslip.io";
+        const token = (() => { try { return sessionStorage.getItem("samu_assisted_token") || localStorage.getItem("samu_portal_token") || ""; } catch { return ""; } })();
+        const [membro, setMembro] = useState(null);
+        const [erro, setErro] = useState(token ? "" : "Entre no portal do SAMU neste navegador e abra a simulação de novo, pela etapa “Simulação de processo”.");
+        const chamar = async (caminho, opcoes = {}) => {
+          let resposta;
+          try {
+            resposta = await fetch(API_URL + caminho, {
+              method: opcoes.method || "GET",
+              headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+              body: opcoes.body ? JSON.stringify(opcoes.body) : undefined,
+            });
+          } catch (err) { throw new Error("Sem conexão com o servidor. Tente de novo."); }
+          const dados = await resposta.json().catch(() => ({}));
+          if (!resposta.ok) throw new Error(dados.erro || `Não foi possível concluir a ação (código ${resposta.status}).`);
+          return dados;
+        };
+        useEffect(() => {
+          document.title = "Simulação de processo · Corregedoria do SAMU";
+          if (!token) return;
+          chamar("/portal/me").then((d) => { if (d?.membro) setMembro(d.membro); else setErro("Não foi possível identificar o seu perfil. Entre no portal e tente de novo."); }).catch((err) => setErro(err.message));
+        }, []);
+        return (
+          <section className="corr-root min-h-screen px-4 pb-72 pt-6">
+            <style>{CORR_CSS}</style>
+            <div className="mx-auto max-w-4xl space-y-5">
+              <header className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#7f1d2d] via-[#6b1726] to-[#3d0b14] px-6 py-5 text-white shadow-lg sm:px-8">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/60">SAMU 192 · Corregedoria Geral</div>
+                    <h1 className="text-2xl font-bold tracking-tight">Simulação de processo</h1>
+                    <div className="text-sm text-white/75">Você é o corregedor responsável. Esta é a tela de um processo real, com um caso fictício.</div>
+                  </div>
+                  <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider">Simulação · nada é enviado a ninguém</span>
+                </div>
+              </header>
+              {membro
+                ? <SimulacaoProcesso standalone chamar={chamar} currentMember={membro} />
+                : erro
+                  ? <div className="rounded-2xl border corr-borda corr-card p-6"><p className="text-sm text-rose-600">{erro}</p></div>
+                  : <div className="flex items-center gap-2 rounded-2xl border corr-borda corr-card p-6 text-sm corr-t3"><CorrSpin /> Abrindo a simulação…</div>}
+            </div>
+          </section>
         );
       };
 
@@ -7006,11 +7187,17 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
                 ))}
               </div>
             )}
+            {simulacao.concluida && simulacao.snapshot?.avaliacao?.nota > 0 && (
+              <div className="rounded-lg border corr-borda px-3 py-2 text-xs corr-t2">
+                <span className="font-semibold corr-t1">Avaliação do processo pelo candidato:</span> {"★".repeat(simulacao.snapshot.avaliacao.nota)}{"☆".repeat(5 - simulacao.snapshot.avaliacao.nota)} ({simulacao.snapshot.avaliacao.nota}/5)
+                {simulacao.snapshot.avaliacao.comentario ? <p className="mt-1 whitespace-pre-wrap">{simulacao.snapshot.avaliacao.comentario}</p> : null}
+              </div>
+            )}
             {simulacao.concluida && (
               <details className="rounded-lg border corr-borda px-3 py-2">
                 <summary className="cursor-pointer text-xs font-semibold corr-t2">Registro de cliques ({(simulacao.acoes || []).length})</summary>
                 <ol className="mt-2 space-y-1 text-xs corr-t2">
-                  {(simulacao.acoes || []).map((a, idx) => <li key={idx}>{procFmtData(a.t)} · {a.acao} · {a.ok ? "✓ na ordem" : `✗ ${a.msg || "fora da ordem"}`}</li>)}
+                  {(simulacao.acoes || []).map((a, idx) => <li key={idx}>{procFmtData(a.t)} · {SIM_ROTULO_ACAO[a.acao] || a.acao} · {a.ok ? (a.auto ? "✓ o sistema clicou pelo candidato" : "✓ clique do candidato, na ordem") : `✗ ${a.msg || "fora da ordem"}`}</li>)}
                 </ol>
               </details>
             )}
@@ -7036,6 +7223,19 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         };
         const recarregarTudo = async () => { await carregar(); if (corregedor) await carregarAnalise(); };
         useEffect(() => { carregar(); carregarAnalise().then((ok) => { if (ok) setVisao("corregedor"); }); }, []);
+        // A simulação roda em outra guia: quando ela avisa que mudou (ou ao voltar para esta guia), a etapa é atualizada.
+        useEffect(() => {
+          const aoMudar = (ev) => { if (ev.key === "samu_simproc_evento") carregar(); };
+          const aoFocar = () => { if (document.visibilityState === "visible") carregar(); };
+          window.addEventListener("storage", aoMudar);
+          document.addEventListener("visibilitychange", aoFocar);
+          return () => { window.removeEventListener("storage", aoMudar); document.removeEventListener("visibilitychange", aoFocar); };
+        }, []);
+        const abrirSimulacaoGuia = () => {
+          setErro("");
+          const w = window.open(window.location.pathname + "?simular_processo=1#inicio", "_blank");
+          if (!w) setErro("O navegador bloqueou a nova guia. Libere os pop-ups deste site e clique de novo.");
+        };
         const executar = async (caminho, corpo) => {
           setErro(""); setOcupado(true);
           try { await chamar(caminho, corpo); await carregar(); } catch (err) { setErro(err.message); } finally { setOcupado(false); }
@@ -7145,7 +7345,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
                           </div>
                         </div>
                         {e.liberada && (apostila || video || prova || simulacao) && (
-                          <button type="button" onClick={() => setAberto(aberta ? null : e.ordem)} className={est === "atual" && !aberta ? procBotao : procBotaoSec}>{aberta ? "Fechar" : simulacao ? (e.concluido_em ? "Ver resultado" : "Iniciar simulação") : (prova && e.concluido_em) ? "Ver resultado" : apostila ? (e.concluido_em ? "Rever apostila" : "Abrir apostila") : video ? "Abrir vídeos" : "Começar prova"}</button>
+                          <button type="button" onClick={() => (simulacao && !e.concluido_em ? abrirSimulacaoGuia() : setAberto(aberta ? null : e.ordem))} className={est === "atual" && !aberta ? procBotao : procBotaoSec}>{aberta ? "Fechar" : simulacao ? (e.concluido_em ? "Ver resultado" : "Abrir simulação em nova guia ↗") : (prova && e.concluido_em) ? "Ver resultado" : apostila ? (e.concluido_em ? "Rever apostila" : "Abrir apostila") : video ? "Abrir vídeos" : "Começar prova"}</button>
                         )}
                       </div>
                       {e.tipo === "prova_call" && est === "atual" && (
@@ -7168,10 +7368,8 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
                           {!e.concluido_em && <button type="button" disabled={ocupado} onClick={() => executar(`/portal/selecao/etapas/${e.ordem}/concluir`, { method: "POST" })} className={procBotao}>{corrCarregando(ocupado, "✓ Assisti, concluir etapa", "Concluindo…")}</button>}
                         </div>
                       )}
-                      {aberta && simulacao && !e.concluido_em && (
-                        <div className="mt-5 border-t corr-borda pt-5">
-                          <SimulacaoProcesso chamar={chamar} currentMember={currentMember} aoConcluir={() => { setAberto(null); carregar(); }} aoSair={() => setAberto(null)} />
-                        </div>
+                      {simulacao && est === "atual" && !e.concluido_em && (
+                        <p className="mt-4 rounded-xl border px-4 py-3 text-sm corr-info">⚖️ A simulação abre em uma <b>nova guia</b>, com a tela de um processo real. Você recebe a denúncia, intima o réu, intima o autor e escreve a sentença com as suas palavras. Ao concluir, a guia se fecha sozinha e esta página é atualizada. O progresso fica salvo.</p>
                       )}
                       {aberta && simulacao && e.concluido_em && (
                         <div className="mt-5 border-t corr-borda pt-5 text-sm corr-t2">Simulação concluída em {procFmtData(e.concluido_em)} · aproveitamento {Number(e.nota).toFixed(1)}%. O corregedor avaliador pode revisar o processo simulado.</div>
@@ -21058,6 +21256,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         );
       };
       const PortalRaiz = () => {
+        if (new URLSearchParams(window.location.search).get("simular_processo") === "1") return <PaginaSimulacaoProcesso />;
         if (window.location.hash === "#premium" || window.location.hash === "#premium-teste") return <PaginaPremium teste={window.location.hash === "#premium-teste"} />;
         if (window.location.hash === "#pagar-teste") return <PaginaPagamento token="teste" teste />;
         const m = window.location.hash.match(/^#pagar=([A-Za-z0-9_\-.]+)$/);
