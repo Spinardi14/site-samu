@@ -7499,15 +7499,11 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
           <div className="space-y-5">
             {abas}
             {visao === "corregedor" && corregedor && precisaSenha && !analise && (
-              <form onSubmit={entrarComSenha} className="mx-auto max-w-md space-y-4 rounded-2xl border corr-borda corr-card p-6 shadow-sm">
-                <div>
-                  <div className="text-xs font-bold uppercase tracking-widest corr-t3">Processo seletivo · acesso restrito</div>
-                  <h3 className="text-base font-bold corr-t1">Digite a senha para ver os andamentos</h3>
-                  <p className="mt-1 text-sm corr-t2">Somente corregedores acessam a análise, e a senha é obrigatória. Sem ela, os andamentos não são exibidos.</p>
-                </div>
-                <input type="password" autoComplete="off" value={senhaDigitada} onChange={(e) => setSenhaDigitada(e.target.value)} placeholder="Senha" className="w-full rounded-xl border corr-borda px-4 py-3 text-sm corr-t1" />
-                {senhaErro && <p className="rounded-xl border px-3 py-2 text-sm corr-alerta">{senhaErro}</p>}
-                <button type="submit" disabled={ocupado} className={procBotao + " w-full"}>Entrar</button>
+              <form onSubmit={entrarComSenha} className="mx-auto flex w-40 flex-col items-center gap-3 rounded-xl border corr-borda corr-card p-4">
+                <div className="flex h-12 w-12 items-center justify-center rounded-lg border corr-borda corr-t2" aria-hidden="true">🔒</div>
+                <input type="password" autoComplete="off" value={senhaDigitada} onChange={(e) => setSenhaDigitada(e.target.value)} placeholder="Senha" className="w-full rounded-md border corr-borda px-2 py-1.5 text-center text-sm corr-t1" />
+                {senhaErro && <p className="text-xs corr-alerta">{senhaErro}</p>}
+                <button type="submit" disabled={ocupado} className="w-full rounded-md px-2 py-1.5 text-xs font-semibold corr-t2 border corr-borda">Entrar</button>
               </form>
             )}
             {visao === "corregedor" && corregedor && analise
