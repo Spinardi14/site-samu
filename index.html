@@ -6797,6 +6797,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         const [guiaPresa, setGuiaPresa] = useState(false);
         const [barraMin, setBarraMin] = useState(false);
         const [navIdx, setNavIdx] = useState(null);
+        const [anaIdx, setAnaIdx] = useState(1);
         const [revisando, setRevisando] = useState(false);
         const store = useRef(null);
         const timer = useRef(null);
@@ -6952,11 +6953,11 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
           if (!emGuia) { setAlvo(null); setRect(null); return undefined; }
           let ultimo = "";
           const medir = () => {
-            const a = navIdx != null ? { sub: "navegar", seletor: SIM_PASSOS[navIdx].seletor, auto: false, dica: SIM_PASSOS[navIdx].texto } : revisando ? { sub: "revisao", seletor: '[data-tut="processo-completo"]', auto: false, dica: "Você está revendo o processo completo. Leia à vontade e, quando terminar, volte para a sentença." } : passo.id === "sentenca" ? simAlvoSentenca() : passo.id === "intimou_acusador" && !simLeu("Intimação do réu") ? { sub: "ler_intimacao_reu", seletor: '[data-tut="abrir-intimacao-reu"]', auto: false, dica: "A intimação do réu foi registrada. Clique em “Abrir arquivo” na movimentação “Intimação do réu” para ler o documento que a intimou." } : passo.id === "analisou" && !simLeu("Intimação do autor") ? { sub: "ler_intimacao_autor", seletor: '[data-tut="abrir-intimacao-autor"]', auto: false, dica: "A intimação do autor foi registrada. Clique em “Abrir arquivo” na movimentação “Intimação do autor” para ler o documento que a intimou." } : { sub: passo.id, seletor: passo.seletor, auto: true, dica: passo.texto };
+            const a = navIdx != null ? { sub: "navegar", seletor: SIM_PASSOS[navIdx].seletor, auto: false, dica: SIM_PASSOS[navIdx].texto } : revisando ? { sub: "revisao", seletor: '[data-tut="processo-completo"]', auto: false, dica: "Você está revendo o processo completo. Leia à vontade e, quando terminar, volte para a sentença." } : passo.id === "sentenca" ? simAlvoSentenca() : passo.id === "intimou_acusador" && !simLeu("Intimação do réu") ? { sub: "ler_intimacao_reu", seletor: '[data-tut="abrir-intimacao-reu"]', auto: false, dica: "A intimação do réu foi registrada. Clique em “Abrir arquivo” na movimentação “Intimação do réu” para ler o documento que a intimou." } : passo.id === "analisou" && !simLeu("Intimação do autor") ? { sub: "ler_intimacao_autor", seletor: '[data-tut="abrir-intimacao-autor"]', auto: false, dica: "A intimação do autor foi registrada. Clique em “Abrir arquivo” na movimentação “Intimação do autor” para ler o documento que a intimou." } : passo.id === "analisou" ? { sub: "analisou", seletor: `[data-mov-num="${anaIdx}"]`, auto: false, dica: "Leia cada movimentação com as setas ‹ ›. Quando terminar a análise, clique em “✓ Concluir análise”." } : { sub: passo.id, seletor: passo.seletor, auto: true, dica: passo.texto };
             setAlvo((p) => (p && p.sub === a.sub && p.dica === a.dica && p.seletor === a.seletor ? p : a));
             const el = a.seletor ? document.querySelector(a.seletor) : null;
             if (!el) { setRect(null); return; }
-            if (ultimo !== a.sub) { ultimo = a.sub; setFoco(true); el.scrollIntoView({ behavior: "smooth", block: a.sub === "analisou" || a.sub === "revisao" ? "start" : "center" }); }
+            const chaveAlvo = a.sub + "|" + a.seletor; if (ultimo !== chaveAlvo) { ultimo = chaveAlvo; setFoco(true); el.scrollIntoView({ behavior: "smooth", block: a.sub === "analisou" || a.sub === "revisao" ? "start" : "center" }); }
             const r = el.getBoundingClientRect();
             setRect((p) => (p && Math.abs(p.top - r.top) < 0.5 && Math.abs(p.left - r.left) < 0.5 && Math.abs(p.width - r.width) < 0.5 && Math.abs(p.height - r.height) < 0.5 ? p : { top: r.top, left: r.left, width: r.width, height: r.height }));
           };
@@ -6965,9 +6966,10 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
           window.addEventListener("resize", medir);
           window.addEventListener("scroll", medir, true);
           return () => { clearInterval(id); window.removeEventListener("resize", medir); window.removeEventListener("scroll", medir, true); };
-        }, [passo?.id, emGuia, versao, revisando, navIdx]);
+        }, [passo?.id, emGuia, versao, revisando, navIdx, anaIdx]);
         // A guia recolhe sozinha na análise (a barra de baixo mostra "Concluir análise") e volta ao concluir.
         useEffect(() => { setBarraMin(alvo?.sub === "analisou"); }, [alvo?.sub]);
+        useEffect(() => { if (passo?.id === "analisou") setAnaIdx(1); }, [passo?.id]);
 
         // No celular, o teclado ocupa a tela: ao digitar a sentença, o guia se recolhe sozinho.
         useEffect(() => {
@@ -7089,7 +7091,15 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         );
         const barraGuia = emGuia && (
           <div className="fixed inset-x-0 bottom-0 z-[70] px-3 sm:px-6" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
-            {barraMin ? (
+            {alvo?.sub === "analisou" && !revisando && navIdx == null ? (
+              <div className="mx-auto flex max-w-3xl flex-col items-center gap-2 rounded-2xl border corr-borda corr-card p-3 shadow-2xl">
+                <div className="flex items-center gap-2">
+                  <button type="button" aria-label="Movimentação anterior" disabled={anaIdx <= 1} onClick={() => setAnaIdx((n) => Math.max(1, n - 1))} className={`${procBotaoSec} px-4 py-1`}>‹</button>
+                  <button type="button" aria-label="Próxima movimentação" disabled={anaIdx >= ((store.current?.movs || []).length || 1)} onClick={() => setAnaIdx((n) => Math.min((store.current?.movs || []).length || 1, n + 1))} className={`${procBotaoSec} px-4 py-1`}>›</button>
+                </div>
+                <button type="button" disabled={ocupado} onClick={concluirAnalise} className={`${procBotao} w-full`}>✓ Concluir análise</button>
+              </div>
+            ) : barraMin ? (
               <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 rounded-2xl border corr-borda corr-card px-4 py-3 shadow-2xl">
                 <span className="min-w-0 truncate text-sm font-semibold corr-t1">Passo {idxPasso + 1}/{SIM_PASSOS.length} · {passo.titulo}{passo.id === "sentenca" && !revisando && alvo?.tam != null ? ` · ${alvo.tam}/400` : ""}</span>
                 <div className="flex shrink-0 items-center gap-2">
@@ -7132,15 +7142,11 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
                 {navIdx != null && <button type="button" onClick={() => setNavIdx(null)} className={`${procBotao} w-full sm:w-auto`}>↩ Voltar ao passo atual</button>}
                 {!revisando && navIdx == null && passo.id === "analisou" && <button type="button" disabled={ocupado} onClick={concluirAnalise} className={`${procBotao} w-full sm:w-auto`}>✓ Concluir análise</button>}
                 {!revisando && navIdx == null && passo.id === "sentenca" && <button type="button" onClick={() => setRevisando(true)} className={`${procBotaoSec} w-full sm:w-auto`}>🔎 Voltar à análise do processo</button>}
-                {!revisando && navIdx == null && passo.id !== "analisou" && (passo.id !== "sentenca" || alvo?.auto) && (
-                  <button type="button" disabled={ocupado} onClick={fazerPorMim} className={`${procBotao} w-full sm:w-auto`}>{corrCarregando(ocupado, passo.id === "sentenca" ? "Fazer este clique por mim" : "Ir para o próximo passo (fazer por mim)", "Fazendo…")}</button>
-                )}
                 {foco
                   ? <button type="button" onClick={verAndamentos} className={`${procBotaoSec} w-full sm:w-auto`}>📜 Ver andamentos</button>
                   : <button type="button" onClick={voltarAoPasso} className={`${procBotaoSec} w-full sm:w-auto`}>🎯 Voltar ao passo</button>}
                 <button type="button" disabled={ocupado} onClick={sair} className={`${procBotaoSec} w-full sm:w-auto`}>Sair e continuar depois</button>
               </div>
-              {!revisando && passo.id !== "analisou" && (passo.id !== "sentenca" || alvo?.auto) && <p className="mt-2 text-xs corr-t3">Se você não clicar, o sistema clica por você, mas o passo feito assim vale menos no aproveitamento. O progresso fica salvo.</p>}
               {erro && <p className="mt-2 rounded-xl border px-3 py-2 text-sm corr-alerta">{erro}</p>}
             </div>
             )}
