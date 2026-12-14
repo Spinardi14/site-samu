@@ -6934,6 +6934,19 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
                 if (!dados.liberada) { setErro("Conclua a etapa anterior para liberar a simulação."); return; }
                 const base = dados.rascunho ? { ...dados.rascunho.snapshot, acoes: dados.rascunho.acoes, sentenca: dados.rascunho.sentenca } : null;
                 store.current = simNovoEstado(currentMember, base);
+                // Só mantém os passos feitos de verdade: cada intimação precisa ter a movimentação correspondente, e nada feito pelo sistema.
+                {
+                  const movs = store.current.movs || [];
+                  const temMov = (titulo) => movs.some((m) => m.titulo === titulo);
+                  const regras = { recebeu: () => true, intimou_reu: () => temMov("Intimação do réu"), intimou_acusador: () => temMov("Intimação do autor"), analisou: () => true, sentenca: () => true };
+                  const boas = [];
+                  for (const id of ["recebeu", "intimou_reu", "intimou_acusador", "analisou", "sentenca"]) {
+                    const reg = (store.current.acoes || []).filter((a) => a.ok && a.acao === id && !a.auto).pop();
+                    if (!reg || !regras[id]()) break;
+                    boas.push(reg);
+                  }
+                  store.current.acoes = boas;
+                }
               }
               if (vivo) atualizar();
             } catch (err) { if (vivo) setErro(err.message); }
