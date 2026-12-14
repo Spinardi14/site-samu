@@ -6048,7 +6048,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
                         const pdfParte = (m.anexos || []).filter((a) => a.categoria === "resposta");
                         const aguardando = ehUltimo && vezDaParte;
                         return (
-                          <li key={m.id} className="relative flex gap-3">
+                          <li key={m.id} className="relative flex gap-3" data-mov-num={(processo.movimentos || []).findIndex((x) => x.id === m.id) + 1}>
                             <div className="flex flex-col items-center">
                               {m.papel === "sistema"
                                 ? <span className="flex h-11 w-11 items-center justify-center rounded-full corr-neutro border text-lg">{tipo.icone}</span>
@@ -6057,6 +6057,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
                             </div>
                             <div className={`min-w-0 flex-1 rounded-2xl border corr-borda border-l-4 ${p.borda} p-4 ${ehUltimo ? "shadow-md" : ""}`}>
                               <div className="flex flex-wrap items-center gap-2 text-xs">
+                                <span className="rounded-md border corr-borda px-1.5 py-0.5 font-mono text-[11px] font-bold corr-t2" title="Número da movimentação">{(processo.movimentos || []).findIndex((x) => x.id === m.id) + 1}</span>
                                 <span className="text-sm font-semibold corr-t1">{m.papel === "sistema" ? "Sistema" : m.autor_nome}</span>
                                 <span className={`rounded-full px-2 py-0.5 font-semibold ${p.pill}`}>{p.nome}</span>
                                 <span className="corr-t3">às {procHora(m.criado_em)}</span>
@@ -6070,10 +6071,10 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
                                   </div>
                                   <div className="min-w-0 flex-1">
                                     <div className="text-sm font-semibold corr-t1">Documento oficial no papel timbrado</div>
-                                    <div className="text-xs corr-t3">Abra o documento para ler o conteúdo desta movimentação.</div>
+                                    <div className="text-xs corr-t3">Abra o arquivo para ler o conteúdo desta movimentação.</div>
                                   </div>
                                   <div className="flex gap-2">
-                                    <button type="button" disabled={Boolean(ocupado)} onClick={() => abrirAnexo(timbrado)} className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#123778] px-3 text-xs font-semibold text-white hover:opacity-90">{corrCarregando(ocupado === `anexo:${timbrado.id}:a`, "Abrir documento", "Abrindo…")}</button>
+                                    <button type="button" disabled={Boolean(ocupado)} onClick={() => abrirAnexo(timbrado)} className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#123778] px-3 text-xs font-semibold text-white hover:opacity-90">{corrCarregando(ocupado === `anexo:${timbrado.id}:a`, "Abrir arquivo", "Abrindo…")}</button>
                                     <button type="button" disabled={Boolean(ocupado)} onClick={() => abrirAnexo(timbrado, true)} className="inline-flex h-9 items-center gap-2 rounded-lg border corr-borda px-3 text-xs font-semibold corr-t2 corr-hover">{corrCarregando(ocupado === `anexo:${timbrado.id}:b`, "Baixar")}</button>
                                   </div>
                                 </div>
@@ -6082,7 +6083,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
                               )}
                               {pdfParte.length > 0 && (
                                 <div className="mt-2 flex flex-wrap gap-2">
-                                  {pdfParte.map((a) => <button key={a.id} type="button" disabled={Boolean(ocupado)} onClick={() => abrirAnexo(a)} className="inline-flex items-center gap-2 rounded-lg border corr-borda px-3 py-1.5 text-xs font-semibold corr-t2 corr-hover">{ocupado === `anexo:${a.id}:a` ? <CorrSpin /> : "📎"} PDF enviado: <span className="max-w-[160px] truncate">{a.nome}</span></button>)}
+                                  {pdfParte.map((a) => <button key={a.id} type="button" data-tut={m.titulo === "Resposta do réu (simulação)" ? "abrir-defesa" : m.titulo === "Manifestação do autor (simulação)" ? "abrir-manifestacao" : undefined} title={a.nome} disabled={Boolean(ocupado)} onClick={() => abrirAnexo(a)} className="inline-flex items-center gap-2 rounded-lg border corr-borda px-3 py-1.5 text-xs font-semibold corr-t2 corr-hover">{ocupado === `anexo:${a.id}:a` ? <CorrSpin /> : "📎"} Abrir arquivo</button>)}
                                 </div>
                               )}
                               {m.prazo_ate && (
@@ -6698,9 +6699,9 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
       ].join("\n\n");
       const SIM_PASSOS = [
         { id: "recebeu", curto: "Receber a denúncia", titulo: "Receber a denúncia", seletor: '[data-tut="anexo-acusacao"]', texto: "O processo foi distribuído a você, que é o corregedor responsável. Não há nada a confirmar: basta abrir e ler a denúncia. Clique em “Denúncia em PDF”, no quadro de provas e documentos." },
-        { id: "intimou_reu", curto: "Intimar o réu", titulo: "Intimar o réu para a defesa", seletor: '[data-tut="intimar_reu"]', texto: "No quadro “Movimentar o processo”, clique em “Intimar o(s) réu(s)” e confirme. O timbrado é anexado automaticamente e o réu apresenta a defesa na linha do tempo." },
-        { id: "intimou_acusador", curto: "Intimar o autor", titulo: "Intimar o autor para debater a defesa", seletor: '[data-tut="intimar_acusador"]', texto: "Leia a defesa do réu na linha do tempo. Depois clique em “Intimar o autor” e confirme, para que ele se manifeste sobre a defesa apresentada." },
-        { id: "analisou", curto: "Analisar o processo", titulo: "Analisar o processo por completo", seletor: '[data-tut="processo-completo"]', texto: "Antes de sentenciar, leia todas as movimentações: a denúncia, a intimação e a defesa do réu, a intimação e a manifestação do autor. Role a tela e abra os documentos (PDF) se quiser. Quando terminar a análise, clique em “Concluir análise”." },
+        { id: "intimou_reu", curto: "Intimar o réu", titulo: "Intimar o réu para a defesa", seletor: '[data-tut="intimar_reu"]', texto: "No quadro “Movimentar o processo”, clique em “Intimar o(s) réu(s)” e confirme. A intimação aparece na linha do tempo e a defesa chega logo em seguida, com o arquivo anexado. Você vai abri-lo no próximo passo." },
+        { id: "intimou_acusador", curto: "Intimar o autor", titulo: "Intimar o autor para debater a defesa", seletor: '[data-tut="intimar_acusador"]', texto: "No quadro “Movimentar o processo”, clique em “Intimar o autor” e confirme, para que ele se manifeste sobre a defesa. A manifestação chega na linha do tempo com o arquivo anexado." },
+        { id: "analisou", curto: "Analisar o processo", titulo: "Analisar o processo por completo", seletor: '[data-mov-num="1"]', texto: "Comece pela primeira movimentação (nº 1, Abertura do processo) e leia na ordem: denúncia, distribuição, intimações, defesa e manifestação do autor. Quando terminar, clique em “Concluir análise”." },
         { id: "sentenca", curto: "Sentenciar", titulo: "Sentença", seletor: null, texto: "" },
         { id: "avaliar", curto: "Avaliar e concluir", titulo: "Avaliar o processo e concluir", seletor: null, texto: "O processo foi sentenciado e arquivado. Confira a linha do tempo, avalie o processo e conclua a simulação." },
       ];
@@ -6836,6 +6837,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
           const bloqueado = modoLeitura || sim.concluida;
           if (/\/ver$/.test(caminho)) return { processo: simMontarProcesso(sim) };
           const anexo = caminho.match(/\/anexos\/([^/]+)$/);
+          if (anexo) (window.__simLidos = window.__simLidos || new Set()).add(anexo[1]);
           if (anexo) {
             if (anexo[1] === "a1") {
               // Abrir a denúncia é o recebimento do processo: o corregedor não precisa confirmar nada.
@@ -6937,6 +6939,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
           return () => { vivo = false; clearTimeout(timer.current); };
         }, []);
 
+        const simLeu = (titulo) => { const m = (store.current?.movs || []).find((x) => x.titulo === titulo); return !m || Boolean(window.__simLidos?.has(`r${m.id}`)); };
         const feitos = new Set((estado?.acoes || []).filter((a) => a.ok).map((a) => a.acao));
         const passoConcluido = (p) => (p.id === "avaliar" ? Boolean(resultado) : feitos.has(p.id));
         const passo = SIM_PASSOS.find((p) => !passoConcluido(p)) || null;
@@ -6948,7 +6951,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
           if (!emGuia) { setAlvo(null); setRect(null); return undefined; }
           let ultimo = "";
           const medir = () => {
-            const a = revisando ? { sub: "revisao", seletor: '[data-tut="processo-completo"]', auto: false, dica: "Você está revendo o processo completo. Leia à vontade e, quando terminar, volte para a sentença." } : passo.id === "sentenca" ? simAlvoSentenca() : { sub: passo.id, seletor: passo.seletor, auto: true, dica: passo.texto };
+            const a = revisando ? { sub: "revisao", seletor: '[data-tut="processo-completo"]', auto: false, dica: "Você está revendo o processo completo. Leia à vontade e, quando terminar, volte para a sentença." } : passo.id === "sentenca" ? simAlvoSentenca() : passo.id === "intimou_acusador" && !simLeu("Resposta do réu (simulação)") ? { sub: "ler_defesa", seletor: '[data-tut="abrir-defesa"]', auto: false, dica: "A defesa chegou. Na linha do tempo, localize a movimentação da defesa do réu e clique em “Abrir arquivo” para ler o documento." } : passo.id === "analisou" && !simLeu("Manifestação do autor (simulação)") ? { sub: "ler_manifestacao", seletor: '[data-tut="abrir-manifestacao"]', auto: false, dica: "A manifestação do autor chegou. Clique em “Abrir arquivo” na movimentação do autor para ler o documento." } : { sub: passo.id, seletor: passo.seletor, auto: true, dica: passo.texto };
             setAlvo((p) => (p && p.sub === a.sub && p.dica === a.dica && p.seletor === a.seletor ? p : a));
             const el = a.seletor ? document.querySelector(a.seletor) : null;
             if (!el) { setRect(null); return; }
@@ -7354,8 +7357,8 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
               <div className="grid gap-3 p-5 sm:grid-cols-2 sm:p-6">
                 {[
                   ["apostila", "Apostila 1 · Corregedoria"], ["prova", "Prova 1 · Apostila 1"],
-                  ["apostila", "Apostila 2 · Constituição de regras"], ["prova", "Prova 2 · Constituição de regras"],
-                  ["simulacao", "Simulação de processo"], ["video", "Vídeos institucionais"], ["prova_call", "Prova em call"],
+                  ["video", "Vídeos institucionais"], ["apostila", "Apostila 2 · Constituição de regras"],
+                  ["prova", "Prova 2 · Constituição de regras"], ["simulacao", "Simulação de processo"], ["prova_call", "Prova em call"],
                 ].map(([tipo, tit], idx) => (
                   <div key={idx} className="flex items-start gap-3 rounded-xl border corr-borda corr-sec p-3">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#7f1d2d]/10 text-lg">{SELECAO_ICONES[tipo]}</span>
