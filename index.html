@@ -6736,12 +6736,12 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
       const simMovimentosIniciais = (corregedor) => {
         const agora = Date.now();
         return [
-          { id: 1, ordem: 1, tipo: "abertura", papel: "acusador", autor_nome: `ID ${SIM_ACUSADOR_ID}`, titulo: "Abertura do processo", corpo: "", criado_em: new Date(agora - 60000).toISOString(), prazo_ate: null, anexos: [{ id: "a1", categoria: "resposta", nome: "Denuncia-simulacao.pdf", mime: "application/pdf" }] },
+          { id: 1, ordem: 1, tipo: "abertura", papel: "acusador", autor_nome: corregedor?.nome || `ID ${SIM_ACUSADOR_ID}`, titulo: "Abertura do processo", corpo: "", criado_em: new Date(agora - 60000).toISOString(), prazo_ate: null, anexos: [{ id: "a1", categoria: "resposta", nome: "Denuncia-simulacao.pdf", mime: "application/pdf" }] },
           { id: 2, ordem: 2, tipo: "distribuicao", papel: "sistema", autor_nome: "Sistema", titulo: "Distribuição", corpo: `Processo distribuído por sorteio ao corregedor responsável: ${corregedor?.nome || "Corregedor"}.`, criado_em: new Date(agora).toISOString(), prazo_ate: null, anexos: [] },
         ];
       };
       const simNovoEstado = (corregedor, base) => ({
-        acusador: base?.acusador || { discord_id: SIM_ACUSADOR_ID, nome: `ID ${SIM_ACUSADOR_ID} (acusador simulado)` },
+        acusador: { discord_id: SIM_ACUSADOR_ID, nome: corregedor?.nome || `ID ${SIM_ACUSADOR_ID}` },
         reu: base?.reu || { discord_id: "simulacao-reu", nome: SIM_REU_NOME },
         corregedor: base?.corregedor || { discord_id: String(corregedor?.discord_id || "simulacao-corregedor"), nome: corregedor?.nome || "Corregedor responsável" },
         movs: base?.movs?.length ? base.movs : simMovimentosIniciais(base?.corregedor || corregedor),
@@ -6939,7 +6939,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
                   const movs = store.current.movs || [];
                   const temMov = (titulo) => movs.some((m) => m.titulo === titulo);
                   const regras = { recebeu: () => true, intimou_reu: () => temMov("Intimação do réu"), intimou_acusador: () => temMov("Intimação do autor"), analisou: () => true, sentenca: () => true };
-                  store.current.movs = movs.map((m) => (m.tipo === "abertura" ? { ...m, corpo: "", anexos: [{ id: "a1", categoria: "resposta", nome: "Denuncia-simulacao.pdf", mime: "application/pdf" }] } : m));
+                  store.current.movs = movs.map((m) => (m.tipo === "abertura" ? { ...m, corpo: "", autor_nome: currentMember?.nome || m.autor_nome, anexos: [{ id: "a1", categoria: "resposta", nome: "Denuncia-simulacao.pdf", mime: "application/pdf" }] } : m));
                   const boas = [];
                   for (const id of ["recebeu", "intimou_reu", "intimou_acusador", "analisou", "sentenca"]) {
                     const reg = (store.current.acoes || []).filter((a) => a.ok && a.acao === id && (!a.auto || id.startsWith("intimou_"))).pop();
@@ -7039,12 +7039,16 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         };
         const intimacaoAutoRef = useRef("");
         useEffect(() => {
-          const pid = passo?.id;
-          const pronto = pid === "intimou_reu" || (pid === "intimou_acusador" && simLeu("Intimação do réu"));
-          if (!emGuia || !pronto || ocupado || !store.current || intimacaoAutoRef.current === pid) return;
-          intimacaoAutoRef.current = pid;
-          fazerPorMim();
-        }, [passo?.id, emGuia, versao, ocupado]);
+          if (!emGuia) return undefined;
+          const id = setInterval(() => {
+            const pid = passo?.id;
+            const pronto = pid === "intimou_reu" || (pid === "intimou_acusador" && simLeu("Intimação do réu"));
+            if (!pronto || ocupado || !store.current || intimacaoAutoRef.current === pid) return;
+            intimacaoAutoRef.current = pid;
+            fazerPorMim();
+          }, 400);
+          return () => clearInterval(id);
+        }, [passo?.id, emGuia, ocupado]);
         const irParaPasso = (n) => setNavIdx(n === idxPasso ? null : n);
         const concluirAnalise = () => { if (store.current && !feito("analisou")) { setErro(""); registrar("analisou", true); } };
         const concluir = async () => {
