@@ -6699,8 +6699,8 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
       ].join("\n\n");
       const SIM_PASSOS = [
         { id: "recebeu", curto: "Receber a denúncia", titulo: "Receber a denúncia", seletor: '[data-tut="anexo-acusacao"]', texto: "O processo foi distribuído a você, que é o corregedor responsável. Não há nada a confirmar: basta abrir e ler a denúncia. Clique em “Denúncia em PDF”, no quadro de provas e documentos." },
-        { id: "intimou_reu", curto: "Intimar o réu", titulo: "Intimar o réu para a defesa", seletor: '[data-tut="intimar_reu"]', texto: "No quadro “Movimentar o processo”, clique em “Intimar o(s) réu(s)” e confirme. Em seguida, o guia mostra onde está o documento da intimação." },
-        { id: "intimou_acusador", curto: "Intimar o autor", titulo: "Intimar o autor para debater a defesa", seletor: '[data-tut="intimar_acusador"]', texto: "Clique em “Intimar o autor” e confirme, para que ele se manifeste sobre a defesa. Depois, o guia mostra onde está o documento da intimação dele." },
+        { id: "intimou_reu", curto: "Intimar o réu", titulo: "Intimar o réu para a defesa", seletor: '[data-tut="intimar_reu"]', texto: "O tutorial intima o réu agora, pelo quadro “Movimentar o processo”. Em seguida, abra o arquivo da intimação para ler o documento." },
+        { id: "intimou_acusador", curto: "Intimar o autor", titulo: "Intimar o autor para debater a defesa", seletor: '[data-tut="intimar_acusador"]', texto: "O tutorial intima o autor agora. Em seguida, abra o arquivo da intimação do autor para ler o documento." },
         { id: "analisou", curto: "Analisar o processo", titulo: "Analisar o processo por completo", seletor: '[data-mov-num="1"]', texto: "Comece pela primeira movimentação, a Abertura do processo, com o texto da denúncia, e leia em ordem até a última. Quando terminar, clique em “✓ Concluir análise” na barra de baixo." },
         { id: "sentenca", curto: "Sentenciar", titulo: "Sentença", seletor: null, texto: "" },
         { id: "avaliar", curto: "Avaliar e concluir", titulo: "Avaliar o processo e concluir", seletor: null, texto: "O processo foi sentenciado e arquivado. Confira a linha do tempo, avalie o processo e conclua a simulação." },
@@ -6726,17 +6726,17 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
       // Em cada momento do passo "Sentença", diz o que a pessoa precisa clicar (ou escrever) agora.
       const simAlvoSentenca = () => {
         const tipo = document.querySelector('[data-tut="tipo-sentenca"]');
-        if (!tipo) return { sub: "abrir", seletor: '[data-tut="escrever"]', auto: false, dica: "Clique em “✍️ Escrever manualmente” para abrir o papel timbrado." };
+        if (!tipo) return { sub: "abrir", seletor: '[data-tut="escrever"]', auto: false, dica: "Depois da sua análise, precisamos emitir sua decisão! Clique em “✍️ Escrever manualmente” para abrir o papel timbrado." };
         if (!/(^|\s)bg-\[#7f1d2d\]/.test(tipo.className)) return { sub: "tipo", seletor: '[data-tut="tipo-sentenca"]', auto: false, dica: "Escolha o tipo de documento “Sentença”." };
         const ta = document.querySelector('[data-tut="papel"] textarea');
         const tam = (ta?.value || "").trim().length;
-        if (tam < 400) return { sub: "escrever", seletor: '[data-tut="papel"]', auto: false, tam, dica: `Escreva a sentença no papel, com as suas palavras. Use o roteiro abaixo.` };
-        return { sub: "enviar", seletor: '[data-tut="enviar-manual"]', auto: false, tam, dica: "Clique em “Proferir sentença” e confirme. O timbrado é anexado automaticamente." };
+        if (tam < 400) return { sub: "escrever", seletor: '[data-tut="papel"]', auto: false, tam, dica: `Escreva a sentença no papel, com as suas palavras, com base no processo atual. Use o roteiro abaixo.` };
+        return { sub: "enviar", seletor: '[data-tut="enviar-manual"]', auto: false, tam, dica: "Clique em “Proferir sentença” para confirmar e emitir a sentença. O timbrado é anexado automaticamente." };
       };
       const simMovimentosIniciais = (corregedor) => {
         const agora = Date.now();
         return [
-          { id: 1, ordem: 1, tipo: "abertura", papel: "acusador", autor_nome: `ID ${SIM_ACUSADOR_ID}`, titulo: "Abertura do processo", corpo: SIM_DENUNCIA, criado_em: new Date(agora - 60000).toISOString(), prazo_ate: null, anexos: [] },
+          { id: 1, ordem: 1, tipo: "abertura", papel: "acusador", autor_nome: `ID ${SIM_ACUSADOR_ID}`, titulo: "Abertura do processo", corpo: "", criado_em: new Date(agora - 60000).toISOString(), prazo_ate: null, anexos: [{ id: "a1", categoria: "resposta", nome: "Denuncia-simulacao.pdf", mime: "application/pdf" }] },
           { id: 2, ordem: 2, tipo: "distribuicao", papel: "sistema", autor_nome: "Sistema", titulo: "Distribuição", corpo: `Processo distribuído por sorteio ao corregedor responsável: ${corregedor?.nome || "Corregedor"}.`, criado_em: new Date(agora).toISOString(), prazo_ate: null, anexos: [] },
         ];
       };
@@ -6939,9 +6939,10 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
                   const movs = store.current.movs || [];
                   const temMov = (titulo) => movs.some((m) => m.titulo === titulo);
                   const regras = { recebeu: () => true, intimou_reu: () => temMov("Intimação do réu"), intimou_acusador: () => temMov("Intimação do autor"), analisou: () => true, sentenca: () => true };
+                  store.current.movs = movs.map((m) => (m.tipo === "abertura" ? { ...m, corpo: "", anexos: [{ id: "a1", categoria: "resposta", nome: "Denuncia-simulacao.pdf", mime: "application/pdf" }] } : m));
                   const boas = [];
                   for (const id of ["recebeu", "intimou_reu", "intimou_acusador", "analisou", "sentenca"]) {
-                    const reg = (store.current.acoes || []).filter((a) => a.ok && a.acao === id && !a.auto).pop();
+                    const reg = (store.current.acoes || []).filter((a) => a.ok && a.acao === id && (!a.auto || id.startsWith("intimou_"))).pop();
                     if (!reg || !regras[id]()) break;
                     boas.push(reg);
                   }
@@ -6966,7 +6967,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
           if (!emGuia) { setAlvo(null); setRect(null); return undefined; }
           let ultimo = "";
           const medir = () => {
-            const a = navIdx != null ? { sub: "navegar", seletor: SIM_PASSOS[navIdx].seletor, auto: false, dica: SIM_PASSOS[navIdx].texto } : revisando ? { sub: "revisao", seletor: '[data-tut="processo-completo"]', auto: false, dica: "Você está revendo o processo completo. Leia à vontade e, quando terminar, volte para a sentença." } : passo.id === "sentenca" ? simAlvoSentenca() : passo.id === "intimou_acusador" && !simLeu("Intimação do réu") ? { sub: "ler_intimacao_reu", seletor: '[data-tut="abrir-intimacao-reu"]', auto: false, dica: "A intimação do réu foi registrada. Clique em “Abrir arquivo” na movimentação “Intimação do réu” para ler o documento que a intimou." } : passo.id === "analisou" && !simLeu("Intimação do autor") ? { sub: "ler_intimacao_autor", seletor: '[data-tut="abrir-intimacao-autor"]', auto: false, dica: "A intimação do autor foi registrada. Clique em “Abrir arquivo” na movimentação “Intimação do autor” para ler o documento que a intimou." } : passo.id === "analisou" ? { sub: "analisou", seletor: '[data-mov-num="1"]', auto: false, dica: "Leia o processo e os arquivos. Quando terminar, clique em “✓ Concluir análise”." } : { sub: passo.id, seletor: passo.seletor, auto: true, dica: passo.texto };
+            const a = navIdx != null ? { sub: "navegar", seletor: SIM_PASSOS[navIdx].seletor, auto: false, dica: SIM_PASSOS[navIdx].texto } : revisando ? { sub: "revisao", seletor: '[data-tut="processo-completo"]', auto: false, dica: "Você está revendo o processo completo. Leia à vontade e, quando terminar, volte para a sentença." } : passo.id === "sentenca" ? simAlvoSentenca() : passo.id === "intimou_acusador" && !simLeu("Intimação do réu") ? { sub: "ler_intimacao_reu", seletor: '[data-tut="abrir-intimacao-reu"]', auto: false, dica: "A intimação do réu foi registrada. Clique em “Abrir arquivo” na movimentação “Intimação do réu” para ler o documento que a intimou." } : passo.id === "analisou" && !simLeu("Intimação do autor") ? { sub: "ler_intimacao_autor", seletor: '[data-tut="abrir-intimacao-autor"]', auto: false, dica: "A intimação do autor foi registrada. Clique em “Abrir arquivo” na movimentação “Intimação do autor” para ler o documento que a intimou." } : passo.id === "analisou" ? { sub: "analisou", seletor: '[data-mov-num="1"]', auto: false, dica: "Abra você mesmo a denúncia, as intimações e as manifestações, na linha do tempo. Quando terminar, clique em “✓ Concluir análise”." } : { sub: passo.id, seletor: passo.seletor, auto: true, dica: passo.texto };
             setAlvo((p) => (p && p.sub === a.sub && p.dica === a.dica && p.seletor === a.seletor ? p : a));
             const el = a.seletor ? document.querySelector(a.seletor) : null;
             if (!el) { setRect(null); return; }
@@ -7036,6 +7037,14 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
           }
           if (passo.id === "sentenca" && alvo?.auto && alvo.seletor) { const el = document.querySelector(alvo.seletor); if (el) el.click(); }
         };
+        const intimacaoAutoRef = useRef("");
+        useEffect(() => {
+          const pid = passo?.id;
+          const pronto = pid === "intimou_reu" || (pid === "intimou_acusador" && simLeu("Intimação do réu"));
+          if (!emGuia || !pronto || ocupado || !store.current || intimacaoAutoRef.current === pid) return;
+          intimacaoAutoRef.current = pid;
+          fazerPorMim();
+        }, [passo?.id, emGuia, versao, ocupado]);
         const irParaPasso = (n) => setNavIdx(n === idxPasso ? null : n);
         const concluirAnalise = () => { if (store.current && !feito("analisou")) { setErro(""); registrar("analisou", true); } };
         const concluir = async () => {
@@ -7120,19 +7129,13 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
               )}
               {!revisando && navIdx == null && painelSentenca}
               <div className="mt-4 flex items-center justify-center gap-3">
-                <button type="button" aria-label="Anterior" disabled={analisandoGuia ? anaIdx <= 1 : idxGuia <= 0} onClick={anteriorGuia} className={`${procBotaoSec} h-11 w-14 text-lg`}>‹</button>
+                <button type="button" aria-label="Anterior" disabled={analisandoGuia ? anaIdx <= 1 : idxGuia <= 0} onClick={anteriorGuia} className={`h-14 w-20 inline-flex items-center justify-center rounded-xl bg-[#7f1d2d] text-white text-3xl font-black shadow-lg hover:bg-[#5c1420] disabled:opacity-30 transition`}>‹</button>
                 <span className="min-w-[140px] text-center text-xs font-bold uppercase tracking-widest corr-t3">{analisandoGuia ? `Movimentação ${anaIdx} de ${totalMovGuia}` : `Passo ${idxGuia + 1} de ${SIM_PASSOS.length}`}</span>
-                <button type="button" aria-label="Próximo" disabled={analisandoGuia ? anaIdx >= totalMovGuia : idxGuia >= SIM_PASSOS.length - 1} onClick={proximoGuia} className={`${procBotaoSec} h-11 w-14 text-lg`}>›</button>
+                <button type="button" aria-label="Próximo" disabled={analisandoGuia ? anaIdx >= totalMovGuia : idxGuia >= SIM_PASSOS.length - 1} onClick={proximoGuia} className={`h-14 w-20 inline-flex items-center justify-center rounded-xl bg-[#7f1d2d] text-white text-3xl font-black shadow-lg hover:bg-[#5c1420] disabled:opacity-30 transition`}>›</button>
               </div>
               {analisandoGuia && <button type="button" disabled={ocupado} onClick={concluirAnalise} className={`${procBotao} mt-3 w-full`}>✓ Concluir análise</button>}
               {revisando && <button type="button" onClick={() => setRevisando(false)} className={`${procBotao} mt-3 w-full`}>← Voltar à sentença</button>}
               {!revisando && navIdx == null && passo.id === "sentenca" && <button type="button" onClick={() => setRevisando(true)} className={`${procBotaoSec} mt-3 w-full`}>🔎 Voltar à análise do processo</button>}
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold corr-t3">
-                {foco
-                  ? <button type="button" onClick={verAndamentos} className="underline hover:corr-t1">📜 Ver andamentos</button>
-                  : <button type="button" onClick={voltarAoPasso} className="underline hover:corr-t1">🎯 Voltar ao passo</button>}
-                <button type="button" disabled={ocupado} onClick={sair} className="underline hover:corr-t1">Sair e continuar depois</button>
-              </div>
               {erro && <p className="mt-2 rounded-xl border px-3 py-2 text-sm corr-alerta">{erro}</p>}
             </div>
           </div>
