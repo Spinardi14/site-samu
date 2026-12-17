@@ -6083,7 +6083,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
                               )}
                               {pdfParte.length > 0 && (
                                 <div className="mt-2 flex flex-wrap gap-2">
-                                  {pdfParte.map((a) => <button key={a.id} type="button" data-tut={m.titulo === "Resposta do réu (simulação)" ? "abrir-defesa" : m.titulo === "Manifestação do autor (simulação)" ? "abrir-manifestacao" : undefined} title={a.nome} disabled={Boolean(ocupado)} onClick={() => abrirAnexo(a)} className="inline-flex items-center gap-2 rounded-lg border corr-borda px-3 py-1.5 text-xs font-semibold corr-t2 corr-hover">{ocupado === `anexo:${a.id}:a` ? <CorrSpin /> : "📎"} Abrir arquivo</button>)}
+                                  {pdfParte.map((a) => <button key={a.id} type="button" data-tut={a.id === "a1" ? "abrir-denuncia" : m.titulo === "Resposta do réu (simulação)" ? "abrir-defesa" : m.titulo === "Contestação do autor (simulação)" ? "abrir-manifestacao" : m.titulo === "Intimação do réu" ? "abrir-intimacao-reu" : undefined} title={a.nome} disabled={Boolean(ocupado)} onClick={() => abrirAnexo(a)} className="inline-flex items-center gap-2 rounded-lg border corr-borda px-3 py-1.5 text-xs font-semibold corr-t2 corr-hover">{ocupado === `anexo:${a.id}:a` ? <CorrSpin /> : "📎"} Abrir arquivo</button>)}
                                 </div>
                               )}
                               {m.prazo_ate && (
@@ -6680,16 +6680,22 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         "Se a equipe entendeu que o tom foi excessivo, aceito a orientação de falar com mais calma em situações de pressa. Não vejo, porém, elementos que sustentem abuso de autoridade. Entendo que a denúncia deve ser considerada improcedente e que, se houver algum reparo, ele deve se limitar a uma orientação verbal.",
       ].join("\n");
       const SIM_MANIFESTACAO = [
-        "MANIFESTAÇÃO DO AUTOR SOBRE A DEFESA",
+        "CONTESTAÇÃO DO AUTOR À DEFESA DO RÉU",
         "Processo: SIMULAÇÃO 001/2026 - Abuso de autoridade simulado",
         "",
-        "Mantenho a narrativa da denúncia, e a resposta do Diretor confirma pontos importantes. Ele admite que o tom foi alto diante da equipe. Isso mostra que a conversa deixou de ser operacional e passou a ser uma exposição pública.",
+        "A defesa apresentada pelo réu não enfrenta a acusação. Ela repete que o episódio foi apenas uma divergência de rotina sobre a escala de serviço, mas não explica por que o réu afirmou, na presença de integrantes da equipe, que poderia retirar o coordenador da função e impedi-lo de participar de futuras promoções.",
         "",
-        "O problema não foi a discordância sobre a escala. Discordar é normal, e eu mesmo levei a questão para a conversa. O que feriu foi a forma como ela foi conduzida: na frente de outros integrantes, com expressões que colocaram em dúvida a minha capacidade profissional. Pedi que o assunto fosse tratado de forma reservada, e fui ignorado.",
+        "A denúncia descreve fatos concretos: no dia 10 de dezembro de 2026, por volta das 20h35, nas dependências da base administrativa, o réu abordou o coordenador com tom de voz elevado, diante de outros integrantes da equipe, e ameaçou desligá-lo da instituição caso as determinações não fossem cumpridas sem questionamento. A defesa não nega essas frases. Limita-se a dizer que o tom foi firme, o que não corresponde ao que foi presenciado.",
         "",
-        "A defesa diz que não houve ameaça, mas o relato de quem estava presente aponta outra coisa. Quando ele afirmou que poderia me retirar da função e impedir promoções, o assunto saiu do campo da escala e entrou no campo da pressão pessoal. Nenhum procedimento administrativo foi informado para justificar essa postura, e não houve decisão fundamentada.",
+        "Insisto que o uso da posição hierárquica para constranger um subordinado é exatamente o abuso de autoridade que motivou esta apuração. Um diretor pode orientar o serviço. Quando ameaça a carreira de um coordenador para impor uma determinação, o que se configura é constrangimento, e não gestão.",
         "",
-        "Peço que o Subdiretor Marcos Almeida e os dois integrantes da equipe sejam ouvidos, pois presenciaram a parte mais intensa da conversa. Com isso, peço que a defesa seja rejeitada e que a conduta seja apurada com a procedência da acusação.",
+        "Também não procede a alegação de que o coordenador provocou a discussão. Ele pediu, de forma reservada e pelos meios administrativos, que o assunto fosse tratado fora da frente da equipe. A resposta do réu foi continuar a repreendê-lo em público. Quem escolhe o lugar da reprimenda é quem comete o excesso.",
+        "",
+        "A defesa também não indica quais seriam as determinações que o coordenador teria deixado de cumprir sem questionar. Sem essa indicação, a ameaça de desligamento permanece sem qualquer justificativa de serviço.",
+        "",
+        "Diante disso, o autor reafirma integralmente os termos da denúncia e pede que a corregedoria reconheça a conduta do réu como abuso de autoridade, aplicando as medidas previstas nas normas internas. Requer, ainda, que o réu esclareça por escrito quais determinações motivaram a ameaça.",
+        "",
+        "A apuração não pode se encerrar com a versão de que tudo não passou de uma divergência de rotina. Os fatos foram presenciados por integrantes da equipe, e a corregedoria tem o dever de ouvi-los antes de qualquer decisão.",
       ].join("\n");
       const SIM_SENTENCA_REFERENCIA = [
         "RELATÓRIO. Trata-se de processo instaurado para apurar possível abuso de autoridade hierárquica atribuído ao Diretor Robson (simulação), supostamente praticado em 10/12/2026, às 20h35, na base administrativa do SAMU, contra o Coordenador Rafael Mendes.",
@@ -6698,7 +6704,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         "DISPOSITIVO. Julgo PROCEDENTE a acusação. Determino a advertência formal do réu, o registro do fato em seu histórico disciplinar e o encaminhamento à Presidência para ciência e providências, com a recomendação de que questões de escala sejam tratadas de forma reservada. Declaro sem efeito, por falta de procedimento, qualquer ameaça de afastamento ou desligamento proferida durante a abordagem.",
       ].join("\n\n");
       const SIM_PASSOS = [
-        { id: "recebeu", curto: "Receber a denúncia", titulo: "Receber a denúncia", seletor: '[data-tut="anexo-acusacao"]', texto: "O processo foi distribuído a você, que é o corregedor responsável. Não há nada a confirmar: basta abrir e ler a denúncia. Clique em “Denúncia em PDF”, no quadro de provas e documentos." },
+        { id: "recebeu", curto: "Receber a denúncia", titulo: "Receber a denúncia", seletor: '[data-tut="abrir-denuncia"]', texto: "Abra o PDF da denúncia na distribuição (movimentação nº 1). Ele fica ao lado do texto. Ao abrir, o processo está recebido." },
         { id: "intimou_reu", curto: "Intimar o réu", titulo: "Intimar o réu para a defesa", seletor: '[data-tut="intimar_reu"]', texto: "O tutorial intima o réu agora, pelo quadro “Movimentar o processo”. Em seguida, abra o arquivo da intimação para ler o documento." },
         { id: "intimou_acusador", curto: "Intimar o autor", titulo: "Intimar o autor para debater a defesa", seletor: '[data-tut="intimar_acusador"]', texto: "O tutorial intima o autor agora. Em seguida, abra o arquivo da intimação do autor para ler o documento." },
         { id: "analisou", curto: "Analisar o processo", titulo: "Analisar o processo por completo", seletor: '[data-mov-num="1"]', texto: "Comece pela primeira movimentação, a Abertura do processo, com o texto da denúncia, e leia em ordem até a última. Quando terminar, clique em “✓ Concluir análise” na barra de baixo." },
@@ -6735,9 +6741,9 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
       };
       const simMovimentosIniciais = (corregedor) => {
         const agora = Date.now();
+        const nomeCorr = corregedor?.nome || "Corregedor responsável";
         return [
-          { id: 1, ordem: 1, tipo: "abertura", papel: "acusador", autor_nome: corregedor?.nome || `ID ${SIM_ACUSADOR_ID}`, titulo: "Abertura do processo", corpo: "", criado_em: new Date(agora - 60000).toISOString(), prazo_ate: null, anexos: [{ id: "a1", categoria: "resposta", nome: "Denuncia-simulacao.pdf", mime: "application/pdf" }] },
-          { id: 2, ordem: 2, tipo: "distribuicao", papel: "sistema", autor_nome: "Sistema", titulo: "Distribuição", corpo: `Processo distribuído por sorteio ao corregedor responsável: ${corregedor?.nome || "Corregedor"}.`, criado_em: new Date(agora).toISOString(), prazo_ate: null, anexos: [] },
+          { id: 1, ordem: 1, tipo: "distribuicao", papel: "sistema", autor_nome: "Sistema", titulo: "Distribuição", corpo: `Processo distribuído por sorteio ao corregedor responsável: ${nomeCorr}.\n\nAutor: ${nomeCorr}.\n\n${SIM_DENUNCIA}`, criado_em: new Date(agora).toISOString(), prazo_ate: null, anexos: [{ id: "a1", categoria: "resposta", nome: "Denuncia-simulacao.pdf", mime: "application/pdf" }] },
         ];
       };
       const simNovoEstado = (corregedor, base) => ({
@@ -6756,13 +6762,13 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         id: "simulacao", numero: "SIMULAÇÃO 001/2026", protocolo: "—", titulo: "Abuso de autoridade simulado", tipo: "acusacao",
         status: sim.encerrado ? "concluido" : "distribuido", razao: "Abuso de autoridade",
         acusador: sim.acusador, reu: sim.reu, reus: [sim.reu], corregedor: sim.corregedor,
-        meu_papel: "corregedor", criado_em: sim.movs[0]?.criado_em, distribuido_em: sim.movs[1]?.criado_em || null,
+        meu_papel: "corregedor", criado_em: sim.movs[0]?.criado_em, distribuido_em: sim.movs[0]?.criado_em || null,
         encerrado: sim.encerrado, arquivado: sim.encerrado, movimentos: sim.movs,
         encerramento: sim.encerrado ? { tipo: "sentenca", automatico: false, em: sim.movs[sim.movs.length - 1]?.criado_em || new Date().toISOString() } : null,
         proximo: sim.encerrado ? "encerrado" : null,
         anexos: [{ id: "a1", categoria: "acusacao", nome: "Denuncia-simulacao.pdf", mime: "application/pdf", tamanho: 48000 }],
       });
-      const simSnapshot = (sim) => ({ acusador: sim.acusador, reu: sim.reu, corregedor: sim.corregedor, encerrado: sim.encerrado, movs: sim.movs, avaliacao: sim.avaliacao || null });
+      const simSnapshot = (sim) => ({ versao: 2, acusador: sim.acusador, reu: sim.reu, corregedor: sim.corregedor, encerrado: sim.encerrado, movs: sim.movs, avaliacao: sim.avaliacao || null });
       const simPrazo12 = () => new Date(Date.now() + 12 * 3600 * 1000).toISOString();
       // PDF em branco (sem timbrado), como um documento que a parte anexaria.
       const simPdfBranco = (texto) => {
@@ -6861,8 +6867,10 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
             if (corpo.modelo === "intimar_reu") {
               if (!feito("recebeu")) recusar("intimou_reu", "Abra antes a denúncia para receber o processo.");
               if (feito("intimou_reu")) recusar("intimou_reu", "O réu já foi intimado nesta simulação.");
-              const mov = addMov({ tipo: "intimacao", titulo: "Intimação do réu", corpo: `Fica intimado(a) o réu ${sim.reu.nome} para apresentar defesa sobre a denúncia deste processo, no prazo de 12 horas, a contar do recebimento desta intimação, sob pena de revelia.`, prazo_ate: simPrazo12() });
-              mov.anexos = [simAnexoTimbrado(mov)];
+              const textoIntimReu = `O Corregedor ${sim.corregedor.nome}, responsável do processo, manda a qualquer membro do SAMU intimar o réu ${sim.reu.nome}, no processo: ${sim.numeroSim || "SIMULAÇÃO 001/2026"}, para que se preste esclarecimento perante esta corte no prazo máximo de 12 horas, sob pena de andamento sem defesa.\n\nComo acessar o processo:\n1 - Acesse: www.samubmi.com.br\n2 - Corregedoria\n3 - Meus processos\n\nAssinatura digital: Corregedor ${sim.corregedor.nome}`;
+              const mov = addMov({ tipo: "intimacao", titulo: "Intimação do réu", corpo: textoIntimReu, prazo_ate: simPrazo12() });
+              mov.pdfTexto = mov.corpo;
+              mov.anexos = [simAnexoResposta(mov, "Intimacao-do-reu.pdf")];
               const defesa = addMov({ tipo: "peticao", papel: "reu", autor_nome: sim.reu.nome, titulo: "Resposta do réu (simulação)", corpo: "O réu apresentou a defesa em documento PDF, anexo a esta movimentação (Defesa-do-reu.pdf)." });
               defesa.pdfTexto = SIM_DEFESA;
               defesa.anexos = [simAnexoResposta(defesa, "Defesa-do-reu.pdf")];
@@ -6872,11 +6880,13 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
             if (corpo.modelo === "intimar_acusador") {
               if (!feito("intimou_reu")) recusar("intimou_acusador", "Intime primeiro o réu para que apresente a defesa.");
               if (feito("intimou_acusador")) recusar("intimou_acusador", "O autor já foi intimado nesta simulação.");
-              const mov = addMov({ tipo: "intimacao", titulo: "Intimação do autor", corpo: `Fica intimado(a) o autor ${sim.acusador.nome} para manifestar-se sobre a defesa apresentada pelo réu, no prazo de 12 horas, a contar do recebimento desta intimação, sob pena de arquivamento.`, prazo_ate: simPrazo12() });
+              const textoIntimAutor = `O Corregedor ${sim.corregedor.nome}, responsável do processo, manda a qualquer membro do SAMU intimar o autor ${sim.acusador.nome}, no processo: ${sim.numeroSim || "SIMULAÇÃO 001/2026"}, para que se preste esclarecimento perante esta corte no prazo máximo de 12 horas, sob pena de arquivamento.\n\nComo acessar o processo:\n1 - Acesse: www.samubmi.com.br\n2 - Corregedoria\n3 - Meus processos\n\nAssinatura digital: Corregedor ${sim.corregedor.nome}`;
+              const mov = addMov({ tipo: "intimacao", titulo: "Intimação do autor", corpo: textoIntimAutor, prazo_ate: simPrazo12() });
               mov.anexos = [simAnexoTimbrado(mov)];
-              const manifestacao = addMov({ tipo: "peticao", papel: "acusador", autor_nome: sim.acusador.nome, titulo: "Manifestação do autor (simulação)", corpo: "O autor apresentou a manifestação sobre a defesa em documento PDF, anexo a esta movimentação (Manifestacao-do-autor.pdf)." });
+              const manifestacao = addMov({ tipo: "peticao", papel: "acusador", autor_nome: sim.acusador.nome, titulo: "Contestação do autor (simulação)", corpo: "O autor apresentou a contestação à defesa em documento PDF, anexo a esta movimentação (Contestacao-do-autor.pdf)." });
               manifestacao.pdfTexto = SIM_MANIFESTACAO;
-              manifestacao.anexos = [simAnexoResposta(manifestacao, "Manifestacao-do-autor.pdf")];
+              manifestacao.anexos = [simAnexoResposta(manifestacao, "Contestacao-do-autor.pdf")];
+              addMov({ tipo: "distribuicao", papel: "sistema", autor_nome: "Sistema", titulo: "Processo encaminhado para decisão", corpo: `O processo foi encaminhado ao corregedor responsável, ${sim.corregedor.nome}, para decisão.` });
               registrar("intimou_acusador", true);
               return { sucesso: true, movimento: mov, encerrado: false };
             }
@@ -6932,7 +6942,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
                 if (!vivo) return;
                 if (dados.concluida) { setResultado({ percentual: dados.percentual, erros: dados.erros, criterios: dados.criterios }); if (standalone) setContagem(8); return; }
                 if (!dados.liberada) { setErro("Conclua a etapa anterior para liberar a simulação."); return; }
-                const base = dados.rascunho ? { ...dados.rascunho.snapshot, acoes: dados.rascunho.acoes, sentenca: dados.rascunho.sentenca } : null;
+                const base = dados.rascunho && dados.rascunho.snapshot?.versao === 2 ? { ...dados.rascunho.snapshot, acoes: dados.rascunho.acoes, sentenca: dados.rascunho.sentenca } : null;
                 store.current = simNovoEstado(currentMember, base);
                 // Só mantém os passos feitos de verdade: cada intimação precisa ter a movimentação correspondente, e nada feito pelo sistema.
                 {
@@ -6967,7 +6977,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
           if (!emGuia) { setAlvo(null); setRect(null); return undefined; }
           let ultimo = "";
           const medir = () => {
-            const a = navIdx != null ? { sub: "navegar", seletor: SIM_PASSOS[navIdx].seletor, auto: false, dica: SIM_PASSOS[navIdx].texto } : revisando ? { sub: "revisao", seletor: '[data-tut="processo-completo"]', auto: false, dica: "Você está revendo o processo completo. Leia à vontade e, quando terminar, volte para a sentença." } : passo.id === "sentenca" ? simAlvoSentenca() : passo.id === "intimou_acusador" && !simLeu("Intimação do réu") ? { sub: "ler_intimacao_reu", seletor: '[data-tut="abrir-intimacao-reu"]', auto: false, dica: "A intimação do réu foi registrada. Clique em “Abrir arquivo” na movimentação “Intimação do réu” para ler o documento que a intimou." } : passo.id === "analisou" && !simLeu("Intimação do autor") ? { sub: "ler_intimacao_autor", seletor: '[data-tut="abrir-intimacao-autor"]', auto: false, dica: "A intimação do autor foi registrada. Clique em “Abrir arquivo” na movimentação “Intimação do autor” para ler o documento que a intimou." } : passo.id === "analisou" ? { sub: "analisou", seletor: '[data-mov-num="1"]', auto: false, dica: "Abra você mesmo a denúncia, as intimações e as manifestações, na linha do tempo. Quando terminar, clique em “✓ Concluir análise”." } : { sub: passo.id, seletor: passo.seletor, auto: true, dica: passo.texto };
+            const a = navIdx != null ? { sub: "navegar", seletor: SIM_PASSOS[navIdx].seletor, auto: false, dica: SIM_PASSOS[navIdx].texto } : revisando ? { sub: "revisao", seletor: '[data-tut="processo-completo"]', auto: false, dica: "Você está revendo o processo completo. Leia à vontade e, quando terminar, volte para a sentença." } : passo.id === "sentenca" ? simAlvoSentenca() : passo.id === "intimou_acusador" && !simLeu("Intimação do réu") ? { sub: "ler_intimacao_reu", seletor: '[data-tut="abrir-intimacao-reu"]', auto: false, dica: "A intimação do réu foi registrada. Clique em “Abrir arquivo” na movimentação “Intimação do réu” para ler o documento que a intimou." } : passo.id === "analisou" && !simLeu("Intimação do autor") ? { sub: "ler_intimacao_autor", seletor: '[data-tut="abrir-intimacao-autor"]', auto: false, dica: "A intimação do autor foi registrada. Clique em “Abrir arquivo” na movimentação “Intimação do autor” para ler o documento que a intimou." } : passo.id === "analisou" ? { sub: "analisou", seletor: '[data-mov-num="1"]', auto: false, dica: "Abra você mesmo a denúncia, as intimações, a defesa, a contestação e o encaminhamento, na linha do tempo. Quando terminar, clique em “✓ Concluir análise”." } : { sub: passo.id, seletor: passo.seletor, auto: true, dica: passo.texto };
             setAlvo((p) => (p && p.sub === a.sub && p.dica === a.dica && p.seletor === a.seletor ? p : a));
             const el = a.seletor ? document.querySelector(a.seletor) : null;
             if (!el) { setRect(null); return; }
