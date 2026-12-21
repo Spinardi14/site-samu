@@ -5609,7 +5609,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
                     <label className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition ${acusacao ? "border-emerald-500 corr-sec" : "corr-borda corr-hover"}`}>
                       <input type="file" accept="application/pdf,.pdf" onChange={escolherAcusacao} className="hidden" />
                       <span className="text-3xl">📄</span>
-                      <span className="mt-2 text-sm font-semibold corr-t1">{acusacao ? acusacao.name : "Acusação em PDF"}</span>
+                      <span className="mt-2 text-sm font-semibold corr-t1">{acusacao ? acusacao.name : "Provas em PDF"}</span>
                       <span className="mt-1 text-xs corr-t3">{acusacao ? "Clique para trocar" : "1 arquivo, até 8 MB"}</span>
                       {acusacao && <button type="button" onClick={(e) => { e.preventDefault(); setAcusacao(null); }} className="mt-2 text-xs font-semibold text-rose-600 hover:underline">Remover</button>}
                     </label>
@@ -6045,7 +6045,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
                         const tipo = processoTipoVisual(m);
                         const ehUltimo = m.id === ultimo?.id;
                         const timbrado = (m.anexos || []).find((a) => a.categoria === "timbrado");
-                        const pdfParte = (m.anexos || []).filter((a) => a.categoria === "resposta");
+                        const pdfParte = (m.anexos || []).filter((a) => ["resposta", "acusacao", "prova"].includes(a.categoria));
                         const aguardando = ehUltimo && vezDaParte;
                         return (
                           <li key={m.id} className="relative flex gap-3" data-mov-num={(processo.movimentos || []).findIndex((x) => x.id === m.id) + 1}>
@@ -6068,7 +6068,7 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
                                 <div className="mt-3">
                                     <button type="button" disabled={Boolean(ocupado)} data-tut={m.titulo === "Intimação do réu" ? "abrir-intimacao-reu" : m.titulo === "Intimação do autor" ? "abrir-intimacao-autor" : undefined} onClick={() => abrirAnexo(timbrado)} className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#123778] px-3 text-xs font-semibold text-white hover:opacity-90">{corrCarregando(ocupado === `anexo:${timbrado.id}:a`, "Abrir arquivo", "Abrindo…")}</button>
                                 </div>
-                              ) : pdfParte.length === 0 ? (
+                              ) : !(m.anexos || []).some((a) => a.categoria === "resposta") ? (
                                 <div className="mt-1 whitespace-pre-wrap text-sm leading-6 corr-t2">{m.corpo}</div>
                               ) : null}
                               {pdfParte.length > 0 && (
