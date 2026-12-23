@@ -5734,13 +5734,15 @@ html body .corr-root.corr-noturno .corr-nota-alta{color:#34d399}
         const registrarComTimbrado = async (chave, corpo, comImagens) => {
           setErro(""); setAviso(""); setOcupado(chave);
           let falha = "";
+          let erroFoto = "";
           try {
             const d = await chamar(`/portal/processos/${processo.id}/movimento`, { method: "POST", body: corpo });
             try {
               const pdf = timbradoBase64(processo, d.movimento.titulo, d.movimento.corpo, processo.corregedor?.nome, local, "corregedor");
-              const imagens = comImagens ? await timbradoImagens(procPublico(processo), d.movimento.titulo, d.movimento.corpo, processo.corregedor?.nome, local, "corregedor").catch(() => null) : null;
+              const imagens = comImagens ? await timbradoImagens(procPublico(processo), d.movimento.titulo, d.movimento.corpo, processo.corregedor?.nome, local, "corregedor").catch((e) => { erroFoto = e?.message || "erro desconhecido"; return null; }) : null;
               await chamar(`/portal/processos/${processo.id}/movimentos/${d.movimento.id}/timbrado`, { method: "POST", body: { conteudo_base64: pdf, imagens } });
             } catch (errPdf) { falha = `Movimentação registrada, mas o timbrado não foi anexado: ${errPdf.message}`; }
+            if (!falha && erroFoto) falha = `Movimentação registrada, mas a foto para o Discord não foi gerada: ${erroFoto}`;
             if (!falha) setAviso(d.encerrado ? "Processo encerrado. As partes foram avisadas no privado." : "Movimentação registrada. As partes foram avisadas no privado com a data e o horário limite.");
           } catch (err) { falha = err.message; }
           await recarregar();
