@@ -16671,6 +16671,23 @@ const AdminPatrulhaGestao = ({
   const [dados, setDados] = useState(null);
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
+  const [enviandoRanking, setEnviandoRanking] = useState(false);
+  const [avisoRanking, setAvisoRanking] = useState("");
+  const enviarRanking = async () => {
+    if (!window.confirm("Enviar o ranking de inatividade da gestão ao canal do Discord agora?")) return;
+    setEnviandoRanking(true);
+    setAvisoRanking("");
+    try {
+      const r = await bankFetch("/admin/patrulha-gestao/ranking-inatividade", token, {
+        method: "POST"
+      });
+      setAvisoRanking(`Ranking enviado: ${r.membros} membros em ${r.mensagens} mensagem(ns).`);
+    } catch (err) {
+      setAvisoRanking(err.message);
+    } finally {
+      setEnviandoRanking(false);
+    }
+  };
   const load = async (alvo = ciclo, silencioso = false) => {
     if (!silencioso) setCarregando(true);
     try {
@@ -16813,7 +16830,16 @@ const AdminPatrulhaGestao = ({
     disabled: ciclo === 0 || carregando,
     onClick: () => setCiclo(c => Math.max(0, c - 1)),
     className: "h-9 w-9 rounded-lg border border-slate-200 bg-white font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-40"
-  }, "\u203A")), /*#__PURE__*/React.createElement("p", {
+  }, "\u203A")), /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-center gap-3"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    disabled: ciclo !== 0 || enviandoRanking || carregando,
+    onClick: enviarRanking,
+    className: "h-9 px-4 rounded-lg bg-[#7f1d2d] text-white text-xs font-semibold hover:bg-[#5c1420] disabled:opacity-40"
+  }, enviandoRanking ? "Enviando…" : "Enviar ranking de inatividade ao canal"), avisoRanking && /*#__PURE__*/React.createElement("span", {
+    className: "text-xs font-semibold text-slate-600"
+  }, avisoRanking)), /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-slate-500"
   }, ciclo === 0 ? "Atualiza sozinho a cada minuto" : "Ciclo encerrado", " \xB7 \xFAltima leitura ", new Date(dados.gerado_em).toLocaleTimeString("pt-BR", {
     hour: "2-digit",
