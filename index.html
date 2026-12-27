@@ -7184,7 +7184,7 @@ const timbradoImagens = async (processo, titulo, texto, assinanteNome, local, pa
     c.fillText(validacao, 0, 0);
     c.restore();
     c.drawImage(codigo, 196 * K, 120 * K, 4 * K, 62 * K);
-    imagens.push(cv.toDataURL("image/jpeg", 0.82).split(",")[1]);
+    imagens.push(cv.toDataURL("image/png").split(",")[1]);
   });
   return imagens;
 };
