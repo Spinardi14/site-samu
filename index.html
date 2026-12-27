@@ -478,6 +478,15 @@
       }
       .landing-modern.tema-brasa .home-stat { transition: transform 160ms ease, box-shadow 160ms ease; }
       .landing-modern.tema-brasa .home-stat:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -24px rgba(127, 29, 29, 0.55); }
+      .home-hero { background: linear-gradient(135deg, #991b1b 0%, #dc2626 55%, #ef4444 100%); }
+      html.samu-dark .home-hero { background: linear-gradient(135deg, #1c0a0e 0%, #3f0f1b 55%, #611727 100%) !important; box-shadow: 0 28px 60px -30px rgba(0, 0, 0, .8) !important; color: #e2e8f0 !important; }
+      html.samu-dark .home-hero .text-white { color: #f8fafc !important; }
+      html.samu-dark .home-hero .text-red-50, html.samu-dark .home-hero .text-red-100 { color: #fca5a5 !important; }
+      html.samu-dark .home-hero .home-hero__cta { background: #f8fafc !important; color: #7f1d1d !important; }
+      html.samu-dark .home-hero .home-hero__cta:hover { background: #fee2e2 !important; }
+      html.samu-dark .home-hero .bg-white\/10 { background-color: rgba(255, 255, 255, .06) !important; }
+      html.samu-dark .home-hero .border-white\/20, html.samu-dark .home-hero .border-white\/40 { border-color: rgba(252, 165, 165, .25) !important; }
+      html.samu-dark .home-hero .ring-red-600 { --tw-ring-color: #1c0a0e !important; }
       .landing-modern,
       .courses-modern {
         background: #fafafa;
@@ -6073,10 +6082,7 @@ const LandingPage = ({
   }, "\uD83C\uDF89 hoje")), /*#__PURE__*/React.createElement("span", {
     className: "text-xs text-slate-500 tabular-nums"
   }, fmtBirth(person))))))))))), /*#__PURE__*/React.createElement("section", {
-    className: "home-hero relative overflow-hidden rounded-3xl text-white p-6 md:p-10 shadow-xl shadow-red-900/20",
-    style: {
-      background: "linear-gradient(135deg, #991b1b 0%, #dc2626 55%, #ef4444 100%)"
-    }
+    className: "home-hero relative overflow-hidden rounded-3xl text-white p-6 md:p-10 shadow-xl shadow-red-900/20"
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true",
     className: "pointer-events-none absolute -right-24 -top-28 w-96 h-96 rounded-full bg-white/10"
@@ -6096,7 +6102,7 @@ const LandingPage = ({
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => onViewChange("buy-role"),
-    className: "h-11 px-5 rounded-xl bg-white text-red-700 font-bold text-sm shadow hover:bg-red-50 transition"
+    className: "home-hero__cta h-11 px-5 rounded-xl bg-white text-red-700 font-bold text-sm shadow hover:bg-red-50 transition"
   }, "Compra de Cargo"), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => onViewChange("request-salary"),
@@ -6137,9 +6143,9 @@ const LandingPage = ({
   }, item.live && /*#__PURE__*/React.createElement("span", {
     className: "relative flex w-2 h-2"
   }, /*#__PURE__*/React.createElement("span", {
-    className: "absolute inset-0 rounded-full bg-white opacity-70 animate-ping"
+    className: "absolute inset-0 rounded-full bg-emerald-400 opacity-70 animate-ping"
   }), /*#__PURE__*/React.createElement("span", {
-    className: "relative w-2 h-2 rounded-full bg-white"
+    className: "relative w-2 h-2 rounded-full bg-emerald-500"
   })), item.value), /*#__PURE__*/React.createElement("p", {
     className: "text-[11px] text-red-100 mt-0.5 leading-snug"
   }, item.label))))))), contaResumo?.samu_limite && (() => {
