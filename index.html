@@ -6072,27 +6072,7 @@ const LandingPage = ({
     className: "ml-1.5 text-xs text-amber-700"
   }, "\uD83C\uDF89 hoje")), /*#__PURE__*/React.createElement("span", {
     className: "text-xs text-slate-500 tabular-nums"
-  }, fmtBirth(person))))))))))), contaResumo?.samu_limite && (() => {
-    const lim = contaResumo.samu_limite;
-    const limite = Number(lim.limite || 0);
-    const usado = Number(lim.gasto || 0);
-    const restante = Number(lim.disponivel ?? limite - usado);
-    const itens = [["Limite semanal SAMU", limite, "text-slate-900"], ["Usado", usado, "text-slate-900"], ["Restante", restante, restante < 0 ? "text-rose-600" : "text-emerald-600 home-limite__saldo"]];
-    return /*#__PURE__*/React.createElement("section", {
-      "aria-label": "Limite semanal do SAMU",
-      "data-tour": "premium-limite",
-      className: "home-limite rounded-2xl bg-white border border-slate-200/80 overflow-hidden"
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-100"
-    }, itens.map(([rotulo, valor, cor]) => /*#__PURE__*/React.createElement("div", {
-      key: rotulo,
-      className: "px-4 md:px-6 py-3 sm:py-4 flex sm:block items-baseline justify-between gap-3"
-    }, /*#__PURE__*/React.createElement("p", {
-      className: "text-[11px] md:text-xs font-medium text-slate-500"
-    }, rotulo), /*#__PURE__*/React.createElement("p", {
-      className: `mt-1 text-lg md:text-2xl font-bold tracking-tight tabular-nums ${cor}`
-    }, fmtBRL(valor))))));
-  })(), /*#__PURE__*/React.createElement("section", {
+  }, fmtBirth(person))))))))))), /*#__PURE__*/React.createElement("section", {
     className: "home-hero relative overflow-hidden rounded-3xl text-white p-6 md:p-10 shadow-xl shadow-red-900/20",
     style: {
       background: "linear-gradient(135deg, #991b1b 0%, #dc2626 55%, #ef4444 100%)"
@@ -6133,6 +6113,21 @@ const LandingPage = ({
   }, "Central do SAMU"), /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-red-100"
   }, "N\xFAmeros em tempo real"))), /*#__PURE__*/React.createElement("div", {
+    className: "mt-4 flex items-center gap-3 rounded-xl bg-white/10 p-3"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex -space-x-2 shrink-0"
+  }, onlineList.slice(0, 5).map(m => /*#__PURE__*/React.createElement("img", {
+    key: m.id,
+    src: avatarOf(m.avatar_url),
+    alt: "",
+    className: "w-7 h-7 rounded-full object-cover ring-2 ring-red-600"
+  }))), /*#__PURE__*/React.createElement("p", {
+    className: "text-xs leading-snug text-red-50 min-w-0"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "font-bold text-white"
+  }, onlineList.length, " ", onlineList.length === 1 ? "pessoa" : "pessoas"), " no portal agora", patrulhamento > 0 && /*#__PURE__*/React.createElement("span", {
+    className: "block text-red-100"
+  }, patrulhamento, " em patrulhamento neste momento"))), /*#__PURE__*/React.createElement("div", {
     className: "mt-4 grid grid-cols-2 gap-3"
   }, statItems.map(item => /*#__PURE__*/React.createElement("div", {
     key: item.label,
@@ -6147,7 +6142,27 @@ const LandingPage = ({
     className: "relative w-2 h-2 rounded-full bg-white"
   })), item.value), /*#__PURE__*/React.createElement("p", {
     className: "text-[11px] text-red-100 mt-0.5 leading-snug"
-  }, item.label))))))), /*#__PURE__*/React.createElement("section", {
+  }, item.label))))))), contaResumo?.samu_limite && (() => {
+    const lim = contaResumo.samu_limite;
+    const limite = Number(lim.limite || 0);
+    const usado = Number(lim.gasto || 0);
+    const restante = Number(lim.disponivel ?? limite - usado);
+    const itens = [["Limite semanal SAMU", limite, "text-slate-900"], ["Usado", usado, "text-slate-900"], ["Restante", restante, restante < 0 ? "text-rose-600" : "text-emerald-600 home-limite__saldo"]];
+    return /*#__PURE__*/React.createElement("section", {
+      "aria-label": "Limite semanal do SAMU",
+      "data-tour": "premium-limite",
+      className: "home-limite rounded-2xl bg-white border border-slate-200/80 overflow-hidden"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-100"
+    }, itens.map(([rotulo, valor, cor]) => /*#__PURE__*/React.createElement("div", {
+      key: rotulo,
+      className: "px-4 md:px-6 py-3 sm:py-4 flex sm:block items-baseline justify-between gap-3"
+    }, /*#__PURE__*/React.createElement("p", {
+      className: "text-[11px] md:text-xs font-medium text-slate-500"
+    }, rotulo), /*#__PURE__*/React.createElement("p", {
+      className: `mt-1 text-lg md:text-2xl font-bold tracking-tight tabular-nums ${cor}`
+    }, fmtBRL(valor))))));
+  })(), /*#__PURE__*/React.createElement("section", {
     id: "destaques"
   }, /*#__PURE__*/React.createElement("div", {
     className: "relative pt-10"
