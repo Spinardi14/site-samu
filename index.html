@@ -30330,9 +30330,13 @@ const PaginaVeteranos = () => {
     className: "mx-auto mt-6 max-w-3xl space-y-3 text-sm leading-relaxed text-slate-600"
   }, VETERANOS_TEXTO.map(t => /*#__PURE__*/React.createElement("p", {
     key: t.slice(0, 30)
-  }, t))), /*#__PURE__*/React.createElement("a", {
+  }, t))), /*#__PURE__*/React.createElement("div", {
+    className: "mx-auto mt-8 h-px w-24 bg-slate-300"
+  }), /*#__PURE__*/React.createElement("p", {
+    className: "mt-6 text-sm font-semibold text-slate-700"
+  }, "Uma hist\xF3ria constru\xEDda por muitos. Um legado que permanece."), /*#__PURE__*/React.createElement("a", {
     href: "/",
-    className: "mt-8 inline-flex h-11 items-center justify-center rounded-xl bg-[#7f1d2d] px-6 text-sm font-semibold text-white hover:bg-[#5c1420]"
+    className: "mt-6 inline-flex h-11 items-center justify-center rounded-xl bg-[#7f1d2d] px-6 text-sm font-semibold text-white hover:bg-[#5c1420]"
   }, "Acessar o portal do SAMU")), /*#__PURE__*/React.createElement("section", {
     className: "mt-12"
   }, erro ? /*#__PURE__*/React.createElement("p", {
@@ -30366,11 +30370,7 @@ const PaginaVeteranos = () => {
     className: "mt-4 text-sm italic leading-relaxed text-slate-600"
   }, "\u201C", v.recado, "\u201D"))))), /*#__PURE__*/React.createElement("footer", {
     className: "mt-16 text-center"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "mx-auto h-px w-24 bg-slate-300"
-  }), /*#__PURE__*/React.createElement("p", {
-    className: "mt-6 text-sm font-semibold text-slate-700"
-  }, "Uma hist\xF3ria constru\xEDda por muitos. Um legado que permanece."), /*#__PURE__*/React.createElement("p", {
+  }, /*#__PURE__*/React.createElement("p", {
     className: "mt-2 text-[11px] text-slate-400"
   }, "SAMU 192 \xB7 Veteranos"))));
 };
