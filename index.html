@@ -30032,6 +30032,18 @@ const PaginaPagamento = ({
     className: "mt-6 text-[11px] text-slate-400"
   }, "SAMUBANK \xB7 valores fict\xEDcios de jogo"));
 };
+// Página VETERANOS (link público: samubmi.com.br/#veteranos). Visual igual ao da página de pagamento.
+const PaginaVeteranos = () => /*#__PURE__*/React.createElement("div", {
+  className: "min-h-screen bg-[#f6f7f9] text-slate-900 flex flex-col items-center px-4 py-10"
+}, /*#__PURE__*/React.createElement("div", {
+  className: "flex items-center gap-2 text-sm font-semibold text-slate-700"
+}, /*#__PURE__*/React.createElement("img", {
+  src: "https://i.imgur.com/sD1OnjL.png",
+  alt: "",
+  className: "w-6 h-6 object-contain"
+}), "VETERANOS"), /*#__PURE__*/React.createElement("p", {
+  className: "mt-6 text-[11px] text-slate-400"
+}, "VETERANOS \xB7 SAMU"));
 const PortalRaiz = () => {
   if (new URLSearchParams(window.location.search).get("simular_processo") === "1") return /*#__PURE__*/React.createElement(PaginaSimulacaoProcesso, null);
   if (window.location.hash === "#premium" || window.location.hash === "#premium-teste") return /*#__PURE__*/React.createElement(PaginaPremium, {
@@ -30041,6 +30053,7 @@ const PortalRaiz = () => {
     token: "teste",
     teste: true
   });
+  if (window.location.hash === "#veteranos") return /*#__PURE__*/React.createElement(PaginaVeteranos, null);
   const m = window.location.hash.match(/^#pagar=([A-Za-z0-9_\-.]+)$/);
   return m ? /*#__PURE__*/React.createElement(PaginaPagamento, {
     token: m[1]
